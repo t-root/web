@@ -245,32 +245,6 @@
         display: none;
       }
 
-      .shot-btn {
-        position: absolute;
-        bottom: 76px;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 20;
-        padding: 12px 22px;
-        background: var(--surface-strong);
-        border: 1px solid var(--ui-color);
-        color: var(--ui-color);
-        font: inherit;
-        font-size: 13px;
-        letter-spacing: 0.12em;
-        cursor: pointer;
-        backdrop-filter: blur(8px);
-        box-shadow: var(--glow);
-      }
-
-      .shot-btn:active {
-        background: color-mix(in srgb, var(--ui-color) 28%, rgba(0, 12, 22, 0.9));
-      }
-
-      .shot-btn[hidden] {
-        display: none;
-      }
-
       /* Cropped Region Preview Card */
       .crop-preview {
         position: absolute;
@@ -480,9 +454,6 @@
           <polyline points="21 3 21 9 15 9" />
         </svg>
       </button>
-
-      <!-- Manual multi-frame shutter -->
-      <button id="btnShot" class="shot-btn" type="button" hidden></button>
 
       <!-- Cropped Thumbnail Preview -->
       <div id="cropPreviewCard" class="crop-preview" hidden>
@@ -2103,15 +2074,28 @@ Output raw JSON only.`;
       let requestToken = 0;
       let lastCropped = null;
       const MULTI_FRAME_COUNT = 4;
-      let awaitingShot = false;
-      let pendingShot = null;
-      const btnShot = document.getElementById("btnShot");
-      btnShot.addEventListener("click", () => pendingShot?.());
+      let scanFrames = [];
+      const multiActive = () =>
+        multiFrame &&
+        !usingStaticImage &&
+        aiConfig.provider !== "local_depth" &&
+        aiConfig.provider !== "offline";
+      function showScanProgress(dataUri) {
+        cropPreviewImg.src = dataUri;
+        cropPreviewCard.hidden = false;
+        const label = document.querySelector(".crop-preview__label");
+        if (label) label.textContent = `ĐÃ QUÉT ${scanFrames.length}/${MULTI_FRAME_COUNT} — QUÉT TIẾP`;
+        updateHud();
+      }
+      function resetScanFrames() {
+        scanFrames = [];
+      }
       let multiFrame = localStorage.getItem("hino3d.multiFrame") === "1";
       const btnMulti = document.getElementById("btnMulti");
       btnMulti.dataset.active = String(multiFrame);
       btnMulti.addEventListener("click", () => {
         multiFrame = !multiFrame;
+        resetScanFrames();
         btnMulti.dataset.active = String(multiFrame);
         localStorage.setItem("hino3d.multiFrame", multiFrame ? "1" : "0");
       });
@@ -2127,7 +2111,7 @@ Output raw JSON only.`;
 
       function updateHud() {
         stageEl.dataset.mode = cropMode ? "crop" : "orbit";
-        btnRegen.hidden = !awaitingShot && (!hologram.hasModel || analyzing);
+        btnRegen.hidden = (!hologram.hasModel && scanFrames.length === 0) || analyzing;
       }
 
       const isMobileDevice = () =>
@@ -2278,7 +2262,7 @@ Output raw JSON only.`;
         };
       }
 
-      async function processCropRegion(box, reuseCropped = null) {
+      async function processCropRegion(box, reuseCropped = null, extraFrames = []) {
         const cropped = reuseCropped || cropScreenRegion(box);
         if (!cropped) {
           setStatus(
@@ -2305,40 +2289,11 @@ Output raw JSON only.`;
         hologram.setScanning(true, usesAttemptCounter);
         updateHud();
 
-        // Chế độ nhiều khung hình: chụp thêm vài khung từ camera trong lúc người dùng xoay vật
-        const frames = [cropped.dataUri];
-        const wantsMulti =
-          multiFrame &&
-          !usingStaticImage &&
-          aiConfig.provider !== "local_depth" &&
-          aiConfig.provider !== "offline";
+        // Chế độ nhiều khung hình: các khung quét tay trước đó được gửi cùng khung hiện tại
+        const frames = [...extraFrames.map((f) => f.dataUri), cropped.dataUri];
         const label = document.querySelector(".crop-preview__label");
-        if (label) label.textContent = "VÙNG ĐÃ CHỤP";
-        if (wantsMulti) {
-          hologram.setScanning(false);
-          awaitingShot = true;
-          while (frames.length < MULTI_FRAME_COUNT) {
-            const n = frames.length + 1;
-            if (label) label.textContent = `KHUNG ${frames.length}/${MULTI_FRAME_COUNT} — XOAY VẬT`;
-            btnShot.textContent = `CHỤP KHUNG ${n}/${MULTI_FRAME_COUNT}`;
-            btnShot.hidden = false;
-            updateHud();
-            await new Promise((resolve) => {
-              pendingShot = resolve;
-            });
-            pendingShot = null;
-            if (token !== requestToken || controller.signal.aborted) return;
-            const extra = cropScreenRegion(box);
-            if (extra) {
-              frames.push(extra.dataUri);
-              cropPreviewImg.src = extra.dataUri;
-            }
-          }
-          awaitingShot = false;
-          btnShot.hidden = true;
-          hologram.setScanning(true, usesAttemptCounter);
-          updateHud();
-          if (label) label.textContent = `VÙNG ĐÃ CHỤP (${frames.length} KHUNG)`;
+        if (label) {
+          label.textContent = frames.length > 1 ? `VÙNG ĐÃ CHỤP (${frames.length} KHUNG)` : "VÙNG ĐÃ CHỤP";
         }
         setStatus(
           aiConfig.provider === "offline"
@@ -2530,7 +2485,21 @@ Output raw JSON only.`;
           cropBoxEl.hidden = true;
 
           if (box.x1 - box.x0 >= MIN_BOX_SPAN && box.y1 - box.y0 >= MIN_BOX_SPAN) {
-            void processCropRegion(box);
+            if (multiActive()) {
+              const shot = cropScreenRegion(box);
+              if (!shot) {
+                setStatus("Chưa có khung hình từ Camera để chụp.", true);
+              } else if (scanFrames.length + 1 < MULTI_FRAME_COUNT) {
+                scanFrames.push(shot);
+                showScanProgress(shot.dataUri);
+              } else {
+                const prev = scanFrames;
+                scanFrames = [];
+                void processCropRegion(box, shot, prev);
+              }
+            } else {
+              void processCropRegion(box);
+            }
           } else {
             setStatus("Khung quá nhỏ — hãy kéo khung rộng hơn quanh vật thể");
           }
@@ -2557,9 +2526,7 @@ Output raw JSON only.`;
       btnRegen.addEventListener("click", () => {
         requestToken += 1;
         activeAbort?.abort();
-        awaitingShot = false;
-        btnShot.hidden = true;
-        pendingShot?.();
+        resetScanFrames();
         analyzing = false;
         lastCropped = null;
         hologram.setScanning(false);
@@ -2578,6 +2545,7 @@ Output raw JSON only.`;
           activeAbort?.abort();
           analyzing = false;
           lastCropped = null;
+          resetScanFrames();
           hologram.setScanning(false);
           hologram.clearModel();
           cropPreviewCard.hidden = true;
