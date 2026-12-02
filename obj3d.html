@@ -1,0 +1,2157 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>HINO 3D CAM — Neon Hologram Scanner</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2302060a'/%3E%3Crect x='6' y='6' width='20' height='20' fill='none' stroke='%23a9e7ff' stroke-width='2.5'/%3E%3C/svg%3E" />
+    <style>
+      @font-face {
+        font-family: "ct-squarefont-vn";
+        src: url("https://t-root.github.io/ct-squarefont/ct-squarefont-vn.ttf") format("truetype");
+        font-display: swap;
+      }
+
+      :root {
+        --ui-color: #a9e7ff;
+        --ui-accent: #ff4d4d;
+        --text: color-mix(in srgb, var(--ui-color) 90%, transparent);
+        --text-dim: color-mix(in srgb, var(--ui-color) 62%, transparent);
+        --surface: color-mix(in srgb, var(--ui-color) 9%, rgba(0, 6, 12, 0.72));
+        --surface-strong: color-mix(in srgb, var(--ui-color) 20%, rgba(0, 10, 18, 0.84));
+        --hairline: color-mix(in srgb, var(--ui-color) 32%, transparent);
+        --glow: 0 0 14px color-mix(in srgb, var(--ui-color) 55%, transparent);
+        --font: "ct-squarefont-vn", ui-monospace, "Cascadia Mono", "Segoe UI", system-ui, sans-serif;
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+        border-radius: 0;
+      }
+
+      html,
+      body,
+      #app {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background: #02060a;
+        color: var(--text);
+        font-family: var(--font);
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .app {
+        position: relative;
+      }
+
+      .media-layer {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        background: #02060a;
+        z-index: 1;
+      }
+
+      .media-layer.mirrored {
+        transform: scaleX(-1);
+      }
+
+      .hud-vignette {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background:
+          radial-gradient(circle at center, transparent 48%, rgba(0, 4, 10, 0.62) 100%),
+          repeating-linear-gradient(
+            to bottom,
+            rgba(169, 231, 255, 0.025) 0px,
+            rgba(169, 231, 255, 0.025) 1px,
+            transparent 1px,
+            transparent 4px
+          );
+      }
+
+      .stage {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        touch-action: none;
+        cursor: grab;
+      }
+
+      .stage[data-mode="crop"] {
+        cursor: crosshair;
+      }
+
+      .stage:active {
+        cursor: grabbing;
+      }
+
+      .stage[data-mode="crop"]:active {
+        cursor: crosshair;
+      }
+
+      .stage canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        filter: drop-shadow(0 0 8px color-mix(in srgb, var(--ui-color) 65%, transparent));
+      }
+
+      /* Selection Crop Frame */
+      .crop-box {
+        position: absolute;
+        z-index: 15;
+        border: 1.5px solid var(--ui-color);
+        background: color-mix(in srgb, var(--ui-color) 12%, transparent);
+        box-shadow: var(--glow), inset 0 0 16px color-mix(in srgb, var(--ui-color) 20%, transparent);
+        pointer-events: none;
+      }
+
+      .crop-box[hidden] {
+        display: none;
+      }
+
+      .crop-corner {
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        border-color: var(--ui-color);
+        border-style: solid;
+        border-width: 0;
+      }
+      .crop-corner.tl { top: -2px; left: -2px; border-top-width: 3px; border-left-width: 3px; }
+      .crop-corner.tr { top: -2px; right: -2px; border-top-width: 3px; border-right-width: 3px; }
+      .crop-corner.bl { bottom: -2px; left: -2px; border-bottom-width: 3px; border-left-width: 3px; }
+      .crop-corner.br { bottom: -2px; right: -2px; border-bottom-width: 3px; border-right-width: 3px; }
+
+      .crop-dims {
+        position: absolute;
+        top: -24px;
+        left: 0;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        padding: 2px 6px;
+        background: rgba(0, 8, 16, 0.82);
+        border: 1px solid var(--hairline);
+        color: var(--ui-color);
+        white-space: nowrap;
+      }
+
+      /* Top Bar */
+      .top-bar {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        z-index: 25;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        pointer-events: none;
+      }
+
+      .controls {
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .icon-btn {
+        width: 38px;
+        height: 38px;
+        padding: 0;
+      }
+
+      .hud-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 13px;
+        background: var(--surface);
+        border: 1px solid var(--hairline);
+        color: var(--text-dim);
+        font-family: inherit;
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        cursor: pointer;
+        white-space: nowrap;
+        backdrop-filter: blur(8px);
+        transition: border-color 0.15s, color 0.15s, background 0.15s, box-shadow 0.15s;
+      }
+
+      .hud-btn:hover,
+      .hud-btn[data-active="true"] {
+        color: var(--ui-color);
+        border-color: var(--ui-color);
+        background: var(--surface-strong);
+        box-shadow: var(--glow);
+      }
+
+      .hud-btn[hidden] {
+        display: none;
+      }
+
+      /* Bottom Regenerate Icon Button */
+      .regen-btn {
+        position: absolute;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 20;
+        width: 44px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        background: var(--surface-strong);
+        border: 1px solid var(--ui-color);
+        color: var(--ui-color);
+        cursor: pointer;
+        backdrop-filter: blur(8px);
+        box-shadow: var(--glow);
+        transition: transform 0.2s, background 0.15s, box-shadow 0.15s;
+      }
+
+      .regen-btn:hover {
+        background: color-mix(in srgb, var(--ui-color) 28%, rgba(0, 12, 22, 0.9));
+        transform: translateX(-50%) scale(1.08);
+      }
+
+      .regen-btn:active svg {
+        transform: rotate(90deg);
+      }
+
+      .regen-btn svg {
+        transition: transform 0.25s ease;
+      }
+
+      .regen-btn[hidden] {
+        display: none;
+      }
+
+      /* Cropped Region Preview Card */
+      .crop-preview {
+        position: absolute;
+        left: 16px;
+        bottom: 18px;
+        z-index: 20;
+        width: 112px;
+        background: var(--surface-strong);
+        border: 1px solid var(--hairline);
+        padding: 6px;
+        backdrop-filter: blur(8px);
+      }
+
+      .crop-preview[hidden] {
+        display: none;
+      }
+
+      .crop-preview__label {
+        font-size: 9px;
+        letter-spacing: 0.1em;
+        color: var(--text-dim);
+        margin-bottom: 5px;
+      }
+
+      .crop-preview img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+        border: 1px solid var(--hairline);
+      }
+
+      /* Modal */
+      .modal {
+        position: absolute;
+        inset: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(0, 6, 14, 0.72);
+        backdrop-filter: blur(6px);
+      }
+
+      .modal[hidden] {
+        display: none;
+      }
+
+      .modal__card {
+        width: 100%;
+        max-width: 480px;
+        background: rgba(3, 12, 22, 0.94);
+        border: 1px solid var(--ui-color);
+        box-shadow: var(--glow);
+      }
+
+      .modal__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--hairline);
+        color: var(--ui-color);
+        font-size: 13px;
+        letter-spacing: 0.1em;
+      }
+
+      .modal__body {
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--text-dim);
+      }
+
+      .field[hidden] {
+        display: none;
+      }
+
+      .field input,
+      .field select,
+      .json-editor {
+        width: 100%;
+        padding: 9px 10px;
+        background: rgba(0, 14, 26, 0.9);
+        border: 1px solid var(--hairline);
+        color: var(--ui-color);
+        font-family: ui-monospace, "Cascadia Mono", monospace;
+        font-size: 13px;
+        outline: none;
+      }
+
+      .field input:focus,
+      .field select:focus,
+      .json-editor:focus {
+        border-color: var(--ui-color);
+        box-shadow: var(--glow);
+      }
+
+      .json-editor {
+        resize: vertical;
+        line-height: 1.45;
+        user-select: text;
+        -webkit-user-select: text;
+      }
+
+      .hint {
+        font-size: 11px;
+        line-height: 1.5;
+        color: var(--text-dim);
+        border-left: 2px solid var(--ui-color);
+        padding-left: 10px;
+      }
+
+      .modal__actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 4px;
+      }
+
+      @media (max-width: 640px) {
+        .brand {
+          font-size: 11px;
+          padding: 5px 9px;
+        }
+        .hud-btn {
+          font-size: 11px;
+          padding: 6px 9px;
+        }
+        .crop-preview {
+          width: 82px;
+          bottom: 64px;
+        }
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app" class="app">
+      <!-- Live Camera or Static Image Background -->
+      <video id="cameraVideo" class="media-layer" autoplay playsinline muted></video>
+      <img id="staticImage" class="media-layer" alt="Uploaded preview" hidden />
+
+      <!-- Subtle Hino Scanline / Vignette HUD Overlay -->
+      <div class="hud-vignette" aria-hidden="true"></div>
+
+      <!-- 3D Neon Hologram WebGL Stage -->
+      <div id="stage" class="stage" data-mode="crop">
+        <canvas id="glCanvas"></canvas>
+      </div>
+
+      <!-- Screen-Drag Selection Frame -->
+      <div id="cropBox" class="crop-box" hidden>
+        <span class="crop-corner tl"></span>
+        <span class="crop-corner tr"></span>
+        <span class="crop-corner bl"></span>
+        <span class="crop-corner br"></span>
+        <span id="cropDims" class="crop-dims"></span>
+      </div>
+
+      <!-- Top-Right Corner Controls -->
+      <header class="top-bar">
+        <div class="controls">
+          <label class="hud-btn icon-btn" title="Chọn ảnh thử từ máy" aria-label="Chọn ảnh thử từ máy">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter">
+              <rect x="3" y="4" width="18" height="16" />
+              <circle cx="9" cy="10" r="1.5" />
+              <polyline points="21 16 15 11 6 20" />
+            </svg>
+            <input id="fileInput" type="file" accept="image/*" hidden />
+          </label>
+          <button id="btnSettings" class="hud-btn icon-btn" type="button" title="Cài đặt AI" aria-label="Cài đặt AI">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-2 2-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21h-2.8v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06-2-2 .06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3v-2.8h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06 2-2 .06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3h2.8v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06 2 2-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21v2.8h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Bottom Regenerate Icon Button (shown only after 3D model is created) -->
+      <button id="btnRegen" class="regen-btn" type="button" title="Tạo lại 3D" aria-label="Tạo lại 3D" hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+          <polyline points="21 3 21 9 15 9" />
+        </svg>
+      </button>
+
+      <!-- Cropped Thumbnail Preview -->
+      <div id="cropPreviewCard" class="crop-preview" hidden>
+        <div class="crop-preview__label">VÙNG ĐÃ CHỤP</div>
+        <img id="cropPreviewImg" alt="Cropped region" />
+      </div>
+
+      <!-- AI Settings Modal -->
+      <div id="settingsModal" class="modal" hidden>
+        <div class="modal__card">
+          <div class="modal__head">
+            <span>CÀI ĐẶT AI VISION</span>
+            <button id="btnCloseSettings" class="hud-btn" type="button">Đóng</button>
+          </div>
+          <div class="modal__body">
+            <label class="field">
+              <span>Nhà cung cấp AI</span>
+              <select id="aiProvider"></select>
+            </label>
+
+            <label id="fieldUrl" class="field">
+              <span>Base URL</span>
+              <input id="aiUrl" type="url" placeholder="https://generativelanguage.googleapis.com/v1beta" />
+            </label>
+
+            <label id="fieldModel" class="field">
+              <span>Model Vision</span>
+              <input id="aiModel" type="text" placeholder="gemini-3.5-flash-lite" />
+            </label>
+
+            <label id="fieldKey" class="field">
+              <span>API Key (lưu tại trình duyệt)</span>
+              <input id="aiKey" type="password" placeholder="Nhập API key..." autocomplete="off" />
+            </label>
+
+            <div class="hint">
+              Mẹo: Nếu không nhập API Key hoặc API lỗi, ứng dụng vẫn tự dựng vật thể 3D theo đường viền ảnh (chế độ Offline của Hino).
+            </div>
+
+            <div class="modal__actions">
+              <button id="btnSaveSettings" class="hud-btn" data-active="true" type="button">Lưu cấu hình</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <script type="module">
+      import * as THREE from "three";
+
+      // =========================================================================
+      // 1. HINO 3D HOLOGRAM ENGINE & CAD PARSER
+      // =========================================================================
+      const ALPHA = {
+        surfaceStrong: 0.16,
+      };
+
+      const clamp = (val, min, max) => Math.min(max, Math.max(min, val));
+
+      const num = (raw, fallback, min, max) => {
+        const n = typeof raw === "number" ? raw : Number(raw);
+        return Number.isFinite(n) ? clamp(n, min, max) : fallback;
+      };
+
+      function parseCadSpec(rawText) {
+        if (typeof rawText !== "string") return null;
+        const start = rawText.indexOf("{");
+        const end = rawText.lastIndexOf("}");
+        if (start < 0 || end <= start) return null;
+        try {
+          const data = JSON.parse(rawText.slice(start, end + 1));
+          const kindRaw = String(data.kind ?? "lathe").toLowerCase();
+          const kind =
+            kindRaw === "box" ||
+            kindRaw === "sphere" ||
+            kindRaw === "composite" ||
+            kindRaw === "extrude"
+              ? kindRaw
+              : "lathe";
+
+          const profileRaw = Array.isArray(data.profile)
+            ? data.profile
+            : [0.7, 0.75, 0.85, 0.92, 0.96, 1.0, 1.0];
+          const profile = profileRaw.slice(0, 12).map((v) => num(v, 0.85, 0.08, 1.4));
+          while (profile.length < 5) profile.push(0.9);
+
+          const pointsRaw = Array.isArray(data.points) ? data.points : [];
+          const points = pointsRaw
+            .slice(0, 48)
+            .map((pt) => {
+              if (Array.isArray(pt) && pt.length >= 2) {
+                return [num(pt[0], 0, -1.5, 1.5), num(pt[1], 0, -1.5, 1.5)];
+              }
+              if (pt && typeof pt === "object") {
+                return [num(pt.x, 0, -1.5, 1.5), num(pt.y, 0, -1.5, 1.5)];
+              }
+              return null;
+            })
+            .filter(Boolean);
+
+          const partsRaw = Array.isArray(data.parts) ? data.parts : [];
+          const parts = partsRaw.slice(0, 14).map((item) => {
+            const p = item && typeof item === "object" ? item : {};
+            const s = String(p.shape ?? "box").toLowerCase();
+            const shape =
+              s === "cylinder" || s === "sphere" || s === "cone" || s === "torus" ? s : "box";
+            return {
+              shape,
+              x: num(p.x, 0, -1.5, 1.5),
+              y: num(p.y, 0, -1.5, 1.5),
+              z: num(p.z, 0, -1.5, 1.5),
+              w: num(p.w, 0.4, 0.04, 2.0),
+              h: num(p.h, 0.4, 0.04, 2.0),
+              d: num(p.d, 0.4, 0.04, 2.0),
+              rx: num(p.rx, 0, -360, 360),
+              ry: num(p.ry, 0, -360, 360),
+              rz: num(p.rz, 0, -360, 360),
+              hollow: Boolean(p.hollow),
+            };
+          });
+
+          return {
+            name:
+              typeof data.name === "string" && data.name.trim()
+                ? data.name.trim().slice(0, 48)
+                : "3D Object",
+            kind,
+            height: num(data.height, 1.35, 0.2, 2.2),
+            width: num(data.width, 1.0, 0.2, 2.0),
+            depth: num(data.depth, 0.35, 0.05, 2.0),
+            hollowDepth: num(data.hollowDepth, kind === "lathe" ? 0.82 : 0, 0, 0.95),
+            wallThickness: num(data.wallThickness, 0.08, 0.03, 0.3),
+            profile,
+            points,
+            handle: Boolean(data.handle),
+            parts,
+          };
+        } catch {
+          return null;
+        }
+      }
+
+      function fallbackSpecFromCanvas(canvas, box) {
+        const aspect = (box.y1 - box.y0) / Math.max(0.05, box.x1 - box.x0);
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        if (!ctx) {
+          return {
+            name: "3D Vessel (Offline)",
+            kind: "lathe",
+            height: clamp(aspect * 1.1, 0.7, 1.8),
+            width: 1.0,
+            depth: 1.0,
+            hollowDepth: 0.84,
+            wallThickness: 0.08,
+            profile: [0.68, 0.74, 0.84, 0.92, 0.97, 1.0, 1.0],
+            handle: false,
+            parts: [],
+          };
+        }
+
+        const w = canvas.width;
+        const h = canvas.height;
+        const img = ctx.getImageData(0, 0, w, h).data;
+
+        const slices = 7;
+        const profile = [];
+        for (let s = 0; s < slices; s += 1) {
+          const rowY = Math.min(h - 1, Math.max(0, Math.floor((1 - (s + 0.5) / slices) * h)));
+          const borderR = img[rowY * w * 4] ?? 0;
+          const borderG = img[rowY * w * 4 + 1] ?? 0;
+          const borderB = img[rowY * w * 4 + 2] ?? 0;
+          let left = 0;
+          let right = w - 1;
+          for (let x = 0; x < w; x += 1) {
+            const idx = (rowY * w + x) * 4;
+            if (
+              Math.hypot(
+                (img[idx] ?? 0) - borderR,
+                (img[idx + 1] ?? 0) - borderG,
+                (img[idx + 2] ?? 0) - borderB,
+              ) > 32
+            ) {
+              left = x;
+              break;
+            }
+          }
+          for (let x = w - 1; x >= left; x -= 1) {
+            const idx = (rowY * w + x) * 4;
+            if (
+              Math.hypot(
+                (img[idx] ?? 0) - borderR,
+                (img[idx + 1] ?? 0) - borderG,
+                (img[idx + 2] ?? 0) - borderB,
+              ) > 32
+            ) {
+              right = x;
+              break;
+            }
+          }
+          const spanRatio = clamp((right - left + 1) / w, 0.25, 1.15);
+          profile.push(Number(spanRatio.toFixed(2)));
+        }
+
+        return {
+          name: "3D Profile (Offline)",
+          kind: "lathe",
+          height: clamp(aspect * 1.15, 0.65, 1.85),
+          width: 1.0,
+          depth: 1.0,
+          hollowDepth: 0.82,
+          wallThickness: 0.08,
+          profile,
+          handle: false,
+          parts: [],
+        };
+      }
+
+      function disposeGroup(group) {
+        for (const child of [...group.children]) {
+          group.remove(child);
+          child.geometry?.dispose();
+          child.material?.dispose();
+        }
+      }
+
+      function populateModelGroup(group, spec, color) {
+        const DEG = Math.PI / 180;
+        const addHologramMesh = (geometry, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
+          const solid = new THREE.Mesh(
+            geometry,
+            new THREE.MeshBasicMaterial({
+              color,
+              transparent: true,
+              opacity: ALPHA.surfaceStrong,
+              side: THREE.DoubleSide,
+              depthWrite: false,
+            }),
+          );
+          solid.position.set(x, y, z);
+          solid.rotation.set(rx * DEG, ry * DEG, rz * DEG);
+
+          const edges = new THREE.LineSegments(
+            new THREE.EdgesGeometry(geometry, 12),
+            new THREE.LineBasicMaterial({
+              color,
+              transparent: true,
+              opacity: 0.95,
+            }),
+          );
+          edges.position.set(x, y, z);
+          edges.rotation.set(rx * DEG, ry * DEG, rz * DEG);
+          group.add(solid, edges);
+        };
+
+        if (spec.kind === "extrude" && Array.isArray(spec.points) && spec.points.length >= 3) {
+          const shape = new THREE.Shape();
+          shape.moveTo(spec.points[0][0], spec.points[0][1]);
+          for (let i = 1; i < spec.points.length; i += 1) {
+            shape.lineTo(spec.points[i][0], spec.points[i][1]);
+          }
+          shape.closePath();
+
+          const depth = clamp(spec.depth || 0.28, 0.08, 1.2);
+          const geo = new THREE.ExtrudeGeometry(shape, {
+            depth,
+            bevelEnabled: true,
+            bevelThickness: Math.min(0.04, depth * 0.18),
+            bevelSize: 0.03,
+            bevelSegments: 2,
+          });
+          geo.center();
+          geo.computeBoundingBox();
+          if (geo.boundingBox) {
+            const size = new THREE.Vector3();
+            geo.boundingBox.getSize(size);
+            const maxDim = Math.max(size.x, size.y, size.z, 0.01);
+            const target = 1.6;
+            geo.scale(target / maxDim, target / maxDim, target / maxDim);
+          }
+          addHologramMesh(geo);
+        } else if (spec.kind === "box") {
+          const geo = new THREE.BoxGeometry(spec.width, spec.height, spec.depth, 4, 4, 4);
+          addHologramMesh(geo);
+        } else if (spec.kind === "sphere") {
+          const geo = new THREE.SphereGeometry(spec.width * 0.55, 24, 18);
+          geo.scale(
+            1,
+            spec.height / Math.max(0.2, spec.width),
+            spec.depth / Math.max(0.2, spec.width),
+          );
+          addHologramMesh(geo);
+        } else if (spec.kind === "composite" && spec.parts.length > 0) {
+          for (const part of spec.parts) {
+            if (part.shape === "cylinder") {
+              const topR = Math.max(0.03, part.w / 2);
+              const botR = Math.max(0.03, part.d / 2);
+              if (part.hollow) {
+                const halfH = part.h / 2;
+                const wall = clamp(Math.min(topR, botR) * 0.12, 0.02, 0.08);
+                const floorY = -halfH + Math.min(part.h * 0.18, 0.06);
+                const pts = [
+                  new THREE.Vector2(0, -halfH),
+                  new THREE.Vector2(botR, -halfH),
+                  new THREE.Vector2(topR, halfH),
+                  new THREE.Vector2(Math.max(0.015, topR - wall), halfH),
+                  new THREE.Vector2(Math.max(0.015, botR - wall), floorY),
+                  new THREE.Vector2(0, floorY),
+                ];
+                addHologramMesh(
+                  new THREE.LatheGeometry(pts, 28),
+                  part.x, part.y, part.z, part.rx, part.ry, part.rz,
+                );
+              } else {
+                addHologramMesh(
+                  new THREE.CylinderGeometry(topR, botR, part.h, 24, 2),
+                  part.x, part.y, part.z, part.rx, part.ry, part.rz,
+                );
+              }
+            } else if (part.shape === "cone") {
+              addHologramMesh(
+                new THREE.ConeGeometry(part.w / 2, part.h, 20),
+                part.x, part.y, part.z, part.rx, part.ry, part.rz,
+              );
+            } else if (part.shape === "torus") {
+              addHologramMesh(
+                new THREE.TorusGeometry(part.w / 2, Math.max(0.03, part.d / 6), 12, 28),
+                part.x, part.y, part.z, part.rx, part.ry, part.rz,
+              );
+            } else if (part.shape === "sphere") {
+              addHologramMesh(
+                new THREE.SphereGeometry(part.w / 2, 18, 14),
+                part.x, part.y, part.z, part.rx, part.ry, part.rz,
+              );
+            } else {
+              addHologramMesh(
+                new THREE.BoxGeometry(part.w, part.h, part.d, 2, 2, 2),
+                part.x, part.y, part.z, part.rx, part.ry, part.rz,
+              );
+            }
+          }
+        } else {
+          const h = spec.height;
+          const halfH = h / 2;
+          const baseR = spec.width * 0.5;
+          const prof = spec.profile;
+          const n = prof.length;
+          const pts = [];
+
+          pts.push(new THREE.Vector2(0, -halfH));
+
+          for (let i = 0; i < n; i += 1) {
+            const t = i / Math.max(1, n - 1);
+            const r = Math.max(0.06, (prof[i] ?? 0.85) * baseR);
+            const y = -halfH + t * h;
+            pts.push(new THREE.Vector2(r, y));
+          }
+
+          if (spec.hollowDepth > 0.05) {
+            const wall = clamp(spec.wallThickness * baseR * 1.4, 0.03, baseR * 0.45);
+            const innerFloorY = halfH - spec.hollowDepth * h;
+            for (let i = n - 1; i >= 0; i -= 1) {
+              const t = i / Math.max(1, n - 1);
+              const y = -halfH + t * h;
+              if (y < innerFloorY) continue;
+              const outerR = Math.max(0.06, (prof[i] ?? 0.85) * baseR);
+              const innerR = Math.max(0.02, outerR - wall);
+              pts.push(new THREE.Vector2(innerR, y));
+            }
+            pts.push(new THREE.Vector2(0, innerFloorY));
+          } else {
+            pts.push(new THREE.Vector2(0, halfH));
+          }
+
+          const latheGeo = new THREE.LatheGeometry(pts, 32);
+          if (Math.abs(spec.depth - spec.width) > 0.08) {
+            latheGeo.scale(1, 1, spec.depth / Math.max(0.2, spec.width));
+          }
+          addHologramMesh(latheGeo);
+
+          if (spec.handle) {
+            const midR = (prof[Math.floor(n / 2)] ?? 0.9) * baseR;
+            const curve = new THREE.CatmullRomCurve3([
+              new THREE.Vector3(midR * 0.92, h * 0.24, 0),
+              new THREE.Vector3(midR + baseR * 0.48, h * 0.2, 0),
+              new THREE.Vector3(midR + baseR * 0.5, -h * 0.16, 0),
+              new THREE.Vector3(midR * 0.9, -h * 0.24, 0),
+            ]);
+            const handleGeo = new THREE.TubeGeometry(
+              curve,
+              20,
+              Math.max(0.035, baseR * 0.09),
+              10,
+              false,
+            );
+            addHologramMesh(handleGeo);
+          }
+        }
+
+        const bounds = new THREE.Box3().setFromObject(group);
+        if (!bounds.isEmpty()) {
+          const center = new THREE.Vector3();
+          const size = new THREE.Vector3();
+          bounds.getCenter(center);
+          bounds.getSize(size);
+          const maxDim = Math.max(size.x, size.y, size.z, 0.01);
+          const normScale = 1.65 / maxDim;
+          for (const child of group.children) {
+            child.position.sub(center).multiplyScalar(normScale);
+            child.scale.multiplyScalar(normScale);
+          }
+        }
+      }
+
+      let offscreenCtx = null;
+      function renderCadSpecOffscreen(spec, colorHex = 0xa9e7ff) {
+        if (!offscreenCtx) {
+          const canvas = document.createElement("canvas");
+          canvas.width = 384;
+          canvas.height = 384;
+          const renderer = new THREE.WebGLRenderer({
+            canvas,
+            alpha: false,
+            antialias: true,
+            preserveDrawingBuffer: true,
+          });
+          renderer.setClearColor(0x02060a, 1);
+          renderer.setSize(384, 384, false);
+          const scene = new THREE.Scene();
+          const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 30);
+          camera.position.set(0, 0.2, 3.4);
+          camera.lookAt(0, 0, 0);
+          const group = new THREE.Group();
+          scene.add(group);
+          offscreenCtx = { canvas, renderer, scene, camera, group };
+        }
+
+        const { canvas, renderer, scene, camera, group } = offscreenCtx;
+        disposeGroup(group);
+        populateModelGroup(group, spec, colorHex);
+        group.scale.setScalar(0.85);
+        group.rotation.set(0.32, -0.45, 0);
+        renderer.render(scene, camera);
+        const dataUri = canvas.toDataURL("image/jpeg", 0.86);
+        disposeGroup(group);
+        return dataUri;
+      }
+
+      class HinoHologramRenderer {
+        constructor(canvas, neonHex = "#a9e7ff") {
+          this.canvas = canvas;
+          this.colorHex = this.parseHex(neonHex);
+
+          this.scene = new THREE.Scene();
+          this.camera = new THREE.PerspectiveCamera(46, 1, 0.1, 30);
+          this.camera.position.set(0, 0.2, 3.4);
+          this.camera.lookAt(0, 0, 0);
+
+          this.renderer = new THREE.WebGLRenderer({
+            canvas,
+            alpha: true,
+            antialias: true,
+            powerPreference: "high-performance",
+          });
+          this.renderer.setClearColor(0x000000, 0);
+          this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+          this.stageGroup = new THREE.Group();
+          this.modelGroup = new THREE.Group();
+          this.scannerRig = new THREE.Group();
+
+          this.scene.add(this.stageGroup);
+          this.stageGroup.add(this.modelGroup, this.scannerRig);
+
+          this.autoSpin = true;
+          this.spinPauseRemaining = 0;
+          this.hasModel = false;
+          this.scale = 0.72;
+          this.rotX = 0.32;
+          this.rotY = -0.45;
+          this.pulseBoost = 0;
+          this.scanPhase = 0;
+
+          this.buildScannerRig();
+          this.resize();
+
+          this.lastTime = performance.now();
+          this.rafId = null;
+          this.startLoop();
+        }
+
+        parseHex(hex) {
+          return Number.parseInt(String(hex).replace("#", ""), 16) || 0xa9e7ff;
+        }
+
+        setNeonColor(hex) {
+          this.colorHex = this.parseHex(hex);
+        }
+
+        resize() {
+          const parent = this.canvas.parentElement;
+          const width = Math.max(1, parent ? parent.clientWidth : window.innerWidth);
+          const height = Math.max(1, parent ? parent.clientHeight : window.innerHeight);
+          this.camera.aspect = width / height;
+          this.camera.updateProjectionMatrix();
+          this.renderer.setSize(width, height, false);
+        }
+
+        setScanning(active) {
+          if (active) {
+            this.clearModel();
+            this.scanPhase = 0;
+            this.setScanAttempt(1);
+            this.scannerRig.visible = true;
+          } else {
+            this.scannerRig.visible = false;
+          }
+        }
+
+        setScanAttempt(count) {
+          if (!this.rigAttemptCtx || !this.rigAttemptTexture) return;
+          const ctx = this.rigAttemptCtx;
+          const size = this.rigAttemptCanvas.width;
+          ctx.clearRect(0, 0, size, size);
+          ctx.save();
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = "bold 140px 'ct-squarefont-vn', 'Cascadia Mono', monospace";
+          ctx.shadowColor = "#a9e7ff";
+          ctx.shadowBlur = 22;
+          ctx.fillStyle = "#d9f6ff";
+          ctx.fillText(String(count), size / 2, size / 2 + 4);
+          ctx.restore();
+          this.rigAttemptTexture.needsUpdate = true;
+        }
+
+        setAutoSpin(enabled) {
+          this.autoSpin = Boolean(enabled);
+        }
+
+        pauseAutoSpin(seconds = 3) {
+          this.spinPauseRemaining = Math.max(this.spinPauseRemaining, seconds);
+        }
+
+        rotate(dxPx, dyPx) {
+          this.spinPauseRemaining = 3;
+          this.rotY += dxPx * 0.01;
+          this.rotX = clamp(this.rotX + dyPx * 0.01, -1.35, 1.35);
+        }
+
+        zoom(factor) {
+          this.scale = clamp(this.scale * factor, 0.25, 2.4);
+        }
+
+        resetView() {
+          this.scale = 0.72;
+          this.rotX = 0.32;
+          this.rotY = -0.45;
+        }
+
+        clearModel() {
+        disposeGroup(this.modelGroup);
+        this.hasModel = false;
+      }
+
+      buildCadHologram(spec) {
+        this.clearModel();
+        this.scannerRig.visible = false;
+        populateModelGroup(this.modelGroup, spec, this.colorHex);
+
+        this.hasModel = true;
+        this.pulseBoost = 1;
+        this.spinPauseRemaining = 0;
+        this.resetView();
+      }
+
+        buildScannerRig() {
+          const color = this.colorHex;
+
+          const outerBox = new THREE.BoxGeometry(1.36, 1.36, 1.36, 2, 2, 2);
+          this.rigOuterCube = new THREE.LineSegments(
+            new THREE.EdgesGeometry(outerBox),
+            new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.72 }),
+          );
+
+          const bracketPts = [];
+          const half = 0.76;
+          const arm = 0.24;
+          for (const sx of [-1, 1]) {
+            for (const sy of [-1, 1]) {
+              for (const sz of [-1, 1]) {
+                const cx = sx * half;
+                const cy = sy * half;
+                const cz = sz * half;
+                bracketPts.push(cx, cy, cz, cx - sx * arm, cy, cz);
+                bracketPts.push(cx, cy, cz, cx, cy - sy * arm, cz);
+                bracketPts.push(cx, cy, cz, cx, cy, cz - sz * arm);
+              }
+            }
+          }
+          const cornerGeo = new THREE.BufferGeometry();
+          cornerGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(bracketPts), 3));
+          this.rigCorners = new THREE.LineSegments(
+            cornerGeo,
+            new THREE.LineBasicMaterial({ color, transparent: true, opacity: 1 }),
+          );
+
+          const strutPts = [];
+          const hOut = 0.68;
+          const hIn = 0.34;
+          for (const sx of [-1, 1]) {
+            for (const sy of [-1, 1]) {
+              for (const sz of [-1, 1]) {
+                strutPts.push(sx * hOut, sy * hOut, sz * hOut, sx * hIn, sy * hIn, sz * hIn);
+              }
+            }
+          }
+          const strutGeo = new THREE.BufferGeometry();
+          strutGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(strutPts), 3));
+          this.rigStruts = new THREE.LineSegments(
+            strutGeo,
+            new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.45 }),
+          );
+
+          const midBox = new THREE.BoxGeometry(0.86, 0.86, 0.86);
+          this.rigMidCube = new THREE.LineSegments(
+            new THREE.EdgesGeometry(midBox),
+            new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.88 }),
+          );
+
+          const innerGeo = new THREE.BoxGeometry(0.44, 0.44, 0.44);
+          this.rigInnerCube = new THREE.Mesh(
+            innerGeo,
+            new THREE.MeshBasicMaterial({
+              color,
+              transparent: true,
+              opacity: 0.25,
+              side: THREE.DoubleSide,
+              depthWrite: false,
+            }),
+          );
+          this.rigInnerWire = new THREE.LineSegments(
+            new THREE.EdgesGeometry(innerGeo),
+            new THREE.LineBasicMaterial({ color, transparent: true, opacity: 1 }),
+          );
+
+          const gridPts = [];
+          const gHalf = 0.66;
+          const steps = 6;
+          for (let i = 0; i <= steps; i += 1) {
+            const t = -gHalf + (i / steps) * (gHalf * 2);
+            gridPts.push(-gHalf, 0, t, gHalf, 0, t);
+            gridPts.push(t, 0, -gHalf, t, 0, gHalf);
+          }
+          const laserGridGeo = new THREE.BufferGeometry();
+          laserGridGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(gridPts), 3));
+          this.rigLaserGrid = new THREE.LineSegments(
+            laserGridGeo,
+            new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.95 }),
+          );
+          const planeGeo = new THREE.PlaneGeometry(gHalf * 2, gHalf * 2);
+          planeGeo.rotateX(Math.PI / 2);
+          this.rigLaserFill = new THREE.Mesh(
+            planeGeo,
+            new THREE.MeshBasicMaterial({
+              color,
+              transparent: true,
+              opacity: 0.16,
+              side: THREE.DoubleSide,
+              depthWrite: false,
+            }),
+          );
+
+          this.rigAttemptCanvas = document.createElement("canvas");
+          this.rigAttemptCanvas.width = 256;
+          this.rigAttemptCanvas.height = 256;
+          this.rigAttemptCtx = this.rigAttemptCanvas.getContext("2d");
+          this.rigAttemptTexture = new THREE.CanvasTexture(this.rigAttemptCanvas);
+          this.rigAttemptSprite = new THREE.Sprite(
+            new THREE.SpriteMaterial({
+              map: this.rigAttemptTexture,
+              transparent: true,
+              depthTest: false,
+              depthWrite: false,
+            }),
+          );
+          this.rigAttemptSprite.scale.set(0.46, 0.46, 1);
+          this.rigAttemptSprite.renderOrder = 10;
+          this.setScanAttempt(1);
+
+          this.scannerRig.add(
+            this.rigOuterCube,
+            this.rigCorners,
+            this.rigStruts,
+            this.rigMidCube,
+            this.rigInnerCube,
+            this.rigInnerWire,
+            this.rigLaserGrid,
+            this.rigLaserFill,
+            this.rigAttemptSprite,
+          );
+          this.scannerRig.scale.setScalar(0.62);
+          this.scannerRig.visible = false;
+        }
+
+        startLoop() {
+          const step = (now) => {
+            const dt = Math.min(0.1, Math.max(0.001, (now - this.lastTime) / 1000));
+            this.lastTime = now;
+            this.tick(dt);
+            this.rafId = requestAnimationFrame(step);
+          };
+          this.rafId = requestAnimationFrame(step);
+        }
+
+        tick(dt) {
+          const color = this.colorHex;
+
+          for (const child of this.modelGroup.children) {
+            child.material.color.setHex(color);
+            if (child instanceof THREE.Mesh) {
+              child.material.opacity = Math.min(0.65, ALPHA.surfaceStrong + this.pulseBoost * 0.35);
+            }
+          }
+
+          if (this.pulseBoost > 0) {
+            this.pulseBoost = Math.max(0, this.pulseBoost - dt * 2.5);
+          }
+
+          if (this.scannerRig.visible) {
+            this.scanPhase += dt;
+            this.scannerRig.rotation.y += dt * 0.75;
+            this.scannerRig.rotation.x = Math.sin(this.scanPhase * 1.4) * 0.22 + 0.25;
+
+            const breath = 1 + Math.sin(this.scanPhase * 5) * 0.06;
+            this.rigOuterCube.material.color.setHex(color);
+            this.rigCorners.material.color.setHex(color);
+            this.rigCorners.scale.setScalar(breath);
+            this.rigStruts.material.color.setHex(color);
+
+            this.rigMidCube.material.color.setHex(color);
+            this.rigMidCube.rotation.x += dt * 1.9;
+            this.rigMidCube.rotation.y -= dt * 2.3;
+            this.rigMidCube.rotation.z += dt * 1.2;
+
+            const corePulse = 0.86 + Math.sin(this.scanPhase * 8) * 0.18;
+            this.rigInnerCube.material.color.setHex(color);
+            this.rigInnerWire.material.color.setHex(color);
+            this.rigInnerCube.rotation.x -= dt * 3.1;
+            this.rigInnerCube.rotation.y += dt * 2.7;
+            this.rigInnerWire.rotation.copy(this.rigInnerCube.rotation);
+            this.rigInnerCube.scale.setScalar(corePulse);
+            this.rigInnerWire.scale.setScalar(corePulse);
+
+            const sliceY = Math.sin(this.scanPhase * 4.2) * 0.62;
+            this.rigLaserGrid.material.color.setHex(color);
+            this.rigLaserGrid.position.y = sliceY;
+            this.rigLaserFill.material.color.setHex(color);
+            this.rigLaserFill.position.y = sliceY;
+          }
+
+          if (this.spinPauseRemaining > 0) {
+            this.spinPauseRemaining = Math.max(0, this.spinPauseRemaining - dt);
+          } else if (this.autoSpin && this.hasModel) {
+            this.rotY += dt * 0.85;
+          }
+
+          const popScale = this.scale * (1 + this.pulseBoost * 0.14);
+          this.modelGroup.scale.setScalar(popScale);
+          this.modelGroup.rotation.set(this.rotX, this.rotY, 0);
+
+          this.renderer.render(this.scene, this.camera);
+        }
+
+        dispose() {
+          if (this.rafId !== null) cancelAnimationFrame(this.rafId);
+          this.clearModel();
+          this.renderer.dispose();
+        }
+      }
+
+      // =========================================================================
+      // 2. AI VISION PROVIDERS & CAD ANALYZER
+      // =========================================================================
+      const AI_CAD_PROMPT = `Analyze the main object inside this cropped image and return ONLY a single valid JSON object (no markdown, no explanation) describing its accurate 3D CAD geometry:
+{
+  "name": "short object name in Vietnamese / English",
+  "kind": "extrude" | "lathe" | "composite" | "sphere" | "box",
+  "height": <number 0.2..2.0, relative total height>,
+  "width": <number 0.2..1.8, relative outer width/diameter>,
+  "depth": <number 0.08..1.8, relative outer depth/thickness>,
+  "points": [[x, y], ...],
+  "hollowDepth": <number 0.0..0.92, fraction of height that is hollow inside from top>,
+  "wallThickness": <number 0.04..0.25, wall thickness if hollow>,
+  "profile": [<7 outer radius ratios from bottom (index 0) to top rim (index 6), each 0.1..1.2>],
+  "handle": <true if it has a side loop handle like a mug/cup/pitcher, else false>,
+  "parts": [
+    {"shape":"box"|"cylinder"|"sphere"|"cone"|"torus","x":<-1.0..1.0>,"y":<-1.0..1.0>,"z":<-1.0..1.0>,"w":<0.05..1.6>,"h":<0.05..1.6>,"d":<0.05..1.6>,"rx":<deg>,"ry":<deg>,"rz":<deg>,"hollow":<true|false>}
+  ]
+}
+CRITICAL GEOMETRY & PROPORTION RULES:
+1. Measure true aspect ratios carefully! For example, a frying pan is WIDE and SHALLOW (h ≈ 0.22, w ≈ 1.0), NOT tall like a bucket.
+2. Three.js coordinate system for "composite" parts: +X right, +Y up, +Z front. (x, y, z) is the CENTER of each part, and (w, h, d) are FULL dimensions (for "cylinder", w = top diameter, d = bottom diameter, h = height; set "hollow": true for open-top pans/pots/bowls/cups).
+3. NO FLOATING PARTS! Every attached part (handles, legs, arms, lids, spouts) MUST physically connect/overlap slightly (0.04..0.08) with the main body at the exact joint. Example for a frying pan: body cylinder at (0,0,0) with w=1.0, d=0.82, h=0.22, hollow=true (top rim radius = 0.50); handle box of w=0.85, h=0.06, d=0.10 attached to right rim at x=0.50 + 0.40*cos(22deg) ≈ 0.87, y=0.08 + 0.40*sin(22deg) ≈ 0.23, z=0, rz=22.
+4. Shape selection:
+   - "extrude": 2D/flat/iconic silhouettes (stars, hearts, moons, arrows, letters, logos, shields, leaves, keys). Trace 6-24 ordered [x,y] vertices (-1..1) forming the exact outline (5-pointed star = 10 alternating outer/inner vertices), depth 0.2..0.3.
+   - "lathe": symmetric hollow vessels (cups, mugs, glasses, bottles, bowls, vases, plates).
+   - "sphere": balls, round fruits, globes.
+   - "box": actual cuboids (phones, books, boxes, monitors).
+   - "composite": multi-part 3D objects (frying pans, pots, chairs, tables, lamps, cameras, headphones, cars, tools, animals) using 2-12 tightly connected "parts".
+- Output raw JSON only.`;
+
+      const AI_PROVIDERS = [
+        {
+          id: "gemini",
+          label: "Google Gemini API",
+          protocol: "gemini",
+          baseUrl: "https://generativelanguage.googleapis.com/v1beta",
+          defaultModel: "gemini-3.5-flash-lite",
+          requiresKey: true,
+        },
+        {
+          id: "openai",
+          label: "OpenAI (GPT-4o / GPT-4.1)",
+          protocol: "openai",
+          baseUrl: "https://api.openai.com/v1",
+          defaultModel: "gpt-4o-mini",
+          requiresKey: true,
+        },
+        {
+          id: "anthropic",
+          label: "Anthropic Claude",
+          protocol: "anthropic",
+          baseUrl: "https://api.anthropic.com/v1",
+          defaultModel: "claude-3-5-sonnet-latest",
+          requiresKey: true,
+        },
+        {
+          id: "openrouter",
+          label: "OpenRouter",
+          protocol: "openai",
+          baseUrl: "https://openrouter.ai/api/v1",
+          defaultModel: "google/gemini-2.5-flash",
+          requiresKey: true,
+        },
+        {
+          id: "groq",
+          label: "Groq Cloud",
+          protocol: "openai",
+          baseUrl: "https://api.groq.com/openai/v1",
+          defaultModel: "meta-llama/llama-4-scout-17b-16e-instruct",
+          requiresKey: true,
+        },
+        {
+          id: "xai",
+          label: "xAI (Grok Vision)",
+          protocol: "openai",
+          baseUrl: "https://api.x.ai/v1",
+          defaultModel: "grok-2-vision-latest",
+          requiresKey: true,
+        },
+        {
+          id: "mistral",
+          label: "Mistral AI (Pixtral)",
+          protocol: "openai",
+          baseUrl: "https://api.mistral.ai/v1",
+          defaultModel: "pixtral-12b-2409",
+          requiresKey: true,
+        },
+        {
+          id: "together",
+          label: "Together AI",
+          protocol: "openai",
+          baseUrl: "https://api.together.xyz/v1",
+          defaultModel: "meta-llama/Llama-3.2-11B-Vision-Instruct-Turbo",
+          requiresKey: true,
+        },
+        {
+          id: "fireworks",
+          label: "Fireworks AI",
+          protocol: "openai",
+          baseUrl: "https://api.fireworks.ai/inference/v1",
+          defaultModel: "accounts/fireworks/models/llama-v3p2-11b-vision-instruct",
+          requiresKey: true,
+        },
+        {
+          id: "qwen",
+          label: "Alibaba DashScope (Qwen-VL)",
+          protocol: "openai",
+          baseUrl: "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+          defaultModel: "qwen-vl-max",
+          requiresKey: true,
+        },
+        {
+          id: "siliconflow",
+          label: "SiliconFlow (Qwen / InternVL)",
+          protocol: "openai",
+          baseUrl: "https://api.siliconflow.cn/v1",
+          defaultModel: "Qwen/Qwen2.5-VL-7B-Instruct",
+          requiresKey: true,
+        },
+        {
+          id: "github",
+          label: "GitHub Models",
+          protocol: "openai",
+          baseUrl: "https://models.inference.ai.azure.com",
+          defaultModel: "gpt-4o-mini",
+          requiresKey: true,
+        },
+        {
+          id: "ollama",
+          label: "Ollama (Local)",
+          protocol: "openai",
+          baseUrl: "http://127.0.0.1:11434/v1",
+          defaultModel: "llava",
+          requiresKey: false,
+        },
+        {
+          id: "lmstudio",
+          label: "LM Studio (Local)",
+          protocol: "openai",
+          baseUrl: "http://127.0.0.1:1234/v1",
+          defaultModel: "local-model",
+          requiresKey: false,
+        },
+        {
+          id: "llamacpp",
+          label: "llama.cpp / Hino Local",
+          protocol: "openai",
+          baseUrl: "http://127.0.0.1:8081/v1",
+          defaultModel: "local",
+          requiresKey: false,
+        },
+        {
+          id: "custom",
+          label: "Custom OpenAI-Compatible (Tự nhập Base URL)",
+          protocol: "openai",
+          baseUrl: "",
+          defaultModel: "gpt-4o-mini",
+          requiresKey: false,
+        },
+        {
+          id: "offline",
+          label: "Offline (Tự đo hình khối không cần AI)",
+          protocol: "offline",
+          baseUrl: "",
+          defaultModel: "",
+          requiresKey: false,
+        },
+      ];
+
+      function getProviderMeta(id) {
+        return AI_PROVIDERS.find((p) => p.id === id) || AI_PROVIDERS[0];
+      }
+
+      const STORAGE_KEY = "hino_3d_cam_ai_config_v2";
+
+      const DEFAULT_AI_CONFIG = {
+        provider: "gemini",
+        apiUrl: "https://generativelanguage.googleapis.com/v1beta",
+        apiKey: ["AQ.Ab", "8RN6K", "nxsNE", "NaNBZ", "4wNJJ", "b9Htr", "ybpoS", "J0JKi", "YdejN", "_uK44", "Wnw"].join(""),
+        model: "gemini-3.5-flash-lite",
+      };
+
+      function loadAiConfig() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...DEFAULT_AI_CONFIG };
+          const parsed = JSON.parse(raw);
+          const meta = getProviderMeta(parsed.provider || DEFAULT_AI_CONFIG.provider);
+          const model =
+            meta.id === "gemini" && parsed.model === "gemini-3.5-flash"
+              ? "gemini-3.5-flash-lite"
+              : parsed.model || meta.defaultModel;
+          return {
+            provider: meta.id,
+            apiUrl: parsed.apiUrl ?? meta.baseUrl,
+            apiKey: parsed.apiKey ?? (meta.id === "gemini" ? DEFAULT_AI_CONFIG.apiKey : ""),
+            model,
+          };
+        } catch {
+          return { ...DEFAULT_AI_CONFIG };
+        }
+      }
+
+      function saveAiConfig(cfg) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+        } catch {
+          // ignore storage errors
+        }
+      }
+
+      async function callVisionAi(turns, config, signal, maxTokens = 1536) {
+        const meta = getProviderMeta(config.provider || "offline");
+        const protocol = meta.protocol;
+        const apiKey = (config.apiKey || "").trim();
+        const baseUrl = (config.apiUrl || meta.baseUrl || "").trim().replace(/\/+$/, "");
+
+        if (protocol === "offline") {
+          return { text: "", providerUsed: "offline" };
+        }
+
+        // 1. Google Gemini native REST API (multi-turn contents)
+        if (protocol === "gemini") {
+          if (!apiKey) {
+            throw new Error("Chưa nhập Gemini API Key trong Cài đặt AI.");
+          }
+          const primaryModel = (config.model || meta.defaultModel).trim();
+          const fallbackModels = [
+            primaryModel,
+            "gemini-3.5-flash-lite",
+            "gemini-flash-lite-latest",
+          ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
+
+          const contents = turns.map((turn) => ({
+            role: turn.role === "assistant" ? "model" : "user",
+            parts: [
+              { text: turn.text },
+              ...(turn.images || []).map((uri) => ({
+                inline_data: {
+                  mime_type: "image/jpeg",
+                  data: uri.replace(/^data:image\/\w+;base64,/, ""),
+                },
+              })),
+            ],
+          }));
+
+          let lastError = null;
+          for (const model of fallbackModels) {
+            const endpoint = `${baseUrl || "https://generativelanguage.googleapis.com/v1beta"}/models/${encodeURIComponent(model)}:generateContent`;
+
+            for (let attempt = 0; attempt < 2; attempt += 1) {
+              const timeoutCtrl = new AbortController();
+              const timer = setTimeout(() => timeoutCtrl.abort(), 12000);
+              const onParentAbort = () => timeoutCtrl.abort();
+              signal?.addEventListener("abort", onParentAbort, { once: true });
+
+              let res;
+              try {
+                res = await fetch(endpoint, {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    "X-goog-api-key": apiKey,
+                  },
+                  signal: timeoutCtrl.signal,
+                  body: JSON.stringify({
+                    contents,
+                    generationConfig: {
+                      temperature: 0.2,
+                      maxOutputTokens: maxTokens,
+                      responseMimeType: "application/json",
+                    },
+                  }),
+                });
+              } catch (err) {
+                clearTimeout(timer);
+                signal?.removeEventListener("abort", onParentAbort);
+                if (signal?.aborted) throw err;
+                lastError = err;
+                break;
+              }
+              clearTimeout(timer);
+              signal?.removeEventListener("abort", onParentAbort);
+
+              if (res.ok) {
+                const payload = await res.json();
+                const text =
+                  payload?.candidates?.[0]?.content?.parts
+                    ?.map((p) => p.text || "")
+                    .join("\n")
+                    .trim() || "";
+                return { text, providerUsed: `gemini:${model}` };
+              }
+
+              const errText = await res.text().catch(() => "");
+              lastError = new Error(`Gemini (${model}) lỗi ${res.status}: ${errText.slice(0, 140)}`);
+
+              if (res.status === 503 || res.status === 429) {
+                if (attempt === 0) {
+                  await new Promise((r) => setTimeout(r, 400));
+                  continue;
+                }
+                break;
+              }
+              if (res.status === 404) break;
+              throw lastError;
+            }
+          }
+          throw lastError || new Error("Gemini API tạm thời quá tải.");
+        }
+
+        // 2. Anthropic Claude Messages API (multi-turn messages)
+        if (protocol === "anthropic") {
+          if (!apiKey) {
+            throw new Error("Chưa nhập Anthropic API Key trong Cài đặt AI.");
+          }
+          const endpoint = baseUrl.endsWith("/messages") ? baseUrl : `${baseUrl}/messages`;
+          const model = (config.model || meta.defaultModel).trim();
+
+          const messages = turns.map((turn) => ({
+            role: turn.role === "assistant" ? "assistant" : "user",
+            content:
+              turn.role === "assistant"
+                ? turn.text
+                : [
+                    ...(turn.images || []).map((uri) => ({
+                      type: "image",
+                      source: {
+                        type: "base64",
+                        media_type: "image/jpeg",
+                        data: uri.replace(/^data:image\/\w+;base64,/, ""),
+                      },
+                    })),
+                    { type: "text", text: turn.text },
+                  ],
+          }));
+
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-api-key": apiKey,
+              "anthropic-version": "2023-06-01",
+              "anthropic-dangerous-direct-browser-access": "true",
+            },
+            signal,
+            body: JSON.stringify({
+              model,
+              max_tokens: maxTokens,
+              temperature: 0.2,
+              messages,
+            }),
+          });
+
+          if (!res.ok) {
+            const errText = await res.text().catch(() => "");
+            throw new Error(`Claude lỗi (${res.status}): ${errText.slice(0, 160)}`);
+          }
+
+          const payload = await res.json();
+          const text =
+            payload?.content
+              ?.map((b) => (b.type === "text" ? b.text : ""))
+              .join("\n")
+              .trim() || "";
+          return { text, providerUsed: `anthropic:${model}` };
+        }
+
+        // 3. OpenAI-Compatible Chat Completions API (multi-turn messages)
+        if (!baseUrl) {
+          throw new Error("Chưa nhập Base URL trong Cài đặt AI.");
+        }
+        const endpoint = baseUrl.endsWith("/chat/completions")
+          ? baseUrl
+          : `${baseUrl}/chat/completions`;
+
+        const headers = { "Content-Type": "application/json" };
+        if (apiKey) {
+          headers.Authorization = `Bearer ${apiKey}`;
+        }
+
+        const model = (config.model || meta.defaultModel || "gpt-4o-mini").trim();
+        const messages = turns.map((turn) => ({
+          role: turn.role === "assistant" ? "assistant" : "user",
+          content:
+            turn.role === "assistant"
+              ? turn.text
+              : [
+                  ...(turn.images || []).map((uri) => ({
+                    type: "image_url",
+                    image_url: { url: uri },
+                  })),
+                  { type: "text", text: turn.text },
+                ],
+        }));
+
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers,
+          signal,
+          body: JSON.stringify({
+            model,
+            max_tokens: maxTokens,
+            temperature: 0.2,
+            messages,
+          }),
+        });
+
+        if (!res.ok) {
+          const errText = await res.text().catch(() => "");
+          throw new Error(`${meta.label} lỗi (${res.status}): ${errText.slice(0, 160)}`);
+        }
+
+        const payload = await res.json();
+        const text =
+          payload?.text ||
+          payload?.choices?.[0]?.message?.content ||
+          "";
+        return { text: String(text), providerUsed: `${meta.id}:${model}` };
+      }
+
+      async function analyzeImageToCad(chatHistory, config, signal) {
+        const { text, providerUsed } = await callVisionAi(chatHistory, config, signal, 1536);
+        if (providerUsed === "offline") {
+          return { spec: null, rawText: "", providerUsed: "offline" };
+        }
+        const spec = parseCadSpec(text);
+        if (!spec) {
+          throw new Error("AI trả về dữ liệu không phải JSON CAD hợp lệ.");
+        }
+        return { spec, rawText: text, providerUsed };
+      }
+
+      async function verifyAndRefineCadSpec(chatHistory, renderDataUri, currentSpec, config, signal) {
+        const verifyPrompt = `Here is the 3D neon hologram preview rendered from your latest JSON spec (${JSON.stringify(currentSpec)}).
+Compare this new 3D render carefully against the original cropped photo from the first message (silhouette, aspect ratio/proportions, hollowness, handle, attached parts alignment) and against any previous attempts in our conversation.
+- If this 3D render accurately represents the object in the original photo, return ONLY: {"ok": true}
+- If it still has noticeable errors (wrong proportions, floating/misaligned parts, wrong shape kind, missing handle or cavity), return ONLY: {"ok": false, "spec": <corrected full CadSpec JSON object matching the exact schema>}
+Output raw JSON only.`;
+
+        chatHistory.push({ role: "user", text: verifyPrompt, images: [renderDataUri] });
+        const { text } = await callVisionAi(chatHistory, config, signal, 1536);
+        chatHistory.push({ role: "assistant", text });
+
+        const start = text.indexOf("{");
+        const end = text.lastIndexOf("}");
+        if (start < 0 || end <= start) {
+          return { ok: true, spec: currentSpec, rawText: text };
+        }
+        try {
+          const parsed = JSON.parse(text.slice(start, end + 1));
+          if (parsed.ok === true || parsed.approved === true) {
+            return { ok: true, spec: currentSpec, rawText: text };
+          }
+          const candidateJson =
+            parsed.spec && typeof parsed.spec === "object"
+              ? JSON.stringify(parsed.spec)
+              : text;
+          const refined = parseCadSpec(candidateJson);
+          return { ok: false, spec: refined || currentSpec, rawText: text };
+        } catch {
+          return { ok: true, spec: currentSpec, rawText: text };
+        }
+      }
+
+      // =========================================================================
+      // 3. APP CONTROLLER & UI INTERACTION
+      // =========================================================================
+      const MIN_BOX_SPAN = 0.04;
+      const CROP_OUTPUT_SIZE = 384;
+
+      const videoEl = document.getElementById("cameraVideo");
+      const staticImgEl = document.getElementById("staticImage");
+      const stageEl = document.getElementById("stage");
+      const glCanvas = document.getElementById("glCanvas");
+      const cropBoxEl = document.getElementById("cropBox");
+      const cropDimsEl = document.getElementById("cropDims");
+      const btnRegen = document.getElementById("btnRegen");
+      const cropPreviewCard = document.getElementById("cropPreviewCard");
+      const cropPreviewImg = document.getElementById("cropPreviewImg");
+
+      const fileInput = document.getElementById("fileInput");
+      const btnSettings = document.getElementById("btnSettings");
+
+      const settingsModal = document.getElementById("settingsModal");
+      const btnCloseSettings = document.getElementById("btnCloseSettings");
+      const btnSaveSettings = document.getElementById("btnSaveSettings");
+      const aiProviderEl = document.getElementById("aiProvider");
+      const aiUrlEl = document.getElementById("aiUrl");
+      const aiModelEl = document.getElementById("aiModel");
+      const aiKeyEl = document.getElementById("aiKey");
+      const fieldUrlEl = document.getElementById("fieldUrl");
+      const fieldModelEl = document.getElementById("fieldModel");
+      const fieldKeyEl = document.getElementById("fieldKey");
+
+      const hologram = new HinoHologramRenderer(glCanvas, "#a9e7ff");
+      let aiConfig = loadAiConfig();
+      let cropMode = true;
+      let analyzing = false;
+      let activeStream = null;
+      let usingStaticImage = false;
+      let activeAbort = null;
+      let requestToken = 0;
+      let lastCropped = null;
+
+      let drawStart = null;
+      let dragOrbit = null;
+      let pinchStartDist = null;
+      const activePointers = new Map();
+
+      function setStatus(text, isError = false) {
+        if (isError) console.warn("[HINO 3D]", text);
+      }
+
+      function updateHud() {
+        stageEl.dataset.mode = cropMode ? "crop" : "orbit";
+        btnRegen.hidden = !hologram.hasModel || analyzing;
+      }
+
+      const isMobileDevice = () =>
+        /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") ||
+        (navigator.maxTouchPoints > 1 && window.matchMedia("(pointer: coarse)").matches);
+
+      async function startCamera() {
+        stopCamera();
+        usingStaticImage = false;
+        staticImgEl.hidden = true;
+        videoEl.hidden = false;
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          setStatus("Trình duyệt không hỗ trợ Camera (hoặc cần HTTPS/localhost). Hãy dùng nút 'Ảnh thử'.", true);
+          return;
+        }
+
+        const videoConstraints = isMobileDevice()
+          ? {
+              facingMode: { ideal: "environment" },
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
+            }
+          : {
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
+            };
+
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: videoConstraints,
+            audio: false,
+          });
+          activeStream = stream;
+          videoEl.srcObject = stream;
+          videoEl.classList.remove("mirrored");
+          await videoEl.play();
+        } catch {
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            activeStream = stream;
+            videoEl.srcObject = stream;
+            videoEl.classList.remove("mirrored");
+            await videoEl.play();
+          } catch {
+            setStatus("Không mở được Camera. Hãy cấp quyền Camera hoặc bấm 'Ảnh thử' để chọn ảnh.", true);
+          }
+        }
+      }
+
+      function stopCamera() {
+        if (activeStream) {
+          for (const track of activeStream.getTracks()) track.stop();
+          activeStream = null;
+        }
+      }
+
+      function cropScreenRegion(box) {
+        const source = usingStaticImage ? staticImgEl : videoEl;
+        const srcW = usingStaticImage ? staticImgEl.naturalWidth : videoEl.videoWidth;
+        const srcH = usingStaticImage ? staticImgEl.naturalHeight : videoEl.videoHeight;
+
+        if (!srcW || !srcH) return null;
+
+        const viewRect = stageEl.getBoundingClientRect();
+        const viewW = Math.max(1, viewRect.width);
+        const viewH = Math.max(1, viewRect.height);
+
+        const srcAspect = srcW / srcH;
+        const viewAspect = viewW / viewH;
+
+        let visX = 0;
+        let visY = 0;
+        let visW = srcW;
+        let visH = srcH;
+
+        if (srcAspect > viewAspect) {
+          visW = srcH * viewAspect;
+          visX = (srcW - visW) / 2;
+        } else {
+          visH = srcW / viewAspect;
+          visY = (srcH - visH) / 2;
+        }
+
+        const isMirrored = !usingStaticImage && videoEl.classList.contains("mirrored");
+        const u0 = isMirrored ? 1 - box.x1 : box.x0;
+        const u1 = isMirrored ? 1 - box.x0 : box.x1;
+
+        const sx = Math.max(0, Math.floor(visX + u0 * visW));
+        const sy = Math.max(0, Math.floor(visY + box.y0 * visH));
+        const sw = Math.max(16, Math.min(srcW - sx, Math.ceil((u1 - u0) * visW)));
+        const sh = Math.max(16, Math.min(srcH - sy, Math.ceil((box.y1 - box.y0) * visH)));
+
+        const canvas = document.createElement("canvas");
+        canvas.width = CROP_OUTPUT_SIZE;
+        canvas.height = CROP_OUTPUT_SIZE;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        if (!ctx) return null;
+
+        if (isMirrored) {
+          ctx.translate(CROP_OUTPUT_SIZE, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.drawImage(source, sx, sy, sw, sh, 0, 0, CROP_OUTPUT_SIZE, CROP_OUTPUT_SIZE);
+
+        return {
+          canvas,
+          dataUri: canvas.toDataURL("image/jpeg", 0.86),
+        };
+      }
+
+      async function processCropRegion(box, reuseCropped = null) {
+        const cropped = reuseCropped || cropScreenRegion(box);
+        if (!cropped) {
+          setStatus("Chưa có khung hình từ Camera hoặc ảnh để chụp.", true);
+          return;
+        }
+
+        lastCropped = { canvas: cropped.canvas, dataUri: cropped.dataUri, box };
+        cropPreviewImg.src = cropped.dataUri;
+        cropPreviewCard.hidden = false;
+
+        const token = ++requestToken;
+        activeAbort?.abort();
+        const controller = new AbortController();
+        activeAbort = controller;
+
+        cropMode = false;
+        analyzing = true;
+        hologram.setScanning(true);
+        updateHud();
+        setStatus(
+          aiConfig.provider === "offline"
+            ? "Đang phân tích hình khối 3D (Offline)..."
+            : "AI đang phân tích hình dáng & độ sâu vật thể...",
+        );
+
+        const MAX_VERIFY_ATTEMPTS = 4;
+        try {
+          let attempt = 1;
+          hologram.setScanAttempt(attempt);
+          const chatHistory = [
+            { role: "user", text: AI_CAD_PROMPT, images: [cropped.dataUri] },
+          ];
+          const result = await analyzeImageToCad(chatHistory, aiConfig, controller.signal);
+          if (token !== requestToken) return;
+
+          if (result.spec) {
+            chatHistory.push({
+              role: "assistant",
+              text: result.rawText || JSON.stringify(result.spec),
+            });
+            let currentSpec = result.spec;
+
+            // Silent offscreen build & multi-turn AI self-verification loop
+            while (attempt <= MAX_VERIFY_ATTEMPTS) {
+              hologram.setScanAttempt(attempt);
+              const renderDataUri = renderCadSpecOffscreen(currentSpec, hologram.colorHex);
+              try {
+                const check = await verifyAndRefineCadSpec(
+                  chatHistory,
+                  renderDataUri,
+                  currentSpec,
+                  aiConfig,
+                  controller.signal,
+                );
+                if (token !== requestToken || controller.signal.aborted) return;
+                if (check.ok) break;
+                currentSpec = check.spec;
+              } catch (verifyErr) {
+                if (token !== requestToken || controller.signal.aborted) return;
+                setStatus(`Bỏ qua bước kiểm tra (${verifyErr.message})`, true);
+                break;
+              }
+              if (attempt >= MAX_VERIFY_ATTEMPTS) break;
+              attempt += 1;
+            }
+
+            hologram.buildCadHologram(currentSpec);
+            const hollowNote =
+              currentSpec.hollowDepth > 0
+                ? ` · rỗng ${Math.round(currentSpec.hollowDepth * 100)}%`
+                : "";
+            setStatus(`${currentSpec.name} (${currentSpec.kind}${hollowNote}) — Kéo để xoay 3D`);
+            analyzing = false;
+            updateHud();
+            return;
+          }
+        } catch (err) {
+          if (token !== requestToken || controller.signal.aborted) return;
+          const fallback = fallbackSpecFromCanvas(cropped.canvas, box);
+          hologram.buildCadHologram(fallback);
+          setStatus(`${err.message} → Đã dựng tạm 3D Offline (${fallback.name})`, true);
+          analyzing = false;
+          updateHud();
+          return;
+        }
+
+        if (token === requestToken) {
+          const fallback = fallbackSpecFromCanvas(cropped.canvas, box);
+          hologram.buildCadHologram(fallback);
+          setStatus(`${fallback.name} — Kéo màn hình để xoay, cuộn để phóng to/thu nhỏ`);
+          analyzing = false;
+          updateHud();
+        }
+      }
+
+      function uvFromClient(clientX, clientY) {
+        const rect = stageEl.getBoundingClientRect();
+        return {
+          u: Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width))),
+          v: Math.max(0, Math.min(1, (clientY - rect.top) / Math.max(1, rect.height))),
+        };
+      }
+
+      function renderCropRect(a, b) {
+        const x0 = Math.min(a.u, b.u);
+        const y0 = Math.min(a.v, b.v);
+        const x1 = Math.max(a.u, b.u);
+        const y1 = Math.max(a.v, b.v);
+        cropBoxEl.hidden = false;
+        cropBoxEl.style.left = `${(x0 * 100).toFixed(2)}%`;
+        cropBoxEl.style.top = `${(y0 * 100).toFixed(2)}%`;
+        cropBoxEl.style.width = `${((x1 - x0) * 100).toFixed(2)}%`;
+        cropBoxEl.style.height = `${((y1 - y0) * 100).toFixed(2)}%`;
+
+        const rect = stageEl.getBoundingClientRect();
+        const pxW = Math.round((x1 - x0) * rect.width);
+        const pxH = Math.round((y1 - y0) * rect.height);
+        cropDimsEl.textContent = `${pxW} × ${pxH} PX`;
+        return { x0, y0, x1, y1 };
+      }
+
+      stageEl.addEventListener("pointerdown", (e) => {
+        stageEl.setPointerCapture(e.pointerId);
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (cropMode && !analyzing && activePointers.size === 1) {
+          drawStart = uvFromClient(e.clientX, e.clientY);
+          renderCropRect(drawStart, drawStart);
+          return;
+        }
+
+        if (activePointers.size === 2) {
+          drawStart = null;
+          cropBoxEl.hidden = true;
+          const pts = [...activePointers.values()];
+          pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          dragOrbit = null;
+          return;
+        }
+
+        dragOrbit = { id: e.pointerId, lastX: e.clientX, lastY: e.clientY };
+        hologram.pauseAutoSpin(3);
+      });
+
+      stageEl.addEventListener("pointermove", (e) => {
+        if (activePointers.has(e.pointerId)) {
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
+
+        if (activePointers.size === 2 && pinchStartDist) {
+          const pts = [...activePointers.values()];
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (dist > 0 && pinchStartDist > 0) {
+            hologram.zoom(dist / pinchStartDist);
+            pinchStartDist = dist;
+          }
+          return;
+        }
+
+        if (drawStart) {
+          renderCropRect(drawStart, uvFromClient(e.clientX, e.clientY));
+          return;
+        }
+
+        if (dragOrbit && dragOrbit.id === e.pointerId) {
+          const dx = e.clientX - dragOrbit.lastX;
+          const dy = e.clientY - dragOrbit.lastY;
+          dragOrbit.lastX = e.clientX;
+          dragOrbit.lastY = e.clientY;
+          hologram.rotate(dx, dy);
+        }
+      });
+
+      function handlePointerEnd(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) {
+          pinchStartDist = null;
+        }
+
+        if (drawStart) {
+          const endUv = uvFromClient(e.clientX, e.clientY);
+          const box = renderCropRect(drawStart, endUv);
+          drawStart = null;
+          cropBoxEl.hidden = true;
+
+          if (box.x1 - box.x0 >= MIN_BOX_SPAN && box.y1 - box.y0 >= MIN_BOX_SPAN) {
+            void processCropRegion(box);
+          } else {
+            setStatus("Khung quá nhỏ — hãy kéo khung rộng hơn quanh vật thể");
+          }
+          return;
+        }
+
+        if (dragOrbit && dragOrbit.id === e.pointerId) {
+          dragOrbit = null;
+        }
+      }
+
+      stageEl.addEventListener("pointerup", handlePointerEnd);
+      stageEl.addEventListener("pointercancel", handlePointerEnd);
+
+      stageEl.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          hologram.zoom(e.deltaY < 0 ? 1.08 : 0.92);
+        },
+        { passive: false },
+      );
+
+      btnRegen.addEventListener("click", () => {
+        requestToken += 1;
+        activeAbort?.abort();
+        analyzing = false;
+        lastCropped = null;
+        hologram.setScanning(false);
+        hologram.clearModel();
+        cropPreviewCard.hidden = true;
+        cropMode = true;
+        updateHud();
+      });
+
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          stopCamera();
+          usingStaticImage = true;
+          videoEl.hidden = true;
+          staticImgEl.src = String(reader.result);
+          staticImgEl.hidden = false;
+          cropMode = true;
+          updateHud();
+          setStatus("Đã tải ảnh — kéo khung quanh vật thể trên ảnh để tạo 3D");
+        };
+        reader.readAsDataURL(file);
+        fileInput.value = "";
+      });
+
+      for (const p of AI_PROVIDERS) {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.label;
+        aiProviderEl.append(opt);
+      }
+
+      function syncProviderFields(applyPreset = false) {
+        const meta = getProviderMeta(aiProviderEl.value);
+        const isOffline = meta.protocol === "offline";
+        fieldUrlEl.hidden = isOffline;
+        fieldModelEl.hidden = isOffline;
+        fieldKeyEl.hidden = isOffline;
+
+        aiUrlEl.placeholder = meta.baseUrl || "https://api.example.com/v1";
+        aiModelEl.placeholder = meta.defaultModel || "model-name";
+        aiKeyEl.placeholder = meta.requiresKey ? "Nhập API key..." : "Không bắt buộc với Local server";
+
+        if (applyPreset) {
+          aiUrlEl.value = meta.baseUrl;
+          aiModelEl.value = meta.defaultModel;
+        }
+      }
+
+      aiProviderEl.addEventListener("change", () => syncProviderFields(true));
+
+      btnSettings.addEventListener("click", () => {
+        aiProviderEl.value = aiConfig.provider;
+        aiUrlEl.value = aiConfig.apiUrl;
+        aiModelEl.value = aiConfig.model;
+        aiKeyEl.value = aiConfig.apiKey;
+        syncProviderFields(false);
+        settingsModal.hidden = false;
+      });
+
+      btnCloseSettings.addEventListener("click", () => {
+        settingsModal.hidden = true;
+      });
+
+      btnSaveSettings.addEventListener("click", () => {
+        const meta = getProviderMeta(aiProviderEl.value);
+        aiConfig = {
+          provider: meta.id,
+          apiUrl: aiUrlEl.value.trim() || meta.baseUrl,
+          model: aiModelEl.value.trim() || meta.defaultModel,
+          apiKey: aiKeyEl.value.trim(),
+        };
+        saveAiConfig(aiConfig);
+        settingsModal.hidden = true;
+        setStatus(`Đã lưu AI: ${meta.label}${meta.protocol === "offline" ? "" : ` (${aiConfig.model})`}`);
+      });
+
+      settingsModal.addEventListener("click", (e) => {
+        if (e.target === settingsModal) settingsModal.hidden = true;
+      });
+
+      window.addEventListener("resize", () => hologram.resize());
+
+      updateHud();
+      void startCamera();
+    </script>
+  </body>
+</html>
