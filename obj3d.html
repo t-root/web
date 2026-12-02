@@ -245,6 +245,32 @@
         display: none;
       }
 
+      .shot-btn {
+        position: absolute;
+        bottom: 76px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 20;
+        padding: 12px 22px;
+        background: var(--surface-strong);
+        border: 1px solid var(--ui-color);
+        color: var(--ui-color);
+        font: inherit;
+        font-size: 13px;
+        letter-spacing: 0.12em;
+        cursor: pointer;
+        backdrop-filter: blur(8px);
+        box-shadow: var(--glow);
+      }
+
+      .shot-btn:active {
+        background: color-mix(in srgb, var(--ui-color) 28%, rgba(0, 12, 22, 0.9));
+      }
+
+      .shot-btn[hidden] {
+        display: none;
+      }
+
       /* Cropped Region Preview Card */
       .crop-preview {
         position: absolute;
@@ -454,6 +480,9 @@
           <polyline points="21 3 21 9 15 9" />
         </svg>
       </button>
+
+      <!-- Manual multi-frame shutter -->
+      <button id="btnShot" class="shot-btn" type="button" hidden></button>
 
       <!-- Cropped Thumbnail Preview -->
       <div id="cropPreviewCard" class="crop-preview" hidden>
@@ -2074,7 +2103,10 @@ Output raw JSON only.`;
       let requestToken = 0;
       let lastCropped = null;
       const MULTI_FRAME_COUNT = 4;
-      const MULTI_FRAME_INTERVAL_MS = 900;
+      let awaitingShot = false;
+      let pendingShot = null;
+      const btnShot = document.getElementById("btnShot");
+      btnShot.addEventListener("click", () => pendingShot?.());
       let multiFrame = localStorage.getItem("hino3d.multiFrame") === "1";
       const btnMulti = document.getElementById("btnMulti");
       btnMulti.dataset.active = String(multiFrame);
@@ -2095,7 +2127,7 @@ Output raw JSON only.`;
 
       function updateHud() {
         stageEl.dataset.mode = cropMode ? "crop" : "orbit";
-        btnRegen.hidden = !hologram.hasModel || analyzing;
+        btnRegen.hidden = !awaitingShot && (!hologram.hasModel || analyzing);
       }
 
       const isMobileDevice = () =>
@@ -2283,13 +2315,29 @@ Output raw JSON only.`;
         const label = document.querySelector(".crop-preview__label");
         if (label) label.textContent = "VÙNG ĐÃ CHỤP";
         if (wantsMulti) {
-          for (let i = 1; i < MULTI_FRAME_COUNT; i += 1) {
-            if (label) label.textContent = `ĐANG CHỤP ${i}/${MULTI_FRAME_COUNT} — XOAY VẬT`;
-            await new Promise((r) => setTimeout(r, MULTI_FRAME_INTERVAL_MS));
+          hologram.setScanning(false);
+          awaitingShot = true;
+          while (frames.length < MULTI_FRAME_COUNT) {
+            const n = frames.length + 1;
+            if (label) label.textContent = `KHUNG ${frames.length}/${MULTI_FRAME_COUNT} — XOAY VẬT`;
+            btnShot.textContent = `CHỤP KHUNG ${n}/${MULTI_FRAME_COUNT}`;
+            btnShot.hidden = false;
+            updateHud();
+            await new Promise((resolve) => {
+              pendingShot = resolve;
+            });
+            pendingShot = null;
             if (token !== requestToken || controller.signal.aborted) return;
             const extra = cropScreenRegion(box);
-            if (extra) frames.push(extra.dataUri);
+            if (extra) {
+              frames.push(extra.dataUri);
+              cropPreviewImg.src = extra.dataUri;
+            }
           }
+          awaitingShot = false;
+          btnShot.hidden = true;
+          hologram.setScanning(true, usesAttemptCounter);
+          updateHud();
           if (label) label.textContent = `VÙNG ĐÃ CHỤP (${frames.length} KHUNG)`;
         }
         setStatus(
@@ -2509,6 +2557,9 @@ Output raw JSON only.`;
       btnRegen.addEventListener("click", () => {
         requestToken += 1;
         activeAbort?.abort();
+        awaitingShot = false;
+        btnShot.hidden = true;
+        pendingShot?.();
         analyzing = false;
         lastCropped = null;
         hologram.setScanning(false);
