@@ -1,0 +1,3497 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rubik Bịt Mắt (3BLD)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg: #ffffff;
+  --surface: #f7f7f8;
+  --border: #e6e6e8;
+  --border-strong: #111111;
+  --text: #111111;
+  --text-muted: #6b7280;
+  --buffer: #0ea5e9;
+  --target: #f59e0b;
+  --radius: 10px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  height: 56px;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-title {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.method-switch {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 2px;
+  background: var(--surface);
+}
+
+.method-btn {
+  border: none;
+  background: transparent;
+  padding: 3px 9px;
+  border-radius: 5px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.method-btn:hover {
+  color: var(--text);
+}
+
+.method-btn.active {
+  background: var(--text);
+  color: #fff;
+}
+
+.main-nav {
+  display: flex;
+  gap: 20px;
+}
+
+.nav-tab {
+  position: relative;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 16px 0;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.nav-tab:hover {
+  color: var(--text);
+}
+
+.nav-tab.active {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.nav-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--text);
+}
+
+/* Workspace */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) 410px;
+  gap: 44px;
+  padding-top: 32px;
+  padding-bottom: 56px;
+  align-items: start;
+}
+
+.tab-panel {
+  display: none;
+}
+.tab-panel.active {
+  display: block;
+}
+
+/* Stepper */
+.stepper-bar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.step-pill:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.step-pill.active {
+  background: var(--text);
+  color: #fff;
+}
+
+.step-pill-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76rem;
+  opacity: 0.75;
+}
+
+/* Step Detail */
+.step-detail-card {
+  padding: 4px 0;
+}
+
+.step-meta {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.step-detail-card h3 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+}
+
+.step-summary {
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.step-bullets {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.step-bullets li {
+  position: relative;
+  padding-left: 18px;
+}
+
+.step-bullets li::before {
+  content: '–';
+  position: absolute;
+  left: 0;
+  color: var(--text-muted);
+}
+
+.tip-box {
+  border-left: 2px solid var(--text);
+  padding: 4px 0 4px 14px;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin-bottom: 22px;
+}
+
+.tip-box strong {
+  color: var(--text);
+}
+
+.demo-trigger-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.demo-trigger-info {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.demo-trigger-info strong {
+  display: block;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.step-nav-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.step-progress-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* Minimal Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--text);
+}
+
+.btn-primary {
+  background: var(--text);
+  color: #fff;
+  border-color: var(--text);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #2b2b2b;
+}
+
+.btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Algorithms */
+.alg-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.alg-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.alg-card:hover {
+  border-color: #bbb;
+}
+
+.alg-card.active {
+  border-color: var(--text);
+  background: var(--surface);
+}
+
+.alg-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.alg-card h3 {
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.alg-swap-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.alg-formula {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  margin: 8px 0;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.alg-card.active .alg-formula {
+  background: #fff;
+}
+
+.alg-desc {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+/* Setup Moves */
+.setup-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px;
+  background: var(--surface);
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.seg-btn.active {
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.search-input, .alg-input {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  color: var(--text);
+  background: #fff;
+  outline: none;
+}
+
+.search-input:focus, .alg-input:focus {
+  border-color: var(--text);
+}
+
+.setup-rule-banner {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.setup-rule-banner strong {
+  color: var(--text);
+}
+
+.setup-table-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+}
+
+.setup-item {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.setup-item:hover {
+  border-color: #999;
+}
+
+.setup-item.active {
+  border-color: var(--text);
+  background: var(--surface);
+}
+
+.setup-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.letter-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.setup-pos {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.setup-moves-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.setup-moves-code .undo-dim {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* Sandbox */
+.sandbox-block {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+.sandbox-block:first-child {
+  padding-top: 0;
+}
+.sandbox-block:last-child {
+  border-bottom: none;
+}
+
+.sandbox-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.az-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.az-box {
+  margin-top: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.az-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.az-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.az-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  color: var(--text);
+  word-spacing: 4px;
+}
+
+.az-memo-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr 1fr;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.az-memo-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.az-mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.az-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.az-current-info {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.az-current-info strong {
+  color: var(--text);
+}
+
+.az-steps-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.az-step-pill {
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text-muted);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+
+.az-step-pill:hover {
+  border-color: var(--text);
+  color: var(--text);
+}
+
+.az-step-pill.done {
+  color: var(--text);
+  background: #ececef;
+}
+
+.az-step-pill.active {
+  background: var(--text);
+  border-color: var(--text);
+  color: #fff;
+}
+
+.az-step-pill.phase-parity {
+  border-style: dashed;
+}
+
+.sandbox-block h3 {
+  font-size: 0.96rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.muted {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.custom-alg-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.alg-input {
+  flex: 1;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.manual-moves-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.manual-move-btn {
+  padding: 8px 4px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.manual-move-btn:hover {
+  border-color: var(--text);
+  background: var(--surface);
+}
+
+/* RIGHT: 3D STAGE */
+.stage-column {
+  position: sticky;
+  top: 80px;
+}
+
+.stage-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  background: #fff;
+}
+
+.stage-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.stage-badge {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.stage-header h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.legend-pills {
+  display: flex;
+  gap: 10px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.dot.buffer { background: var(--buffer); }
+.dot.target { background: var(--target); }
+
+/* 3D Viewport */
+.cube-stage-wrapper {
+  position: relative;
+  height: 300px;
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+#cube-3d-container, .cube-viewport {
+  width: 100%;
+  height: 100%;
+}
+
+.cube-viewport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.cube-viewport.dragging {
+  cursor: grabbing;
+}
+
+.cube-scene {
+  width: 0;
+  height: 0;
+  perspective: 900px;
+  transform-style: preserve-3d;
+}
+
+.cube-world, .cube-pivot {
+  position: relative;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.cubie {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+}
+
+.cubie-face {
+  position: absolute;
+  inset: 0;
+  background: #18181b;
+  border-radius: 6px;
+  backface-visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3.5px;
+}
+
+.sticker {
+  width: 100%;
+  height: 100%;
+  border-radius: 4.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: box-shadow 0.2s ease;
+}
+
+.sticker-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(17, 17, 17, 0.85);
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+
+.sticker-B .sticker-label,
+.sticker-R .sticker-label {
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.sticker-label.center-label {
+  font-size: 11px;
+  opacity: 0.45;
+}
+
+.sticker.hl-buffer {
+  box-shadow: inset 0 0 0 3px var(--buffer);
+}
+
+.sticker.hl-target {
+  box-shadow: inset 0 0 0 3px var(--target);
+}
+
+.camera-presets {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  display: flex;
+  gap: 2px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px;
+}
+
+.cam-btn {
+  border: none;
+  background: transparent;
+  padding: 3px 7px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cam-btn:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+/* Move Ribbon */
+.move-ribbon-box {
+  margin-bottom: 12px;
+}
+
+.ribbon-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.ribbon-counter {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.move-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-height: 110px;
+  overflow-y: auto;
+}
+
+.move-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text-muted);
+  border-bottom: 2px solid transparent;
+}
+
+.move-chip.done {
+  color: var(--text);
+}
+
+.move-chip.current {
+  background: var(--text);
+  color: #fff;
+}
+
+.move-chip.phase-setup {
+  border-bottom-color: var(--target);
+}
+.move-chip.phase-undo {
+  border-bottom-color: var(--buffer);
+}
+
+/* Player Controls */
+.player-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.player-buttons {
+  display: grid;
+  grid-template-columns: 36px 36px 1fr 36px;
+  gap: 6px;
+}
+
+.icon-btn {
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text);
+  font-size: 1rem;
+  cursor: pointer;
+}
+.icon-btn:hover {
+  border-color: var(--text);
+}
+
+.play-btn {
+  height: 36px;
+  border-radius: 8px;
+  border: none;
+  background: var(--text);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.play-btn:hover {
+  background: #2b2b2b;
+}
+
+.player-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.speed-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.speed-control input[type="range"] {
+  width: 76px;
+  accent-color: var(--text);
+}
+
+.minimal-select {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  background: #fff;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.76rem;
+  outline: none;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .workspace {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .stage-column {
+    position: static;
+    order: -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .container {
+    padding: 0 16px;
+  }
+  .header-inner {
+    flex-direction: column;
+    height: auto;
+    padding: 12px 0 0;
+    gap: 4px;
+    align-items: flex-start;
+  }
+  .nav-tab {
+    padding: 10px 0;
+  }
+  .manual-moves-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <h1 class="brand-title">Rubik Bịt Mắt</h1>
+        <div class="method-switch" id="method-switch" role="group" aria-label="Chọn phương pháp">
+          <button class="method-btn active" data-method="op">OP / OP</button>
+          <button class="method-btn" data-method="m2op">M2 / OP</button>
+        </div>
+      </div>
+      <nav class="main-nav" role="tablist" aria-label="Điều hướng">
+        <button class="nav-tab active" data-tab="steps" role="tab" aria-selected="true">Hướng dẫn</button>
+        <button class="nav-tab" data-tab="algorithms" role="tab" aria-selected="false">Công thức</button>
+        <button class="nav-tab" data-tab="setups" role="tab" aria-selected="false">Setup A–X</button>
+        <button class="nav-tab" data-tab="sandbox" role="tab" aria-selected="false">Giải A–Z</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container workspace">
+    <!-- LEFT: CONTENT -->
+    <section class="content-column">
+      <!-- TAB 1: STEPS -->
+      <div id="tab-steps" class="tab-panel active">
+        <div class="stepper-bar" id="stepper-bar"></div>
+        <article class="step-detail-card" id="step-detail-card"></article>
+        <div class="step-nav-footer">
+          <button class="btn" id="btn-prev-step">← Trước</button>
+          <span class="step-progress-text" id="step-progress-text">1 / 6</span>
+          <button class="btn btn-primary" id="btn-next-step">Tiếp →</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: CORE ALGORITHMS -->
+      <div id="tab-algorithms" class="tab-panel">
+        <div class="alg-grid" id="alg-grid"></div>
+      </div>
+
+      <!-- TAB 3: SETUP MOVES -->
+      <div id="tab-setups" class="tab-panel">
+        <div class="setup-controls">
+          <div class="segmented" id="setup-type-toggle">
+            <button class="seg-btn active" data-setup-type="edges">Cạnh (B)</button>
+            <button class="seg-btn" data-setup-type="corners">Góc (E)</button>
+          </div>
+          <input type="search" id="setup-search" class="search-input" placeholder="Tìm chữ cái..." />
+        </div>
+        <div class="setup-rule-banner" id="setup-rule-banner"></div>
+        <div class="setup-table-grid" id="setup-table-grid"></div>
+      </div>
+
+      <!-- TAB 4: A-TO-Z RANDOM SCRAMBLE SOLVER & SANDBOX -->
+      <div id="tab-sandbox" class="tab-panel">
+        <div class="sandbox-block">
+          <div class="sandbox-head">
+            <div>
+              <h3 id="az-heading">Giải hoàn chỉnh A–Z (Random Scramble)</h3>
+              <p class="muted" id="az-sub">Tạo scramble ngẫu nhiên, tự đọc Memo Speffz và bấm giải từng viên một.</p>
+            </div>
+            <div class="az-actions">
+              <button class="btn btn-primary" id="btn-random-scramble">Random Scramble</button>
+              <button class="btn" id="btn-az-auto">Giải tự động</button>
+            </div>
+          </div>
+
+          <div class="az-box" id="az-box">
+            <div class="az-row">
+              <span class="az-label">Scramble</span>
+              <code class="az-code" id="az-scramble-text">—</code>
+            </div>
+            <div class="az-memo-grid">
+              <div class="az-memo-cell">
+                <span class="az-label">Memo Cạnh</span>
+                <strong class="az-mono" id="az-edge-memo">—</strong>
+              </div>
+              <div class="az-memo-cell">
+                <span class="az-label">Parity</span>
+                <strong class="az-mono" id="az-parity-memo">—</strong>
+              </div>
+              <div class="az-memo-cell">
+                <span class="az-label">Memo Góc</span>
+                <strong class="az-mono" id="az-corner-memo">—</strong>
+              </div>
+            </div>
+
+            <div class="az-stepper">
+              <button class="btn" id="btn-az-prev" disabled>← Bước trước</button>
+              <span class="step-progress-text" id="az-progress">0 / 0</span>
+              <button class="btn btn-primary" id="btn-az-next" disabled>Giải bước tiếp →</button>
+            </div>
+
+            <div class="az-current-info" id="az-current-info">Bấm "Random Scramble" để bắt đầu một ván giải mẫu từ A–Z.</div>
+            <div class="az-steps-list" id="az-steps-list"></div>
+          </div>
+        </div>
+
+        <div class="sandbox-block">
+          <h3>Chạy công thức tùy ý</h3>
+          <div class="custom-alg-row">
+            <input type="text" id="custom-alg-input" class="alg-input" value="R U R' U' R' F R2 U' R' U' R U R' F'" placeholder="Nhập công thức..." />
+            <button class="btn btn-primary" id="btn-load-custom-alg">Chạy</button>
+          </div>
+        </div>
+
+        <div class="sandbox-block">
+          <h3>Xoay thủ công</h3>
+          <div class="manual-moves-grid" id="manual-moves-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: MINIMAL 3D STAGE -->
+    <aside class="stage-column">
+      <div class="stage-card">
+        <div class="stage-header">
+          <div>
+            <span class="stage-badge" id="stage-badge">3D</span>
+            <h3 id="stage-title">T-Perm</h3>
+          </div>
+          <div class="legend-pills">
+            <span class="legend-item"><i class="dot buffer"></i>Buffer</span>
+            <span class="legend-item"><i class="dot target"></i>Target</span>
+          </div>
+        </div>
+
+        <div class="cube-stage-wrapper">
+          <div id="cube-3d-container"></div>
+          <div class="camera-presets">
+            <button class="cam-btn" data-cam="default" title="Góc nhìn mặc định">Mặc định</button>
+            <button class="cam-btn" data-cam="top" title="Mặt trên U">U</button>
+            <button class="cam-btn" data-cam="bottom" title="Mặt dưới D">D</button>
+            <button class="cam-btn" data-cam="back" title="Mặt sau B">B</button>
+          </div>
+        </div>
+
+        <div class="move-ribbon-box">
+          <div class="ribbon-header">
+            <span id="ribbon-label">Bước xoay</span>
+            <span class="ribbon-counter" id="ribbon-counter">0 / 0</span>
+          </div>
+          <div class="move-ribbon" id="move-ribbon"></div>
+        </div>
+
+        <div class="player-controls">
+          <div class="player-buttons">
+            <button class="icon-btn" id="btn-reset" title="Đặt lại">↺</button>
+            <button class="icon-btn" id="btn-step-back" title="Lùi 1 bước">‹</button>
+            <button class="play-btn" id="btn-play-pause">Phát</button>
+            <button class="icon-btn" id="btn-step-fwd" title="Tiến 1 bước">›</button>
+          </div>
+
+          <div class="player-options">
+            <label class="speed-control">
+              <span id="speed-label">1.0x</span>
+              <input type="range" id="speed-slider" min="0.4" max="2.2" step="0.2" value="1.0" />
+            </label>
+
+            <select id="speffz-mode-select" class="minimal-select" aria-label="Hiển thị chữ Speffz">
+              <option value="both">Chữ: Tất cả</option>
+              <option value="edges">Chữ: Cạnh</option>
+              <option value="corners">Chữ: Góc</option>
+              <option value="none">Ẩn chữ</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+// ===== cube3d.js =====
+/**
+ * 3D Rubik's Cube Engine (CSS 3D Transforms + Exact Sticker State & Speffz Mapping)
+ * Standard orientation: White on U (+y -> -y in CSS), Green on F (+z), Red on R (+x),
+ * Orange on L (-x), Blue on B (-z), Yellow on D (+y in CSS).
+ *
+ * Coordinate system (right-handed CSS 3D):
+ *   x: -1 (Left/L) to +1 (Right/R)
+ *   y: -1 (Up/U)   to +1 (Down/D)
+ *   z: -1 (Back/B) to +1 (Front/F)
+ */
+
+const FACE_COLORS = {
+  U: '#f8fafc', // White
+  D: '#facc15', // Yellow
+  F: '#22c55e', // Green
+  B: '#3b82f6', // Blue
+  R: '#ef4444', // Red
+  L: '#f97316', // Orange
+};
+
+// Speffz Lettering Scheme for standard White-top, Green-front
+// Key format: `${face}:${x},${y},${z}`
+const SPEFFZ_CORNERS = {
+  // U face (y = -1)
+  'U:-1,-1,-1': 'A', 'U:1,-1,-1': 'B', 'U:1,-1,1': 'C', 'U:-1,-1,1': 'D',
+  // L face (x = -1)
+  'L:-1,-1,-1': 'E', 'L:-1,-1,1': 'F', 'L:-1,1,1': 'G', 'L:-1,1,-1': 'H',
+  // F face (z = 1)
+  'F:-1,-1,1': 'I', 'F:1,-1,1': 'J', 'F:1,1,1': 'K', 'F:-1,1,1': 'L',
+  // R face (x = 1)
+  'R:1,-1,1': 'M', 'R:1,-1,-1': 'N', 'R:1,1,-1': 'O', 'R:1,1,1': 'P',
+  // B face (z = -1)
+  'B:1,-1,-1': 'Q', 'B:-1,-1,-1': 'R', 'B:-1,1,-1': 'S', 'B:1,1,-1': 'T',
+  // D face (y = 1)
+  'D:-1,1,1': 'U', 'D:1,1,1': 'V', 'D:1,1,-1': 'W', 'D:-1,1,-1': 'X',
+};
+
+const SPEFFZ_EDGES = {
+  // U face (y = -1)
+  'U:0,-1,-1': 'A', 'U:1,-1,0': 'B', 'U:0,-1,1': 'C', 'U:-1,-1,0': 'D',
+  // L face (x = -1)
+  'L:-1,-1,0': 'E', 'L:-1,0,1': 'F', 'L:-1,1,0': 'G', 'L:-1,0,-1': 'H',
+  // F face (z = 1)
+  'F:0,-1,1': 'I', 'F:1,0,1': 'J', 'F:0,1,1': 'K', 'F:-1,0,1': 'L',
+  // R face (x = 1)
+  'R:1,-1,0': 'M', 'R:1,0,-1': 'N', 'R:1,1,0': 'O', 'R:1,0,1': 'P',
+  // B face (z = -1)
+  'B:0,-1,-1': 'Q', 'B:-1,0,-1': 'R', 'B:0,1,-1': 'S', 'B:1,0,-1': 'T',
+  // D face (y = 1)
+  'D:0,1,1': 'U', 'D:1,1,0': 'V', 'D:0,1,-1': 'W', 'D:-1,1,0': 'X',
+};
+
+// Move definitions: axis ('x','y','z'), layers (array of coords), dir (+1 or -1 in CSS 3D rotation)
+// In CSS 3D (x right, y down, z out of screen):
+// rotateX(+90deg): +y -> +z -> -y -> -z (so Front goes Up, Up goes Back -> that's R clockwise!)
+// rotateY(+90deg): +z -> +x -> -z -> -x (so Front goes Right -> that's D clockwise, U' counter-clockwise!)
+// rotateZ(+90deg): +x -> +y -> -x -> -y (so Right goes Down, Up goes Right -> that's F clockwise!)
+const MOVE_DEFS = {
+  R:  { axis: 'x', layers: [1],      dir: 1 },
+  L:  { axis: 'x', layers: [-1],     dir: -1 },
+  M:  { axis: 'x', layers: [0],      dir: -1 }, // M follows L
+  r:  { axis: 'x', layers: [0, 1],   dir: 1 },
+  l:  { axis: 'x', layers: [-1, 0],  dir: -1 },
+  x:  { axis: 'x', layers: [-1,0,1], dir: 1 },
+
+  U:  { axis: 'y', layers: [-1],     dir: -1 },
+  D:  { axis: 'y', layers: [1],      dir: 1 },
+  E:  { axis: 'y', layers: [0],      dir: 1 },  // E follows D
+  u:  { axis: 'y', layers: [-1, 0],  dir: -1 },
+  d:  { axis: 'y', layers: [0, 1],   dir: 1 },
+  y:  { axis: 'y', layers: [-1,0,1], dir: -1 },
+
+  F:  { axis: 'z', layers: [1],      dir: 1 },
+  B:  { axis: 'z', layers: [-1],     dir: -1 },
+  S:  { axis: 'z', layers: [0],      dir: 1 },  // S follows F
+  f:  { axis: 'z', layers: [0, 1],   dir: 1 },
+  b:  { axis: 'z', layers: [-1, 0],  dir: -1 },
+  z:  { axis: 'z', layers: [-1,0,1], dir: 1 },
+};
+
+function parseMove(token) {
+  const clean = token.trim();
+  if (!clean) return null;
+  let base = clean[0];
+  let rest = clean.slice(1);
+  // Handle wide moves like Rw, Lw, Uw, Dw, Fw, Bw
+  if (rest.startsWith('w')) {
+    base = base.toLowerCase();
+    rest = rest.slice(1);
+  }
+  const def = MOVE_DEFS[base];
+  if (!def) return null;
+
+  let turns = 1;
+  let dir = def.dir;
+  if (rest === "'") {
+    dir = -def.dir;
+  } else if (rest === '2' || rest === "2'") {
+    turns = 2;
+  }
+  return { token: clean, base, axis: def.axis, layers: def.layers, dir, turns };
+}
+
+function parseAlgorithm(algStr) {
+  if (!algStr) return [];
+  return algStr
+    .replace(/[()[\]]/g, ' ')
+    .split(/\s+/)
+    .map(parseMove)
+    .filter(Boolean);
+}
+
+function invertMoveToken(token) {
+  const clean = token.trim();
+  if (!clean) return '';
+  if (clean.endsWith('2')) return clean;
+  if (clean.endsWith("'")) return clean.slice(0, -1);
+  return clean + "'";
+}
+
+function invertAlgorithm(algStr) {
+  const tokens = algStr
+    .replace(/[()[\]]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+  return tokens.reverse().map(invertMoveToken).join(' ');
+}
+
+// 3x3 integer rotation matrix helpers
+function identityMat() {
+  return [
+    [1, 0, 0],
+    [0, 1, 0],
+    [0, 0, 1],
+  ];
+}
+
+// Rotation by 90 deg * dir around axis in CSS 3D coords
+function rot90Mat(axis, dir) {
+  // CSS 3D standard:
+  // rotateX(90): y' = -z? Wait: let's match CSS transform rotateX(90deg) EXACTLY!
+  // In CSS 3D (x right, y down, z towards viewer):
+  // rotateX(+a): y' = y cos a - z sin a, z' = y sin a + z cos a
+  //   At a=+90: (0,1,0)->(0,0,1) [Down->Front? Wait: let's check!]
+  //   At a=+90: (0,0,1)->(0,-1,0) [Front->Up!], (0,-1,0)->(0,0,-1) [Up->Back!], (0,0,-1)->(0,1,0) [Back->Down!]
+  //   YES! That's R clockwise!
+  // rotateY(+a): x' = x cos a + z sin a, z' = -x sin a + z cos a
+  //   At a=+90: (0,0,1)->(1,0,0) [Front->Right!], (1,0,0)->(0,0,-1) [Right->Back!]
+  //   YES! That's D clockwise (and U counter-clockwise)!
+  // rotateZ(+a): x' = x cos a - y sin a, y' = x sin a + y cos a
+  //   At a=+90: (0,-1,0)->(1,0,0) [Up->Right!], (1,0,0)->(0,1,0) [Right->Down!]
+  //   YES! That's F clockwise!
+  const s = dir; // +1 or -1
+  if (axis === 'x') {
+    return [
+      [1, 0, 0],
+      [0, 0, -s],
+      [0, s, 0],
+    ];
+  }
+  if (axis === 'y') {
+    return [
+      [0, 0, s],
+      [0, 1, 0],
+      [-s, 0, 0],
+    ];
+  }
+  // axis === 'z'
+  return [
+    [0, -s, 0],
+    [s, 0, 0],
+    [0, 0, 1],
+  ];
+}
+
+function mulMat(A, B) {
+  const C = [[0,0,0],[0,0,0],[0,0,0]];
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 3; j++) {
+      C[i][j] = A[i][0]*B[0][j] + A[i][1]*B[1][j] + A[i][2]*B[2][j];
+    }
+  }
+  return C;
+}
+
+function mulMatVec(M, v) {
+  return [
+    M[0][0]*v[0] + M[0][1]*v[1] + M[0][2]*v[2],
+    M[1][0]*v[0] + M[1][1]*v[1] + M[1][2]*v[2],
+    M[2][0]*v[0] + M[2][1]*v[1] + M[2][2]*v[2],
+  ];
+}
+
+function matToCssMatrix3d(M, tx, ty, tz) {
+  // CSS matrix3d is column-major!
+  return `matrix3d(${M[0][0]},${M[1][0]},${M[2][0]},0, ${M[0][1]},${M[1][1]},${M[2][1]},0, ${M[0][2]},${M[1][2]},${M[2][2]},0, ${tx},${ty},${tz},1)`;
+}
+
+class RubiksCube3D {
+  constructor(containerEl, options = {}) {
+    this.container = containerEl;
+    this.cubieSize = options.cubieSize || 62;
+    this.gap = options.gap || 2;
+    this.step = this.cubieSize + this.gap;
+    this.showSpeffz = options.showSpeffz !== false;
+    this.speffzMode = options.speffzMode || 'both'; // 'both' | 'edges' | 'corners' | 'none'
+    this.moveDuration = options.moveDuration || 360; // ms per 90deg move
+    this.onStateChange = options.onStateChange || null;
+
+    // Camera angles
+    this.rotX = -26;
+    this.rotY = -36;
+
+    this.cubies = [];
+    this.isAnimating = false;
+    this.queue = [];
+    this.highlights = {}; // { 'U:1,-1,0': 'buffer' | 'target' | 'affected' }
+
+    this._initDOM();
+    this._buildCubies();
+    this._bindDrag();
+    this.updateCamera();
+  }
+
+  _initDOM() {
+    this.container.innerHTML = '';
+    this.container.classList.add('cube-viewport');
+
+    this.scene = document.createElement('div');
+    this.scene.className = 'cube-scene';
+
+    this.world = document.createElement('div');
+    this.world.className = 'cube-world';
+
+    this.pivot = document.createElement('div');
+    this.pivot.className = 'cube-pivot';
+
+    this.world.appendChild(this.pivot);
+    this.scene.appendChild(this.world);
+    this.container.appendChild(this.scene);
+  }
+
+  _buildCubies() {
+    // Remove existing cubies
+    this.cubies.forEach(c => c.el.remove());
+    this.cubies = [];
+
+    const half = this.cubieSize / 2;
+    const faceTransforms = {
+      F: `translateZ(${half}px)`,
+      B: `rotateY(180deg) translateZ(${half}px)`,
+      R: `rotateY(90deg) translateZ(${half}px)`,
+      L: `rotateY(-90deg) translateZ(${half}px)`,
+      U: `rotateX(90deg) translateZ(${half}px)`,
+      D: `rotateX(-90deg) translateZ(${half}px)`,
+    };
+
+    for (let x = -1; x <= 1; x++) {
+      for (let y = -1; y <= 1; y++) {
+        for (let z = -1; z <= 1; z++) {
+          const el = document.createElement('div');
+          el.className = 'cubie';
+          el.style.width = `${this.cubieSize}px`;
+          el.style.height = `${this.cubieSize}px`;
+          el.style.marginLeft = `${-half}px`;
+          el.style.marginTop = `${-half}px`;
+
+          const stickers = {};
+          const faces = [
+            { name: 'U', cond: y === -1 },
+            { name: 'D', cond: y === 1 },
+            { name: 'F', cond: z === 1 },
+            { name: 'B', cond: z === -1 },
+            { name: 'R', cond: x === 1 },
+            { name: 'L', cond: x === -1 },
+          ];
+
+          faces.forEach(({ name, cond }) => {
+            const faceEl = document.createElement('div');
+            faceEl.className = 'cubie-face';
+            faceEl.style.transform = faceTransforms[name];
+
+            if (cond) {
+              const sticker = document.createElement('div');
+              sticker.className = `sticker sticker-${name}`;
+              sticker.style.backgroundColor = FACE_COLORS[name];
+
+              const key = `${name}:${x},${y},${z}`;
+              const edgeLetter = SPEFFZ_EDGES[key];
+              const cornerLetter = SPEFFZ_CORNERS[key];
+              const isCenter = (Math.abs(x) + Math.abs(y) + Math.abs(z)) === 1;
+
+              const label = document.createElement('span');
+              label.className = 'sticker-label';
+              if (edgeLetter) {
+                label.textContent = edgeLetter;
+                label.dataset.pieceType = 'edge';
+              } else if (cornerLetter) {
+                label.textContent = cornerLetter;
+                label.dataset.pieceType = 'corner';
+              } else if (isCenter) {
+                label.textContent = name;
+                label.dataset.pieceType = 'center';
+                label.classList.add('center-label');
+              }
+
+              sticker.appendChild(label);
+              faceEl.appendChild(sticker);
+              stickers[name] = { el: sticker, label, homeKey: key, edgeLetter, cornerLetter, isCenter };
+            }
+            el.appendChild(faceEl);
+          });
+
+          const cubie = {
+            home: [x, y, z],
+            pos: [x, y, z],
+            mat: identityMat(),
+            el,
+            stickers,
+          };
+
+          this._applyCubieTransform(cubie);
+          this.world.appendChild(el);
+          this.cubies.push(cubie);
+        }
+      }
+    }
+    this._refreshLabelsAndHighlights();
+  }
+
+  _applyCubieTransform(cubie) {
+    const [x, y, z] = cubie.pos;
+    cubie.el.style.transform = matToCssMatrix3d(
+      cubie.mat,
+      x * this.step,
+      y * this.step,
+      z * this.step
+    );
+  }
+
+  _bindDrag() {
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    const onDown = (e) => {
+      dragging = true;
+      const pt = e.touches ? e.touches[0] : e;
+      lastX = pt.clientX;
+      lastY = pt.clientY;
+      this.container.classList.add('dragging');
+    };
+
+    const onMove = (e) => {
+      if (!dragging) return;
+      const pt = e.touches ? e.touches[0] : e;
+      const dx = pt.clientX - lastX;
+      const dy = pt.clientY - lastY;
+      lastX = pt.clientX;
+      lastY = pt.clientY;
+      this.rotY += dx * 0.55;
+      this.rotX -= dy * 0.55;
+      this.rotX = Math.max(-85, Math.min(85, this.rotX));
+      this.updateCamera();
+    };
+
+    const onUp = () => {
+      dragging = false;
+      this.container.classList.remove('dragging');
+    };
+
+    this.container.addEventListener('mousedown', onDown);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+
+    this.container.addEventListener('touchstart', onDown, { passive: true });
+    window.addEventListener('touchmove', onMove, { passive: true });
+    window.addEventListener('touchend', onUp);
+  }
+
+  updateCamera() {
+    this.world.style.transform = `rotateX(${this.rotX}deg) rotateY(${this.rotY}deg)`;
+  }
+
+  setCamera(rotX, rotY) {
+    this.rotX = rotX;
+    this.rotY = rotY;
+    this.updateCamera();
+  }
+
+  setSpeffzMode(mode) {
+    this.speffzMode = mode;
+    this._refreshLabelsAndHighlights();
+  }
+
+  setHighlights(highlightsMap) {
+    this.highlights = highlightsMap || {};
+    this._refreshLabelsAndHighlights();
+  }
+
+  _refreshLabelsAndHighlights() {
+    this.cubies.forEach(c => {
+      Object.values(c.stickers).forEach(st => {
+        // Visibility of Speffz letters
+        let visible = false;
+        if (this.speffzMode === 'both') {
+          visible = Boolean(st.edgeLetter || st.cornerLetter || st.isCenter);
+        } else if (this.speffzMode === 'edges') {
+          visible = Boolean(st.edgeLetter || st.isCenter);
+        } else if (this.speffzMode === 'corners') {
+          visible = Boolean(st.cornerLetter || st.isCenter);
+        } else {
+          visible = false;
+        }
+        st.label.style.opacity = visible ? '1' : '0';
+
+        // Highlights by home sticker key
+        st.el.classList.remove('hl-buffer', 'hl-target', 'hl-affected');
+        const hl = this.highlights[st.homeKey];
+        if (hl) {
+          st.el.classList.add(`hl-${hl}`);
+        }
+      });
+    });
+  }
+
+  reset(instant = true) {
+    this.queue = [];
+    this.isAnimating = false;
+    // Move any cubies left in pivot back to world
+    while (this.pivot.firstChild) {
+      this.world.appendChild(this.pivot.firstChild);
+    }
+    this.pivot.style.transition = 'none';
+    this.pivot.style.transform = 'none';
+
+    this.cubies.forEach(c => {
+      c.pos = [...c.home];
+      c.mat = identityMat();
+      this._applyCubieTransform(c);
+    });
+    if (this.onStateChange) this.onStateChange();
+  }
+
+  applyMoveInstant(moveToken) {
+    const move = typeof moveToken === 'string' ? parseMove(moveToken) : moveToken;
+    if (!move) return;
+    const axisIdx = move.axis === 'x' ? 0 : move.axis === 'y' ? 1 : 2;
+    let R = rot90Mat(move.axis, move.dir);
+    if (move.turns === 2) R = mulMat(R, R);
+
+    this.cubies.forEach(c => {
+      if (move.layers.includes(c.pos[axisIdx])) {
+        c.pos = mulMatVec(R, c.pos);
+        c.mat = mulMat(R, c.mat);
+        this._applyCubieTransform(c);
+      }
+    });
+  }
+
+  applyAlgorithmInstant(algStr) {
+    const moves = parseAlgorithm(algStr);
+    moves.forEach(m => this.applyMoveInstant(m));
+    if (this.onStateChange) this.onStateChange();
+  }
+
+  animateMove(moveToken, durationOverride) {
+    const move = typeof moveToken === 'string' ? parseMove(moveToken) : moveToken;
+    if (!move) return Promise.resolve();
+
+    return new Promise((resolve) => {
+      const axisIdx = move.axis === 'x' ? 0 : move.axis === 'y' ? 1 : 2;
+      const affected = this.cubies.filter(c => move.layers.includes(c.pos[axisIdx]));
+
+      this.isAnimating = true;
+      this.pivot.style.transition = 'none';
+      this.pivot.style.transform = 'rotateX(0deg)';
+
+      affected.forEach(c => this.pivot.appendChild(c.el));
+      // Force reflow
+      void this.pivot.offsetWidth;
+
+      const angle = 90 * move.turns * move.dir;
+      const dur = durationOverride ?? (move.turns === 2 ? this.moveDuration * 1.35 : this.moveDuration);
+      const rotFn = move.axis === 'x' ? 'rotateX' : move.axis === 'y' ? 'rotateY' : 'rotateZ';
+
+      this.pivot.style.transition = `transform ${dur}ms cubic-bezier(0.22, 0.8, 0.36, 1)`;
+      this.pivot.style.transform = `${rotFn}(${angle}deg)`;
+
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        this.pivot.removeEventListener('transitionend', finish);
+
+        let R = rot90Mat(move.axis, move.dir);
+        if (move.turns === 2) R = mulMat(R, R);
+
+        this.pivot.style.transition = 'none';
+        this.pivot.style.transform = 'none';
+
+        affected.forEach(c => {
+          c.pos = mulMatVec(R, c.pos);
+          c.mat = mulMat(R, c.mat);
+          this._applyCubieTransform(c);
+          this.world.appendChild(c.el);
+        });
+
+        this.isAnimating = false;
+        if (this.onStateChange) this.onStateChange();
+        resolve();
+      };
+
+      this.pivot.addEventListener('transitionend', finish);
+      // Safety fallback in case tab is backgrounded
+      setTimeout(finish, dur + 80);
+    });
+  }
+}
+
+window.RubiksCube3D = RubiksCube3D;
+window.CubeUtils = {
+  parseMove,
+  parseAlgorithm,
+  invertMoveToken,
+  invertAlgorithm,
+  SPEFFZ_CORNERS,
+  SPEFFZ_EDGES,
+  FACE_COLORS,
+};
+
+
+// ===== data.js =====
+/**
+ * Dữ liệu toàn bộ khóa học giải Rubik Bịt Mắt (3BLD - Old Pochmann)
+ * Bao gồm: 6 bước hướng dẫn chi tiết, 5 công thức cốt lõi, và bảng Setup Moves đầy đủ cho Cạnh & Góc.
+ */
+
+const CORE_ALGORITHMS = [
+  {
+    id: 't-perm',
+    name: 'T-Perm (Cạnh chính)',
+    category: 'Cạnh (Edges)',
+    badge: 'Cốt lõi',
+    swapText: 'Cạnh B (UR) ↔ D (UL) • Góc B ↔ C',
+    alg: "R U R' U' R' F R2 U' R' U' R U R' F'",
+    setupHint: 'Áp dụng trực tiếp cho chữ D. Các chữ cạnh khác sẽ Setup về vị trí D rồi chạy T-Perm.',
+    description: 'Công thức quan trọng nhất của Old Pochmann Cạnh. Nó hoán đổi sticker đệm B (mặt Trắng của cạnh Trắng-Đỏ) với sticker đích D (mặt Trắng của cạnh Trắng-Cam), đồng thời tráo qua lại 2 góc UBR và UFR.',
+    speffzMode: 'edges',
+    highlights: {
+      'U:1,-1,0': 'buffer',
+      'U:-1,-1,0': 'target',
+    },
+    camera: { rotX: -28, rotY: -32 },
+  },
+  {
+    id: 'ja-perm',
+    name: 'Ja-Perm (Cạnh chữ A)',
+    category: 'Cạnh (Edges)',
+    badge: 'Không cần Setup',
+    swapText: 'Cạnh B (UR) ↔ A (UB) • Góc B ↔ C',
+    alg: "R' U2 R U R' U2 L U' R U L'",
+    setupHint: 'Dùng thẳng khi chữ cần giải là A (UB) — không cần Setup move!',
+    description: 'Hoán đổi trực tiếp ô đệm B (UR) với ô A (UB) mà không cần xoay Setup. Giống T-Perm, nó cũng tráo 2 góc UBR ↔ UFR để giữ tính nhất quán.',
+    speffzMode: 'edges',
+    highlights: {
+      'U:1,-1,0': 'buffer',
+      'U:0,-1,-1': 'target',
+    },
+    camera: { rotX: -32, rotY: -38 },
+  },
+  {
+    id: 'jb-perm',
+    name: 'Jb-Perm (Cạnh chữ C)',
+    category: 'Cạnh (Edges)',
+    badge: 'Không cần Setup',
+    swapText: 'Cạnh B (UR) ↔ C (UF) • Góc B ↔ C',
+    alg: "R U R' F' R U R' U' R' F R2 U' R' U'",
+    setupHint: 'Dùng thẳng khi chữ cần giải là C (UF) — không cần Setup move!',
+    description: 'Hoán đổi trực tiếp ô đệm B (UR) với ô C (UF). Cực kỳ mượt tay và tráo cùng cặp góc UBR ↔ UFR như T-Perm.',
+    speffzMode: 'edges',
+    highlights: {
+      'U:1,-1,0': 'buffer',
+      'U:0,-1,1': 'target',
+    },
+    camera: { rotX: -28, rotY: -28 },
+  },
+  {
+    id: 'mod-y-perm',
+    name: 'Modified Y-Perm (Góc chính)',
+    category: 'Góc (Corners)',
+    badge: 'Cốt lõi',
+    swapText: 'Góc E (LBU) ↔ V (DFR) • Cạnh A ↔ D',
+    alg: "R U' R' U' R U R' F' R U R' U' R' F R",
+    setupHint: 'Là công thức Y-Perm tiêu chuẩn nhưng bỏ bước F đầu tiên và F\' cuối cùng.',
+    description: 'Công thức duy nhất bạn cần để giải toàn bộ 8 viên Góc! Hoán đổi sticker đệm E (mặt Cam ở góc Trắng-Cam-Xanh dương) với sticker đích V (mặt Vàng ở góc Vàng-Xanh lá-Đỏ), đồng thời tráo 2 cạnh UB ↔ UL.',
+    speffzMode: 'corners',
+    highlights: {
+      'L:-1,-1,-1': 'buffer',
+      'D:1,1,1': 'target',
+    },
+    camera: { rotX: -24, rotY: -42 },
+  },
+  {
+    id: 'ra-perm',
+    name: 'Ra-Perm (Xử lý Parity)',
+    category: 'Parity (Chẵn lẻ)',
+    badge: 'Khi số chữ là LẺ',
+    swapText: 'Góc B ↔ C • Cạnh A ↔ D',
+    alg: "R U' R' U' R U R D R' U' R D' R' U2 R' U'",
+    setupHint: 'Thực hiện ĐÚNG 1 LẦN giữa bước giải Cạnh và bước giải Góc nếu tổng số chữ Cạnh là số LẺ.',
+    description: 'Khi số lần giải Cạnh là lẻ, 2 góc UBR ↔ UFR bị lệch. Ra-Perm đưa 2 góc này về đúng chỗ và tráo sẵn 2 cạnh UB ↔ UL — sau đó số lần giải Góc (cũng lẻ) sẽ tự động trả 2 cạnh UB ↔ UL về hoàn hảo!',
+    speffzMode: 'both',
+    highlights: {
+      'U:1,-1,-1': 'target',
+      'U:1,-1,1': 'target',
+      'U:0,-1,-1': 'buffer',
+      'U:-1,-1,0': 'buffer',
+    },
+    camera: { rotX: -32, rotY: -35 },
+  },
+];
+
+// Bảng Setup Moves cho 22 sticker Cạnh (Buffer là B/M ở vị trí UR)
+// Công thức mặc định là T-Perm (đích là D = UL), trừ A dùng Ja-Perm và C dùng Jb-Perm.
+const EDGE_SETUPS = [
+  { letter: 'A', pos: 'UB (Trắng-Xanh dương)', setup: '', algId: 'ja-perm', alg: "R' U2 R U R' U2 L U' R U L'", note: 'Dùng thẳng Ja-Perm' },
+  { letter: 'C', pos: 'UF (Trắng-Xanh lá)', setup: '', algId: 'jb-perm', alg: "R U R' F' R U R' U' R' F R2 U' R' U'", note: 'Dùng thẳng Jb-Perm' },
+  { letter: 'D', pos: 'UL (Trắng-Cam)', setup: '', algId: 't-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", note: 'Đích trực tiếp của T-Perm' },
+  { letter: 'E', pos: 'LU (Cam-Trắng)', setup: "L d' L", algId: 't-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", note: 'Đảo hướng cạnh tại UL' },
+  { letter: 'F', pos: 'LF (Cam-Xanh lá)', setup: "d' L", algId: 't-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", note: 'Xoay 2 tầng dưới d\' rồi L' },
+  { letter: 'G', pos: 'LD (Cam-Vàng)', setup: "L' d' L", algId: 't-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", note: 'Đưa G lên F rồi giống F' },
+  { letter: 'H', pos: 'LB (Cam-Xanh dương)', setup: "d L'", algId: 't-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", note: 'Xoay d rồi L\'' },
+  { letter: 'I', pos: 'FU (Xanh lá-Trắng)', setup: "l D' L2", algId: 't-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", note: 'Dùng l (2 lớp trái) an toàn' },
+  { letter: 'J', pos: 'FR (Xanh lá-Đỏ)', setup: "d2 L", algId: 't-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", note: 'Đưa từ FR sang FL rồi lên UL' },
+  { letter: 'K', pos: 'FD (Xanh lá-Vàng)', setup: "l D L2", algId: 't-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", note: 'Xoay 2 lớp trái l rồi D L2' },
+  { letter: 'L', pos: 'FL (Xanh lá-Cam)', setup: "L'", algId: 't-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", note: 'Chỉ 1 bước L\' siêu nhanh!' },
+  { letter: 'N', pos: 'RB (Đỏ-Xanh dương)', setup: "d L", algId: 't-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", note: 'Đưa RB sang FL rồi L' },
+  { letter: 'O', pos: 'RD (Đỏ-Vàng)', setup: "D' l D L2", algId: 't-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", note: 'Đưa O về K rồi giải như K' },
+  { letter: 'P', pos: 'RF (Đỏ-Xanh lá)', setup: "d' L'", algId: 't-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", note: 'Đưa RF sang BL rồi L\'' },
+  { letter: 'Q', pos: 'BU (Xanh dương-Trắng)', setup: "l' D L2", algId: 't-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", note: 'Đối xứng với chữ I' },
+  { letter: 'R', pos: 'BL (Xanh dương-Cam)', setup: "L", algId: 't-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", note: 'Chỉ 1 bước L siêu nhanh!' },
+  { letter: 'S', pos: 'BD (Xanh dương-Vàng)', setup: "l' D' L2", algId: 't-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", note: 'Đối xứng với chữ K' },
+  { letter: 'T', pos: 'BR (Xanh dương-Đỏ)', setup: "d2 L'", algId: 't-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", note: 'Đưa BR sang BL rồi L\'' },
+  { letter: 'U', pos: 'DF (Vàng-Xanh lá)', setup: "D' L2", algId: 't-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", note: 'Đưa về DL rồi L2 lên UL' },
+  { letter: 'V', pos: 'DR (Vàng-Đỏ)', setup: "D2 L2", algId: 't-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", note: 'Đưa về DL rồi L2 lên UL' },
+  { letter: 'W', pos: 'DB (Vàng-Xanh dương)', setup: "D L2", algId: 't-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", note: 'Đưa về DL rồi L2 lên UL' },
+  { letter: 'X', pos: 'DL (Vàng-Cam)', setup: "L2", algId: 't-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", note: 'Chỉ 1 bước L2 lên thẳng UL' },
+];
+
+// Bảng Setup Moves cho 21 sticker Góc (Buffer là E/A/R ở vị trí ULB)
+// Công thức cố định là Modified Y-Perm (đích là V = DFR).
+// Quy tắc an toàn: KHÔNG xoay mặt U, L, B (chỉ dùng R, F, D).
+const CORNER_SETUPS = [
+  { letter: 'B', pos: 'UBR (Trắng)', setup: "R2", alg: "R U' R' U' R U R' F' R U R' U' R' F R", note: 'Chỉ 1 bước R2 cực nhanh!' },
+  { letter: 'C', pos: 'UFR (Trắng)', setup: "R2 D'", alg: "R U' R' U' R U R' F' R U R' U' R' F R", note: 'Đưa UFR xuống DBR rồi D\' về V' },
+  { letter: 'D', pos: 'UFL (Trắng)', setup: "F2", alg: "R U' R' U' R U R' F' R U R' U' R' F R", note: 'Chỉ 1 bước F2 cực gọn!' },
+  { letter: 'F', pos: 'LFU (Cam)', setup: "F' D", alg: "R U' R' U' R U R' F' R U R' U' R' F R", note: 'Đưa xuống DFL rồi D sang V' },
+  { letter: 'G', pos: 'LFD (Cam)', setup: "F'", alg: "R U' R' U' R U R' F' R U R' U' R' F R", note: 'Chỉ 1 bước F\'' },
+  { letter: 'H', pos: 'LBD (Cam)', setup: "D' R", alg: "R U' R' U' R U R' F' R U R' U' R' F R", note: 'Đưa qua DBR rồi xoay R lên V' },
+  { letter: 'I', pos: 'FLU (Xanh lá)', setup: "F R'", alg: "R U' R' U' R U R' F' R U R' U' R' F R", note: 'F sang UFR rồi R\' xuống V' },
+  { letter: 'J', pos: 'FRU (Xanh lá)', setup: "R'", alg: "R U' R' U' R U R' F' R U R' U' R' F R", note: 'Chỉ 1 bước R\' siêu mượt' },
+  { letter: 'K', pos: 'FRD (Xanh lá)', setup: "R' D'", alg: "R U' R' U' R U R' F' R U R' U' R' F R", note: 'Xoay hướng tại DFR' },
+  { letter: 'L', pos: 'FLD (Xanh lá)', setup: "F2 R'", alg: "R U' R' U' R U R' F' R U R' U' R' F R", note: 'F2 lên UFR rồi R\' xuống V' },
+  { letter: 'M', pos: 'RFU (Đỏ)', setup: "F", alg: "R U' R' U' R U R' F' R U R' U' R' F R", note: 'Chỉ 1 bước F đưa M về V!' },
+  { letter: 'N', pos: 'RBU (Đỏ)', setup: "R' F", alg: "R U' R' U' R U R' F' R U R' U' R' F R", note: 'R\' đưa về M rồi F xuống V' },
+  { letter: 'O', pos: 'RBD (Đỏ)', setup: "R2 F", alg: "R U' R' U' R U R' F' R U R' U' R' F R", note: 'R2 đưa về M rồi F xuống V' },
+  { letter: 'P', pos: 'RFD (Đỏ)', setup: "R F", alg: "R U' R' U' R U R' F' R U R' U' R' F R", note: 'R đưa lên M rồi F xuống V' },
+  { letter: 'Q', pos: 'BRU (Xanh dương)', setup: "R D'", alg: "R U' R' U' R U R' F' R U R' U' R' F R", note: 'R đưa xuống DBR rồi D\' sang V' },
+  { letter: 'S', pos: 'BLD (Xanh dương)', setup: "D F'", alg: "R U' R' U' R U R' F' R U R' U' R' F R", note: 'D đưa sang DFL rồi F\' lên V' },
+  { letter: 'T', pos: 'BRD (Xanh dương)', setup: "R", alg: "R U' R' U' R U R' F' R U R' U' R' F R", note: 'Chỉ 1 bước R!' },
+  { letter: 'U', pos: 'DFL (Vàng)', setup: "D", alg: "R U' R' U' R U R' F' R U R' U' R' F R", note: 'Chỉ 1 bước D!' },
+  { letter: 'V', pos: 'DFR (Vàng)', setup: "", alg: "R U' R' U' R U R' F' R U R' U' R' F R", note: 'Đích trực tiếp — không cần Setup!' },
+  { letter: 'W', pos: 'DBR (Vàng)', setup: "D'", alg: "R U' R' U' R U R' F' R U R' U' R' F R", note: 'Chỉ 1 bước D\'!' },
+  { letter: 'X', pos: 'DBL (Vàng)', setup: "D2", alg: "R U' R' U' R U R' F' R U R' U' R' F R", note: 'Chỉ 1 bước D2!' },
+];
+
+// 6 Bước hướng dẫn chi tiết giải Rubik Bịt Mắt
+const GUIDE_STEPS = [
+  {
+    step: 1,
+    title: 'Cầm Rubik chuẩn & Hệ chữ cái Speffz',
+    shortTitle: 'Hệ chữ Speffz',
+    tag: 'Nền tảng',
+    duration: '5 phút',
+    summary: 'Đặt cố định mặt Trắng ở trên (U) và mặt Xanh lá ở trước (F). Gán chữ cái A–X cho từng sticker để biến màu sắc thành ngôn ngữ dễ nhớ.',
+    bullets: [
+      'Luôn giữ cố định hướng Rubik suốt quá trình nhớ và giải: Trắng trên (U), Xanh lá trước (F), Đỏ phải (R), Cam trái (L), Xanh dương sau (B), Vàng dưới (D).',
+      'Mỗi mặt có 4 sticker Cạnh và 4 sticker Góc, đánh chữ cái theo chiều kim đồng hồ từ A đến X theo thứ tự mặt: U (A–D) → L (E–H) → F (I–L) → R (M–P) → B (Q–T) → D (U–X).',
+      'Khi nhìn một viên ở vị trí Buffer, bạn chỉ cần đọc chữ cái tương ứng với nơi sticker đó cần đi tới!',
+    ],
+    tip: 'Mẹo nhớ thứ tự 6 mặt Speffz: ULFRBD — hãy nhớ câu "Uống Ly Fanta Rất Bổ Dưỡng" (U-L-F-R-B-D).',
+    demo: {
+      label: 'Quan sát bảng chữ cái Speffz trên khối 3D',
+      alg: "U R F L B D D' B' L' F' R' U'",
+      speffzMode: 'both',
+      highlights: {
+        'U:1,-1,0': 'buffer',
+        'L:-1,-1,-1': 'buffer',
+      },
+      camera: { rotX: -26, rotY: -36 },
+    },
+  },
+  {
+    step: 2,
+    title: 'Cơ chế Buffer (Ô đệm) & Hoán đổi từng viên',
+    shortTitle: 'Buffer & Target',
+    tag: 'Tư duy cốt lõi',
+    duration: '5 phút',
+    summary: 'Thay vì giải từng tầng như Rubik thường, giải bịt mắt dùng 1 "Ô đệm" (Buffer) để bắn từng viên một về đúng nhà của nó.',
+    bullets: [
+      'Với Cạnh (Edges): Buffer là sticker B (mặt Trắng ở vị trí UR). Ta dùng T-Perm để đổi viên ở B với viên ở D (UL).',
+      'Với Góc (Corners): Buffer là sticker E (mặt Cam ở vị trí ULB). Ta dùng Modified Y-Perm để đổi viên ở E với viên ở V (DFR).',
+      'Công thức 3 bước vàng cho MỌI viên: (1) Setup đưa viên đích về ô Target → (2) Chạy công thức Swap → (3) Undo Setup trả về chính xác ngược lại.',
+    ],
+    tip: 'Lưu ý sống còn: Bước Setup TUYỆT ĐỐI không được làm di chuyển ô Buffer và cặp viên phụ bị tráo cùng công thức!',
+    demo: {
+      label: 'Demo hoán đổi Cạnh B ↔ D bằng T-Perm',
+      alg: "R U R' U' R' F R2 U' R' U' R U R' F'",
+      speffzMode: 'edges',
+      highlights: {
+        'U:1,-1,0': 'buffer',
+        'U:-1,-1,0': 'target',
+      },
+      camera: { rotX: -30, rotY: -32 },
+    },
+  },
+  {
+    step: 3,
+    title: 'Cách Ghi nhớ (Memo) & Cặp chữ cái (Letter Pairs)',
+    shortTitle: 'Ghi nhớ (Memo)',
+    tag: 'Trí nhớ',
+    duration: '10 phút',
+    summary: 'Lần theo chu trình từ Buffer để tạo thành chuỗi chữ cái, sau đó ghép từng cặp 2 chữ thành hình ảnh/câu chuyện.',
+    bullets: [
+      'Bắt đầu từ Buffer (ví dụ cạnh B). Xem sticker đang nằm ở vị trí B thực chất thuộc vị trí chữ nào (giả sử là L). Ghi nhớ chữ "L".',
+      'Tiếp tục nhìn sang vị trí L xem sticker ở đó cần đi đâu (giả sử là X). Ghi nhớ "X". Lặp lại cho đến khi quay về lại viên Buffer (B hoặc M).',
+      'Nếu còn viên chưa giải mà đã quay về Buffer, ta gọi là "Cycle Break": chọn bất kỳ viên nào chưa giải để bắn vào Buffer rồi đi tiếp chu trình mới cho đến khi khép kín.',
+      'Ghép từng cặp 2 chữ cái thành từ có nghĩa (Letter Pairs), ví dụ: "L-X" = "Lái Xe", "C-A" = "Công An". Nhớ Cạnh bằng câu chuyện, nhớ Góc bằng âm thanh ngắn!',
+    ],
+    tip: 'Thứ tự khuyên dùng cho người mới: Ghi nhớ Góc trước (hoặc Cạnh trước), rồi giải Cạnh trước → Parity (nếu lẻ) → Giải Góc sau cùng.',
+    demo: {
+      label: 'Mô phỏng giải 1 viên cạnh L (Setup L\' → T-Perm → Undo L)',
+      alg: "L' R U R' U' R' F R2 U' R' U' R U R' F' L",
+      speffzMode: 'edges',
+      highlights: {
+        'U:1,-1,0': 'buffer',
+        'F:-1,0,1': 'target',
+      },
+      camera: { rotX: -22, rotY: -24 },
+    },
+  },
+  {
+    step: 4,
+    title: 'Thực hành Giải Cạnh (Edges) — T-Perm & J-Perm',
+    shortTitle: 'Giải Cạnh',
+    tag: 'Thực thi 1',
+    duration: '10 phút',
+    summary: 'Đưa từng sticker cạnh trong chuỗi Memo về vị trí D (UL), chạy T-Perm rồi trả Setup về vị trí cũ.',
+    bullets: [
+      '3 vị trí không cần Setup: chữ D dùng thẳng T-Perm, chữ A dùng thẳng Ja-Perm, chữ C dùng thẳng Jb-Perm.',
+      'Mặt bị CẤM chạm vào khi Setup Cạnh: Không được làm thay đổi vị trí viên Buffer (UR) và 2 góc trên phải (UBR, UFR). Do đó các setup chủ yếu dùng L, D, d, l.',
+      'Ví dụ chữ X (DL): Setup là L2 → chạy T-Perm → Undo là L2.',
+      'Ví dụ chữ F (LF): Setup là d\' L → chạy T-Perm → Undo là L\' d.',
+    ],
+    tip: 'Đếm số chữ cái Cạnh bạn vừa giải: nếu là số CHẴN thì bỏ qua Bước 5; nếu là số LẺ thì bắt buộc làm Bước 5 (Parity)!',
+    demo: {
+      label: 'Demo giải cạnh X: Setup (L2) → T-Perm → Undo (L2)',
+      alg: "L2 R U R' U' R' F R2 U' R' U' R U R' F' L2",
+      speffzMode: 'edges',
+      highlights: {
+        'U:1,-1,0': 'buffer',
+        'D:-1,1,0': 'target',
+      },
+      camera: { rotX: -24, rotY: -45 },
+    },
+  },
+  {
+    step: 5,
+    title: 'Xử lý Parity (Chẵn lẻ) với Ra-Perm',
+    shortTitle: 'Xử lý Parity',
+    tag: 'Quan trọng',
+    duration: '3 phút',
+    summary: 'Cầu nối thần kỳ giúp đồng bộ trạng thái giữa Cạnh và Góc khi số lượng chữ cái bạn ghi nhớ là số lẻ.',
+    bullets: [
+      'Mỗi lần chạy T-Perm hoặc J-Perm sẽ tráo 2 góc UBR ↔ UFR. Nếu bạn giải số CHẴN lần, 2 góc đó tự trở về đúng chỗ.',
+      'Nếu số chữ Cạnh là LẺ (ví dụ 9 hoặc 11 chữ), sau khi giải xong hết 12 cạnh, 2 góc UBR ↔ UFR vẫn đang bị đổi chỗ cho nhau.',
+      'Lúc này, chạy đúng 1 lần Ra-Perm: R U\' R\' U\' R U R D R\' U\' R D\' R\' U2 R\' U\'.',
+      'Ra-Perm trả 2 góc UBR ↔ UFR về bình thường và mượn tạm 2 cạnh UB ↔ UL. Khi bạn giải Góc (cũng lẻ lần Modified Y-Perm), 2 cạnh UB ↔ UL sẽ tự khớp lại hoàn toàn!',
+    ],
+    tip: 'Một quy luật toán học của Rubik: Số chữ Cạnh và số chữ Góc LUÔN cùng chẵn hoặc cùng lẻ. Nếu đếm thấy một bên chẵn, một bên lẻ → bạn đã Memo sót viên nào đó!',
+    demo: {
+      label: 'Xem hoạt ảnh công thức Ra-Perm (Parity)',
+      alg: "R U' R' U' R U R D R' U' R D' R' U2 R' U'",
+      speffzMode: 'both',
+      highlights: {
+        'U:1,-1,-1': 'target',
+        'U:1,-1,1': 'target',
+        'U:0,-1,-1': 'buffer',
+        'U:-1,-1,0': 'buffer',
+      },
+      camera: { rotX: -34, rotY: -34 },
+    },
+  },
+  {
+    step: 6,
+    title: 'Thực hành Giải Góc (Corners) & Mở mắt ăn mừng!',
+    shortTitle: 'Giải Góc',
+    tag: 'Hoàn thành',
+    duration: '10 phút',
+    summary: 'Dùng duy nhất Modified Y-Perm để giải toàn bộ các góc còn lại. Chỉ dùng 3 mặt R, F, D cho Setup!',
+    bullets: [
+      'Buffer Góc là sticker E (ULB), Target là sticker V (DFR).',
+      'Modified Y-Perm là Y-Perm bỏ bước F đầu và F\' cuối: R U\' R\' U\' R U R\' F\' R U R\' U\' R\' F R.',
+      'Quy tắc Setup Góc siêu dễ nhớ: TUYỆT ĐỐI CHỈ DÙNG 3 MẶT R, F, D (vì các mặt U, L, B chứa viên Buffer ULB và 2 cạnh UB, UL đang bị tráo).',
+      'Mọi sticker góc trên toàn khối Rubik chỉ cần tối đa 2 bước Setup từ {R, F, D} để đưa về đúng vị trí V!',
+    ],
+    tip: 'Chúc mừng! Sau khi giải xong chữ cuối cùng của Góc và tháo bịt mắt, toàn bộ khối Rubik 3×3 đã được hoàn thành!',
+    demo: {
+      label: 'Demo giải góc M: Setup (F) → Modified Y-Perm → Undo (F\')',
+      alg: "F R U' R' U' R U R' F' R U R' U' R' F R F'",
+      speffzMode: 'corners',
+      highlights: {
+        'L:-1,-1,-1': 'buffer',
+        'R:1,-1,1': 'target',
+      },
+      camera: { rotX: -24, rotY: -38 },
+    },
+  },
+];
+
+// =========================================================================
+// PHƯƠNG PHÁP M2 / OP (M2 cho Cạnh + Old Pochmann cho Góc)
+// Buffer Cạnh: U (DF) • Target Cạnh: A (UB) • Buffer Góc: E (ULB) • Target Góc: V (DFR)
+// =========================================================================
+
+const M2_CORE_ALGORITHMS = [
+  {
+    id: 'm2-main',
+    name: 'M2 (Cạnh chính)',
+    category: 'M2 Cạnh',
+    badge: '1 bước duy nhất',
+    swapText: 'Cạnh U (DF) ↔ A (UB) • Đảo trục M',
+    alg: 'M2',
+    setupHint: 'Chỉ 1 bước M2! Các cạnh ngoài trục M sẽ Setup về vị trí A (UB) rồi chạy M2.',
+    description: 'Sức mạnh của M2 nằm ở việc công thức hoán đổi chính chỉ tốn đúng 1 bước xoay M2. Sau mỗi lần bắn lẻ, trục giữa M lệch 180° và tự trở lại bình thường ở lần bắn chẵn.',
+    speffzMode: 'edges',
+    highlights: {
+      'D:0,1,1': 'buffer',
+      'U:0,-1,-1': 'target',
+    },
+    camera: { rotX: -24, rotY: -34 },
+  },
+  {
+    id: 'm2-c',
+    name: 'Trục M — Chữ C (UF)',
+    category: 'M2 Trục M',
+    badge: 'Chữ thứ 1 (Đảo thành W ở chữ 2)',
+    swapText: 'Cạnh U (DF) → C (UF)',
+    alg: "U2 M' U2 M'",
+    setupHint: 'Dùng cho chữ C khi trục M bình thường (vị trí lẻ). Nếu ở vị trí chẵn, dùng cho chữ W!',
+    description: 'Vì C (UF) nằm ngay trên trục M nên không thể Setup thông thường. Công thức 4 bước U2 M\' U2 M\' cực nhanh giúp bắn thẳng từ Buffer U lên C (khi trục M lật ở bước sau).',
+    speffzMode: 'edges',
+    highlights: {
+      'D:0,1,1': 'buffer',
+      'U:0,-1,1': 'target',
+    },
+    camera: { rotX: -26, rotY: -28 },
+  },
+  {
+    id: 'm2-w',
+    name: 'Trục M — Chữ W (DB)',
+    category: 'M2 Trục M',
+    badge: 'Chữ thứ 1 (Đảo thành C ở chữ 2)',
+    swapText: 'Cạnh U (DF) → W (DB)',
+    alg: 'M U2 M U2',
+    setupHint: 'Dùng cho chữ W khi trục M bình thường (vị trí lẻ). Nếu ở vị trí chẵn, dùng cho chữ C!',
+    description: 'Là công thức ngược của chữ C. Bắn trực tiếp từ Buffer U (DF) ra phía sau đáy W (DB).',
+    speffzMode: 'edges',
+    highlights: {
+      'D:0,1,1': 'buffer',
+      'D:0,1,-1': 'target',
+    },
+    camera: { rotX: 38, rotY: -34 },
+  },
+  {
+    id: 'm2-i',
+    name: 'Trục M — Chữ I (FU)',
+    category: 'M2 Trục M',
+    badge: 'Chữ thứ 1 (Đảo thành S ở chữ 2)',
+    swapText: 'Cạnh U (DF) → I (FU)',
+    alg: "D M' U R2 U' M U R2 U' D' M2",
+    setupHint: 'Dùng cho chữ I khi trục M bình thường. Nếu ở vị trí chẵn (thứ 2 của cặp), dùng cho chữ S!',
+    description: 'Giải sticker I (mặt Xanh lá ở vị trí FU) khi trục M không bị lệch.',
+    speffzMode: 'edges',
+    highlights: {
+      'D:0,1,1': 'buffer',
+      'F:0,-1,1': 'target',
+    },
+    camera: { rotX: -20, rotY: -26 },
+  },
+  {
+    id: 'm2-s',
+    name: 'Trục M — Chữ S (BD)',
+    category: 'M2 Trục M',
+    badge: 'Chữ thứ 1 (Đảo thành I ở chữ 2)',
+    swapText: 'Cạnh U (DF) → S (BD)',
+    alg: "M2 D U R2 U' M' U R2 U' M D'",
+    setupHint: 'Dùng cho chữ S khi trục M bình thường. Nếu ở vị trí chẵn (thứ 2 của cặp), dùng cho chữ I!',
+    description: 'Công thức ngược của chữ I, đưa Buffer U (DF) về sticker S (mặt Xanh dương ở vị trí BD).',
+    speffzMode: 'edges',
+    highlights: {
+      'D:0,1,1': 'buffer',
+      'B:0,1,-1': 'target',
+    },
+    camera: { rotX: -18, rotY: 145 },
+  },
+  {
+    id: 'm2-q',
+    name: 'Trục M — Chữ Q (BU)',
+    category: 'M2 Trục M',
+    badge: 'Không bị đảo',
+    swapText: 'Cạnh U (DF) ↔ Q (BU)',
+    alg: "U B' R U' B M2 B' U R' B U'",
+    setupHint: 'Chữ Q nằm tại đích UB nên KHÔNG bị đổi chỗ dù ở vị trí chẵn hay lẻ.',
+    description: 'Đảo hướng và hoán đổi Buffer U (DF) với mặt sau Q (BU) của ô đích UB.',
+    speffzMode: 'edges',
+    highlights: {
+      'D:0,1,1': 'buffer',
+      'B:0,-1,-1': 'target',
+    },
+    camera: { rotX: -26, rotY: 145 },
+  },
+  {
+    id: 'm2-parity',
+    name: 'M2/OP Parity (Chẵn lẻ)',
+    category: 'Parity',
+    badge: 'Khi số chữ là LẺ',
+    swapText: 'Trả trục M + Tráo cạnh A (UB) ↔ D (UL)',
+    alg: "U' F2 U M2 U' F2 U",
+    setupHint: 'Chạy đúng 1 lần sau khi giải xong Cạnh M2 (nếu lẻ), trước khi giải Góc bằng Modified Y-Perm.',
+    description: 'Chỉ 7 bước siêu ngắn! Nó trả trục giữa M về bình thường đồng thời tráo sẵn 2 cạnh UB ↔ UL để khớp với số lẻ lần chạy Modified Y-Perm ở phần Góc.',
+    speffzMode: 'edges',
+    highlights: {
+      'U:0,-1,-1': 'target',
+      'U:-1,-1,0': 'target',
+    },
+    camera: { rotX: -30, rotY: -34 },
+  },
+  {
+    id: 'm2-mod-y',
+    name: 'Modified Y-Perm (Góc OP)',
+    category: 'Góc (Corners)',
+    badge: 'Giữ nguyên từ OP',
+    swapText: 'Góc E (LBU) ↔ V (DFR) • Cạnh A ↔ D',
+    alg: "R U' R' U' R U R' F' R U R' U' R' F R",
+    setupHint: 'Phần Góc trong M2/OP giống hệt Old Pochmann (Buffer E, Target V, chỉ Setup bằng R, F, D).',
+    description: 'Công thức duy nhất để giải toàn bộ 8 viên Góc sau khi hoàn thành Cạnh M2.',
+    speffzMode: 'corners',
+    highlights: {
+      'L:-1,-1,-1': 'buffer',
+      'D:1,1,1': 'target',
+    },
+    camera: { rotX: -24, rotY: -42 },
+  },
+];
+
+// 22 Setup Moves cho Cạnh M2 (Buffer = U / DF, Target = A / UB)
+const M2_EDGE_SETUPS = [
+  { letter: 'A', pos: 'UB (Trắng)', setup: '', alg: 'M2', isDirect: true, note: 'Đích trực tiếp — chỉ M2' },
+  { letter: 'B', pos: 'UR (Trắng)', setup: "R' U R U'", alg: 'M2', note: 'Setup nhanh 4 bước' },
+  { letter: 'C', pos: 'UF (Trắng)', setup: '', alg: "U2 M' U2 M'", isDirect: true, isMSlice: true, note: 'Trục M (chữ 2 dùng cho W)' },
+  { letter: 'D', pos: 'UL (Trắng)', setup: "L U' L' U", alg: 'M2', note: 'Đối xứng với B' },
+  { letter: 'E', pos: 'LU (Cam)', setup: "B L' B'", alg: 'M2', note: 'Đưa LU ra sau rồi về UB' },
+  { letter: 'F', pos: 'LF (Cam)', setup: "B L2 B'", alg: 'M2', note: 'Đưa LF về UB' },
+  { letter: 'G', pos: 'LD (Cam)', setup: "B L B'", alg: 'M2', note: 'Đưa LD về UB' },
+  { letter: 'H', pos: 'LB (Cam)', setup: "L' B L B'", alg: 'M2', note: 'Đưa LB sang LD rồi về UB' },
+  { letter: 'I', pos: 'FU (Xanh lá)', setup: '', alg: "D M' U R2 U' M U R2 U' D' M2", isDirect: true, isMSlice: true, note: 'Trục M (chữ 2 dùng cho S)' },
+  { letter: 'J', pos: 'FR (Xanh lá)', setup: "U R U'", alg: 'M2', note: 'Chỉ 3 bước cực nhanh' },
+  { letter: 'L', pos: 'FL (Xanh lá)', setup: "U' L' U", alg: 'M2', note: 'Chỉ 3 bước cực nhanh' },
+  { letter: 'M', pos: 'RU (Đỏ)', setup: "B' R B", alg: 'M2', note: 'Đối xứng với E' },
+  { letter: 'N', pos: 'RB (Đỏ)', setup: "R B' R' B", alg: 'M2', note: 'Đối xứng với H' },
+  { letter: 'O', pos: 'RD (Đỏ)', setup: "B' R' B", alg: 'M2', note: 'Đối xứng với G' },
+  { letter: 'P', pos: 'RF (Đỏ)', setup: "B' R2 B", alg: 'M2', note: 'Đối xứng với F' },
+  { letter: 'Q', pos: 'BU (Xanh dương)', setup: '', alg: "U B' R U' B M2 B' U R' B U'", isDirect: true, isMSlice: true, note: 'Trục M (không bị đảo)' },
+  { letter: 'R', pos: 'BL (Xanh dương)', setup: "U' L U", alg: 'M2', note: 'Chỉ 3 bước cực nhanh' },
+  { letter: 'S', pos: 'BD (Xanh dương)', setup: '', alg: "M2 D U R2 U' M' U R2 U' M D'", isDirect: true, isMSlice: true, note: 'Trục M (chữ 2 dùng cho I)' },
+  { letter: 'T', pos: 'BR (Xanh dương)', setup: "U R' U'", alg: 'M2', note: 'Chỉ 3 bước cực nhanh' },
+  { letter: 'V', pos: 'DR (Vàng)', setup: "U R2 U'", alg: 'M2', note: 'Chỉ 3 bước cực nhanh' },
+  { letter: 'W', pos: 'DB (Vàng)', setup: '', alg: 'M U2 M U2', isDirect: true, isMSlice: true, note: 'Trục M (chữ 2 dùng cho C)' },
+  { letter: 'X', pos: 'DL (Vàng)', setup: "U' L2 U", alg: 'M2', note: 'Chỉ 3 bước cực nhanh' },
+];
+
+// 6 Bước hướng dẫn phương pháp M2 / OP
+const M2_GUIDE_STEPS = [
+  {
+    step: 1,
+    title: 'M2/OP là gì & Buffer mới của Cạnh',
+    shortTitle: 'Tổng quan M2',
+    tag: 'Nền tảng',
+    duration: '3 phút',
+    summary: 'M2/OP thay phần Cạnh của Old Pochmann (T-Perm 14 bước) bằng đúng 1 bước M2 — giúp tốc độ giải nhanh gấp đôi trong khi vẫn giữ nguyên phần Góc OP.',
+    bullets: [
+      'Cầm Rubik chuẩn không đổi: Trắng trên (U), Xanh lá trước (F), hệ chữ Speffz A–X giữ nguyên.',
+      'Buffer Cạnh đổi sang vị trí U (DF — mặt Vàng của cạnh Vàng-Xanh lá).',
+      'Target Cạnh là vị trí A (UB — mặt Trắng của cạnh Trắng-Xanh dương).',
+      'Phần Góc (Corners) giữ nguyên 100% Old Pochmann: Buffer E (ULB), Target V (DFR), công thức Modified Y-Perm.',
+    ],
+    tip: 'Với M2, số lần xoay tay cho toàn bộ 12 cạnh giảm từ ~200 bước (OP) xuống chỉ còn ~70 bước!',
+    demo: {
+      label: 'Xem bước hoán đổi chính M2: Buffer U (DF) ↔ Target A (UB)',
+      alg: 'M2',
+      speffzMode: 'edges',
+      highlights: {
+        'D:0,1,1': 'buffer',
+        'U:0,-1,-1': 'target',
+      },
+      camera: { rotX: -24, rotY: -34 },
+    },
+  },
+  {
+    step: 2,
+    title: 'Giải các cạnh ngoài trục M (Setup → M2 → Undo)',
+    shortTitle: 'Cạnh ngoài M',
+    tag: 'Thực thi 1',
+    duration: '5 phút',
+    summary: '16/22 vị trí cạnh nằm ở mặt Trái (L) và Phải (R) chỉ cần 3–4 bước Setup đưa về UB (A), xoay M2 rồi Undo.',
+    bullets: [
+      'Các cạnh rất dễ nhớ: J (U R U\'), T (U R\' U\'), V (U R2 U\') bên phải và L (U\' L\' U), R (U\' L U), X (U\' L2 U) bên trái.',
+      'Các cạnh nằm mặt R/L (E, F, G, M, O, P) dùng mặt B làm trung gian: ví dụ M = B\' R B, E = B L\' B\'.',
+      'Nhớ luôn trả Undo Setup ngược lại ngay sau M2 để không làm lệch các viên khác.',
+    ],
+    tip: 'Trong bước Setup M2, tuyệt đối không làm xê dịch viên Buffer DF và các viên trên trục giữa M!',
+    demo: {
+      label: 'Demo giải cạnh J (FR): Setup (U R U\') → M2 → Undo (U R\' U\')',
+      alg: "U R U' M2 U R' U'",
+      speffzMode: 'edges',
+      highlights: {
+        'D:0,1,1': 'buffer',
+        'F:1,0,1': 'target',
+      },
+      camera: { rotX: -24, rotY: -30 },
+    },
+  },
+  {
+    step: 3,
+    title: 'Quy tắc Đảo Trục M (Chữ thứ 1 vs Chữ thứ 2)',
+    shortTitle: 'Quy tắc trục M',
+    tag: 'Quan trọng nhất',
+    duration: '8 phút',
+    summary: 'Sau mỗi lần bắn lẻ (chữ thứ 1 của cặp), trục giữa M bị xoay 180°, nên 2 cặp chữ C ↔ W và I ↔ S đổi công thức cho nhau ở chữ thứ 2!',
+    bullets: [
+      'Khi bạn chia chuỗi Memo thành từng cặp (ví dụ: [B-C] [I-W]), chữ ĐẦU của cặp (vị trí lẻ: 1, 3, 5...) luôn có trục M bình thường.',
+      'Chữ THỨ HAI của cặp (vị trí chẵn: 2, 4, 6...) có trục M đang lệch M2 (UF và DB đổi chỗ cho nhau).',
+      'Do đó, ở vị trí CHẴN: gặp C thì dùng công thức của W; gặp W thì dùng công thức của C; gặp I dùng công thức S; gặp S dùng công thức I!',
+      'Chữ A (M2) và Q nằm cố định ở đích UB nên KHÔNG bị đổi ở bất kỳ vị trí nào.',
+    ],
+    tip: 'Chỉ cần tự hỏi 1 câu duy nhất khi gặp C, W, I, S: "Đây là chữ thứ 1 hay chữ thứ 2 của cặp?" — Chữ thứ 2 thì đảo ngược cặp C↔W, I↔S!',
+    demo: {
+      label: 'Demo bắn cặp C (chữ 1) rồi W (chữ 2 — dùng chung M U2 M U2)',
+      alg: 'M U2 M U2 M U2 M U2',
+      speffzMode: 'edges',
+      highlights: {
+        'D:0,1,1': 'buffer',
+        'U:0,-1,1': 'target',
+      },
+      camera: { rotX: -24, rotY: -32 },
+    },
+  },
+  {
+    step: 4,
+    title: 'Các công thức đặc biệt trên trục M (C, W, I, S, Q)',
+    shortTitle: 'Công thức trục M',
+    tag: 'Công thức',
+    duration: '8 phút',
+    summary: 'Chỉ cần thuộc 2 cặp công thức trục M (C/W siêu ngắn 4 bước, I/S đối xứng nhau) và công thức Q.',
+    bullets: [
+      'Chữ C (vị trí lẻ): U2 M\' U2 M\' — Chữ W (vị trí lẻ): M U2 M U2.',
+      'Chữ I (vị trí lẻ): D M\' U R2 U\' M U R2 U\' D\' M2.',
+      'Chữ S (vị trí lẻ): M2 D U R2 U\' M\' U R2 U\' M D\' (ngược lại của I).',
+      'Chữ Q (mọi vị trí): U B\' R U\' B M2 B\' U R\' B U\'.',
+    ],
+    tip: 'Tất cả 5 công thức trục M đều đã có sẵn trong tab Công thức và Setup A–X để bạn bấm xem hoạt ảnh 3D chậm rãi.',
+    demo: {
+      label: 'Demo công thức chữ I (FU): D M\' U R2 U\' M U R2 U\' D\' M2',
+      alg: "D M' U R2 U' M U R2 U' D' M2",
+      speffzMode: 'edges',
+      highlights: {
+        'D:0,1,1': 'buffer',
+        'F:0,-1,1': 'target',
+      },
+      camera: { rotX: -22, rotY: -28 },
+    },
+  },
+  {
+    step: 5,
+    title: 'Xử lý Parity M2/OP chỉ với 7 bước!',
+    shortTitle: 'Parity M2/OP',
+    tag: 'Chẵn lẻ',
+    duration: '2 phút',
+    summary: 'Nếu tổng số chữ Cạnh là LẺ, trục M đang lệch 180°. Chạy đúng 1 công thức 7 bước để trả trục M và nối sang Góc OP.',
+    bullets: [
+      'Công thức M2/OP Parity: U\' F2 U M2 U\' F2 U.',
+      'Hiệu ứng: Trả toàn bộ trục M về đúng vị trí, đồng thời hoán đổi 2 cạnh UB (A) ↔ UL (D).',
+      'Khi bạn chuyển sang giải Góc (cũng lẻ lần Modified Y-Perm), 2 cạnh UB ↔ UL sẽ tự động trở về hoàn hảo!',
+    ],
+    tip: 'Quá sướng: Công thức Parity của M2/OP (7 bước) ngắn hơn một nửa so với Ra-Perm của OP (16 bước)!',
+    demo: {
+      label: 'Xem hoạt ảnh M2/OP Parity: U\' F2 U M2 U\' F2 U',
+      alg: "U' F2 U M2 U' F2 U",
+      speffzMode: 'edges',
+      highlights: {
+        'U:0,-1,-1': 'target',
+        'U:-1,-1,0': 'target',
+      },
+      camera: { rotX: -30, rotY: -34 },
+    },
+  },
+  {
+    step: 6,
+    title: 'Giải 8 Góc bằng Old Pochmann & Hoàn thành',
+    shortTitle: 'Giải Góc (OP)',
+    tag: 'Hoàn thành',
+    duration: '5 phút',
+    summary: 'Bước cuối cùng giống hệt Old Pochmann: dùng Modified Y-Perm (Buffer E, Target V) với Setup chỉ gồm 3 mặt R, F, D.',
+    bullets: [
+      'Giữ nguyên Buffer Góc E (ULB) và Target V (DFR).',
+      'Đưa từng sticker góc trong chuỗi Memo về V bằng tối đa 2 bước {R, F, D}.',
+      'Chạy Modified Y-Perm: R U\' R\' U\' R U R\' F\' R U R\' U\' R\' F R rồi trả Undo.',
+      'Giải xong chữ cuối cùng là hoàn thành cả khối Rubik 3×3 bằng M2/OP!',
+    ],
+    tip: 'Chuyển qua tab Thực hành và bấm "Chạy mô phỏng" để xem một ván giải M2/OP có Parity chạy hoàn chỉnh từ đầu đến cuối!',
+    demo: {
+      label: 'Demo giải góc M: Setup (F) → Modified Y-Perm → Undo (F\')',
+      alg: "F R U' R' U' R U R' F' R U R' U' R' F R F'",
+      speffzMode: 'corners',
+      highlights: {
+        'L:-1,-1,-1': 'buffer',
+        'R:1,-1,1': 'target',
+      },
+      camera: { rotX: -24, rotY: -38 },
+    },
+  },
+];
+
+window.BLD_DATA = {
+  CORE_ALGORITHMS,
+  EDGE_SETUPS,
+  CORNER_SETUPS,
+  GUIDE_STEPS,
+  M2_CORE_ALGORITHMS,
+  M2_EDGE_SETUPS,
+  M2_GUIDE_STEPS,
+};
+
+
+// ===== solver3bld.js =====
+/**
+ * Exact 3BLD Solver (OP/OP & M2/OP)
+ * Given ANY valid scramble, computes the exact Speffz Memo (with cycle breaks,
+ * flipped edges, twisted corners, M-slice swap, and Parity) and outputs a
+ * step-by-step A-to-Z solution plan that solves the cube 100%.
+ */
+
+(function () {
+  const FACE_NORMALS = {
+    U: [0, -1, 0],
+    D: [0, 1, 0],
+    F: [0, 0, 1],
+    B: [0, 0, -1],
+    R: [1, 0, 0],
+    L: [-1, 0, 0],
+  };
+
+  function normalToFace(v) {
+    for (const [f, n] of Object.entries(FACE_NORMALS)) {
+      if (n[0] === v[0] && n[1] === v[1] && n[2] === v[2]) return f;
+    }
+    return '?';
+  }
+
+  function rot90Mat(axis, dir) {
+    const s = dir;
+    if (axis === 'x') return [[1, 0, 0], [0, 0, -s], [0, s, 0]];
+    if (axis === 'y') return [[0, 0, s], [0, 1, 0], [-s, 0, 0]];
+    return [[0, -s, 0], [s, 0, 0], [0, 0, 1]];
+  }
+
+  function mulMat(A, B) {
+    const C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+    for (let i = 0; i < 3; i++)
+      for (let j = 0; j < 3; j++)
+        C[i][j] = A[i][0] * B[0][j] + A[i][1] * B[1][j] + A[i][2] * B[2][j];
+    return C;
+  }
+
+  function mulMatVec(M, v) {
+    return [
+      M[0][0] * v[0] + M[0][1] * v[1] + M[0][2] * v[2],
+      M[1][0] * v[0] + M[1][1] * v[1] + M[1][2] * v[2],
+      M[2][0] * v[0] + M[2][1] * v[1] + M[2][2] * v[2],
+    ];
+  }
+
+  function createVirtualCube() {
+    const cubies = [];
+    for (let x = -1; x <= 1; x++)
+      for (let y = -1; y <= 1; y++)
+        for (let z = -1; z <= 1; z++)
+          cubies.push({
+            home: [x, y, z],
+            pos: [x, y, z],
+            mat: [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+          });
+    return cubies;
+  }
+
+  function applyAlgVirtual(cubies, algStr) {
+    const moves = window.CubeUtils.parseAlgorithm(algStr);
+    for (const m of moves) {
+      const axisIdx = m.axis === 'x' ? 0 : m.axis === 'y' ? 1 : 2;
+      let R = rot90Mat(m.axis, m.dir);
+      if (m.turns === 2) R = mulMat(R, R);
+      for (const c of cubies) {
+        if (m.layers.includes(c.pos[axisIdx])) {
+          c.pos = mulMatVec(R, c.pos);
+          c.mat = mulMat(R, c.mat);
+        }
+      }
+    }
+  }
+
+  // Returns map: currentStickerLetter -> homeStickerLetter (what sticker is currently sitting at slot `letter`)
+  function readStickerState(cubies) {
+    const { SPEFFZ_EDGES, SPEFFZ_CORNERS } = window.CubeUtils;
+    const edgeAt = {};   // edgeAt[slotLetter] = homeLetter of sticker currently in slotLetter
+    const cornerAt = {}; // cornerAt[slotLetter] = homeLetter of sticker currently in slotLetter
+
+    for (const c of cubies) {
+      const sum = Math.abs(c.home[0]) + Math.abs(c.home[1]) + Math.abs(c.home[2]);
+      if (sum !== 2 && sum !== 3) continue;
+      const dict = sum === 2 ? SPEFFZ_EDGES : SPEFFZ_CORNERS;
+
+      for (const [f, n] of Object.entries(FACE_NORMALS)) {
+        const homeKey = `${f}:${c.home.join(',')}`;
+        if (!dict[homeKey]) continue;
+        const homeLetter = dict[homeKey];
+        const newN = mulMatVec(c.mat, n);
+        const newF = normalToFace(newN);
+        const slotKey = `${newF}:${c.pos.join(',')}`;
+        const slotLetter = dict[slotKey];
+        if (sum === 2) edgeAt[slotLetter] = homeLetter;
+        else cornerAt[slotLetter] = homeLetter;
+      }
+    }
+    return { edgeAt, cornerAt };
+  }
+
+  // Group letters by physical piece (each edge has 2 stickers, each corner has 3 stickers)
+  function buildPieceGroups(dict) {
+    const byCoord = {};
+    for (const [key, letter] of Object.entries(dict)) {
+      const coord = key.split(':')[1];
+      if (!byCoord[coord]) byCoord[coord] = [];
+      byCoord[coord].push(letter);
+    }
+    const letterToPiece = {};
+    for (const letters of Object.values(byCoord)) {
+      const sorted = [...letters].sort();
+      for (const l of sorted) letterToPiece[l] = sorted;
+    }
+    return { pieces: Object.values(byCoord).map(arr => [...arr].sort()), letterToPiece };
+  }
+
+  function isSolvedVirtual(cubies) {
+    for (const c of cubies) {
+      if (c.pos[0] !== c.home[0] || c.pos[1] !== c.home[1] || c.pos[2] !== c.home[2]) return false;
+      const sum = Math.abs(c.home[0]) + Math.abs(c.home[1]) + Math.abs(c.home[2]);
+      if (sum >= 2) {
+        if (c.mat[0][0] !== 1 || c.mat[1][1] !== 1 || c.mat[2][2] !== 1) return false;
+      }
+    }
+    return true;
+  }
+
+  function generateRandomScramble(length = 18) {
+    const faces = ['R', 'L', 'U', 'D', 'F', 'B'];
+    const axisOf = { R: 0, L: 0, U: 1, D: 1, F: 2, B: 2 };
+    const mods = ['', "'", '2'];
+    const result = [];
+    let prevFace = '';
+    let prevPrevFace = '';
+
+    for (let i = 0; i < length; i++) {
+      const candidates = faces.filter(f => {
+        if (f === prevFace) return false;
+        if (prevPrevFace && axisOf[f] === axisOf[prevFace] && f === prevPrevFace) return false;
+        return true;
+      });
+      const f = candidates[Math.floor(Math.random() * candidates.length)];
+      const mod = mods[Math.floor(Math.random() * mods.length)];
+      result.push(f + mod);
+      prevPrevFace = prevFace;
+      prevFace = f;
+    }
+    return result.join(' ');
+  }
+
+  // Trace Memo for either Edges or Corners given bufferLetter
+  function traceMemo(slotMap, dict, bufferLetter) {
+    const { pieces, letterToPiece } = buildPieceGroups(dict);
+    const bufferPiece = letterToPiece[bufferLetter];
+    const isBuffer = (l) => bufferPiece.includes(l);
+
+    // Track which pieces are already solved or visited
+    const donePieces = new Set();
+    const pieceKey = (l) => letterToPiece[l].join('');
+
+    // Mark initially solved pieces (every sticker on that piece is in its home slot)
+    for (const p of pieces) {
+      if (p.every(l => slotMap[l] === l)) {
+        donePieces.add(p.join(''));
+      }
+    }
+    donePieces.add(bufferPiece.join(''));
+
+    const memo = []; // { letter, note }
+
+    // 1. Start from buffer
+    let cur = slotMap[bufferLetter];
+    while (!isBuffer(cur)) {
+      memo.push({ letter: cur, isCycleBreak: false });
+      donePieces.add(pieceKey(cur));
+      cur = slotMap[cur];
+    }
+
+    // 2. Cycle breaks & flipped/twisted pieces in place
+    for (const p of pieces) {
+      const pk = p.join('');
+      if (donePieces.has(pk)) continue;
+
+      // Pick the first letter of this unsolved piece to break into a new cycle
+      const startLetter = p[0];
+      memo.push({ letter: startLetter, isCycleBreak: true });
+      let next = slotMap[startLetter];
+      while (!p.includes(next)) {
+        memo.push({ letter: next, isCycleBreak: false });
+        donePieces.add(pieceKey(next));
+        next = slotMap[next];
+      }
+      // Close the cycle by shooting back to `next` (which is on piece `p`, handling orientation too!)
+      memo.push({ letter: next, isCycleBreak: false, isCycleClose: true });
+      donePieces.add(pk);
+    }
+
+    return memo;
+  }
+
+  function findStickerKey(dict, letter) {
+    return Object.keys(dict).find(k => dict[k] === letter) || null;
+  }
+
+  function solve3BLD(scramble, method = 'op') {
+    const { invertAlgorithm, parseAlgorithm, SPEFFZ_EDGES, SPEFFZ_CORNERS } = window.CubeUtils;
+    const { EDGE_SETUPS, M2_EDGE_SETUPS, CORNER_SETUPS } = window.BLD_DATA;
+
+    const isM2 = method === 'm2op';
+    const edgeBuffer = isM2 ? 'U' : 'B';
+    const cornerBuffer = 'E';
+
+    const cubies = createVirtualCube();
+    applyAlgVirtual(cubies, scramble);
+    const { edgeAt, cornerAt } = readStickerState(cubies);
+
+    const edgeMemo = traceMemo(edgeAt, SPEFFZ_EDGES, edgeBuffer);
+    const cornerMemo = traceMemo(cornerAt, SPEFFZ_CORNERS, cornerBuffer);
+    const hasParity = edgeMemo.length % 2 === 1;
+
+    const edgeSetupByLetter = {};
+    (isM2 ? M2_EDGE_SETUPS : EDGE_SETUPS).forEach(s => { edgeSetupByLetter[s.letter] = s; });
+    const cornerSetupByLetter = {};
+    CORNER_SETUPS.forEach(s => { cornerSetupByLetter[s.letter] = s; });
+
+    const M2_SWAP_2ND = { C: 'W', W: 'C', I: 'S', S: 'I' };
+    const steps = [];
+
+    // 1. Edge Steps
+    edgeMemo.forEach((m, idx) => {
+      const isSecondInPair = idx % 2 === 1;
+      let lookupLetter = m.letter;
+      let mSliceSwapped = false;
+      if (isM2 && isSecondInPair && M2_SWAP_2ND[m.letter]) {
+        lookupLetter = M2_SWAP_2ND[m.letter];
+        mSliceSwapped = true;
+      }
+
+      const item = edgeSetupByLetter[lookupLetter];
+      const undo = item.isDirect ? '' : invertAlgorithm(item.setup);
+      const alg = item.isDirect ? item.alg : [item.setup, item.alg, undo].filter(Boolean).join(' ');
+      const setupCount = item.isDirect ? 0 : parseAlgorithm(item.setup).length;
+      const undoCount = item.isDirect ? 0 : parseAlgorithm(undo).length;
+
+      let reason = '';
+      if (m.isCycleBreak) reason = 'Cycle Break (mở chu trình mới)';
+      else if (m.isCycleClose) reason = 'Đóng chu trình';
+      if (mSliceSwapped) reason = (reason ? reason + ' · ' : '') + `Chữ thứ 2 đảo trục M → dùng công thức ${lookupLetter}`;
+
+      const bufferKey = isM2 ? 'D:0,1,1' : 'U:1,-1,0';
+      const targetKey = findStickerKey(SPEFFZ_EDGES, m.letter);
+      const highlights = { [bufferKey]: 'buffer' };
+      if (targetKey) highlights[targetKey] = 'target';
+
+      steps.push({
+        phase: 'edge',
+        letter: m.letter,
+        title: `Cạnh #${idx + 1}: Chữ ${m.letter}`,
+        badge: isM2 ? 'M2 Cạnh' : 'OP Cạnh',
+        desc: reason || (item.setup ? `Setup (${item.setup}) → ${isM2 ? 'M2' : 'Swap'} → Undo (${undo})` : `Chạy thẳng ${item.alg}`),
+        alg,
+        setupCount,
+        undoCount,
+        speffzMode: 'edges',
+        highlights,
+      });
+    });
+
+    // 2. Parity Step
+    if (hasParity) {
+      const parityAlg = isM2
+        ? "U' F2 U M2 U' F2 U"
+        : "R U' R' U' R U R D R' U' R D' R' U2 R' U'";
+      steps.push({
+        phase: 'parity',
+        letter: 'P',
+        title: isM2 ? 'Parity M2/OP' : 'Parity (Ra-Perm)',
+        badge: 'Chẵn lẻ (Lẻ)',
+        desc: isM2
+          ? `Số chữ Cạnh lẻ (${edgeMemo.length}) → Trả trục M & tráo UB ↔ UL`
+          : `Số chữ Cạnh lẻ (${edgeMemo.length}) → Tráo UBR ↔ UFR & UB ↔ UL`,
+        alg: parityAlg,
+        setupCount: 0,
+        undoCount: 0,
+        speffzMode: 'both',
+        highlights: {
+          'U:0,-1,-1': 'target',
+          'U:-1,-1,0': 'target',
+        },
+      });
+    }
+
+    // 3. Corner Steps (OP for both methods)
+    cornerMemo.forEach((m, idx) => {
+      const item = cornerSetupByLetter[m.letter];
+      const undo = invertAlgorithm(item.setup);
+      const alg = [item.setup, item.alg, undo].filter(Boolean).join(' ');
+      const setupCount = parseAlgorithm(item.setup).length;
+      const undoCount = parseAlgorithm(undo).length;
+
+      let reason = '';
+      if (m.isCycleBreak) reason = 'Cycle Break (mở chu trình mới)';
+      else if (m.isCycleClose) reason = 'Đóng chu trình';
+
+      const targetKey = findStickerKey(SPEFFZ_CORNERS, m.letter);
+      const highlights = { 'L:-1,-1,-1': 'buffer' };
+      if (targetKey) highlights[targetKey] = 'target';
+
+      steps.push({
+        phase: 'corner',
+        letter: m.letter,
+        title: `Góc #${idx + 1}: Chữ ${m.letter}`,
+        badge: 'OP Góc',
+        desc: reason || (item.setup ? `Setup (${item.setup}) → Mod Y-Perm → Undo (${undo})` : 'Chạy thẳng Modified Y-Perm'),
+        alg,
+        setupCount,
+        undoCount,
+        speffzMode: 'corners',
+        highlights,
+      });
+    });
+
+    // Self-verify solution on virtual cube
+    const verifyCube = createVirtualCube();
+    applyAlgVirtual(verifyCube, scramble);
+    for (const s of steps) {
+      applyAlgVirtual(verifyCube, s.alg);
+    }
+    const verified = isSolvedVirtual(verifyCube);
+
+    return {
+      scramble,
+      method,
+      edgeMemo: edgeMemo.map(m => m.letter),
+      cornerMemo: cornerMemo.map(m => m.letter),
+      hasParity,
+      steps,
+      verified,
+    };
+  }
+
+  window.Solver3BLD = {
+    generateRandomScramble,
+    solve3BLD,
+  };
+})();
+
+
+// ===== app.js =====
+/**
+ * App Controller — Hỗ trợ cả 2 phương pháp OP/OP và M2/OP với 3D Rubik's Cube Engine.
+ */
+
+document.addEventListener('DOMContentLoaded', () => {
+  const {
+    CORE_ALGORITHMS,
+    EDGE_SETUPS,
+    CORNER_SETUPS,
+    GUIDE_STEPS,
+    M2_CORE_ALGORITHMS,
+    M2_EDGE_SETUPS,
+    M2_GUIDE_STEPS,
+  } = window.BLD_DATA;
+  const { parseAlgorithm, invertAlgorithm, invertMoveToken, SPEFFZ_EDGES, SPEFFZ_CORNERS } = window.CubeUtils;
+
+  function findStickerKey(dict, letter) {
+    return Object.keys(dict).find(k => dict[k] === letter) || null;
+  }
+
+  // Active Method: 'op' | 'm2op'
+  let activeMethod = 'op';
+
+  function getActiveSteps() {
+    return activeMethod === 'm2op' ? M2_GUIDE_STEPS : GUIDE_STEPS;
+  }
+  function getActiveAlgs() {
+    return activeMethod === 'm2op' ? M2_CORE_ALGORITHMS : CORE_ALGORITHMS;
+  }
+  function getActiveEdgeSetups() {
+    return activeMethod === 'm2op' ? M2_EDGE_SETUPS : EDGE_SETUPS;
+  }
+
+  // Initialize 3D Cube
+  const cubeContainer = document.getElementById('cube-3d-container');
+  const cube = new window.RubiksCube3D(cubeContainer, {
+    cubieSize: 54,
+    gap: 2,
+    speffzMode: 'both',
+    moveDuration: 360,
+  });
+
+  // DOM refs for 3D stage
+  const stageBadge = document.getElementById('stage-badge');
+  const stageTitle = document.getElementById('stage-title');
+  const ribbonLabel = document.getElementById('ribbon-label');
+  const ribbonCounter = document.getElementById('ribbon-counter');
+  const moveRibbon = document.getElementById('move-ribbon');
+  const btnPlayPause = document.getElementById('btn-play-pause');
+  const btnReset = document.getElementById('btn-reset');
+  const btnStepBack = document.getElementById('btn-step-back');
+  const btnStepFwd = document.getElementById('btn-step-fwd');
+  const speedSlider = document.getElementById('speed-slider');
+  const speedLabel = document.getElementById('speed-label');
+  const speffzSelect = document.getElementById('speffz-mode-select');
+
+  // Algorithm Player State
+  const player = {
+    moves: [],
+    setupCount: 0,
+    undoCount: 0,
+    preScramble: '',
+    index: 0,
+    isPlaying: false,
+    playToken: 0,
+    speed: 1.0,
+
+    getDuration(turns = 1) {
+      const base = 360 / this.speed;
+      return turns === 2 ? base * 1.3 : base;
+    },
+
+    stop() {
+      this.isPlaying = false;
+      this.playToken++;
+      this.updatePlayButton();
+    },
+
+    load({ title, badge, alg, setupCount = 0, undoCount = 0, preScramble = '', speffzMode, highlights, camera, autoPlay = false, label = 'Bước xoay' }) {
+      this.stop();
+      this.moves = parseAlgorithm(alg);
+      this.setupCount = setupCount;
+      this.undoCount = undoCount;
+      this.preScramble = preScramble;
+      this.index = 0;
+
+      stageTitle.textContent = title;
+      stageBadge.textContent = badge || '3D';
+      ribbonLabel.textContent = label;
+
+      cube.reset(true);
+      if (preScramble) {
+        cube.applyAlgorithmInstant(preScramble);
+      }
+
+      if (speffzMode) {
+        cube.setSpeffzMode(speffzMode);
+        speffzSelect.value = speffzMode;
+      }
+      cube.setHighlights(highlights || {});
+      if (camera) {
+        cube.setCamera(camera.rotX, camera.rotY);
+      }
+
+      this.renderRibbon();
+      this.updatePlayButton();
+
+      if (autoPlay && this.moves.length > 0) {
+        setTimeout(() => this.play(), 160);
+      }
+    },
+
+    renderRibbon() {
+      moveRibbon.innerHTML = '';
+      if (this.moves.length === 0) {
+        moveRibbon.innerHTML = '<span class="muted">Chưa có bước xoay.</span>';
+        ribbonCounter.textContent = '0 / 0';
+        return;
+      }
+
+      this.moves.forEach((m, i) => {
+        const chip = document.createElement('span');
+        chip.className = 'move-chip';
+        chip.textContent = m.token;
+        if (i < this.setupCount) chip.classList.add('phase-setup');
+        else if (this.undoCount > 0 && i >= this.moves.length - this.undoCount) chip.classList.add('phase-undo');
+
+        if (i < this.index) chip.classList.add('done');
+        else if (i === this.index) chip.classList.add('current');
+
+        moveRibbon.appendChild(chip);
+      });
+      ribbonCounter.textContent = `${this.index} / ${this.moves.length}`;
+    },
+
+    updateRibbonHighlight() {
+      const chips = moveRibbon.querySelectorAll('.move-chip');
+      chips.forEach((chip, i) => {
+        chip.classList.toggle('done', i < this.index);
+        chip.classList.toggle('current', i === this.index);
+      });
+      ribbonCounter.textContent = `${this.index} / ${this.moves.length}`;
+      const activeChip = chips[this.index];
+      if (activeChip) {
+        activeChip.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    },
+
+    updatePlayButton() {
+      btnPlayPause.textContent = this.isPlaying ? 'Dừng' : (this.index >= this.moves.length && this.moves.length > 0 ? 'Phát lại' : 'Phát');
+    },
+
+    async play() {
+      if (this.moves.length === 0) return;
+      if (this.index >= this.moves.length) {
+        this.resetToStart();
+      }
+      this.isPlaying = true;
+      const myToken = ++this.playToken;
+      this.updatePlayButton();
+
+      while (this.isPlaying && myToken === this.playToken && this.index < this.moves.length) {
+        const move = this.moves[this.index];
+        this.updateRibbonHighlight();
+        await cube.animateMove(move, this.getDuration(move.turns));
+        if (myToken !== this.playToken) return;
+        this.index++;
+        this.updateRibbonHighlight();
+        await new Promise(r => setTimeout(r, Math.max(40, 85 / this.speed)));
+      }
+
+      if (myToken === this.playToken) {
+        this.isPlaying = false;
+        this.updatePlayButton();
+      }
+    },
+
+    resetToStart() {
+      this.stop();
+      this.index = 0;
+      cube.reset(true);
+      if (this.preScramble) {
+        cube.applyAlgorithmInstant(this.preScramble);
+      }
+      this.updateRibbonHighlight();
+      this.updatePlayButton();
+    },
+
+    async stepForward() {
+      if (cube.isAnimating || this.index >= this.moves.length) return;
+      this.stop();
+      const move = this.moves[this.index];
+      this.updateRibbonHighlight();
+      await cube.animateMove(move, this.getDuration(move.turns));
+      this.index++;
+      this.updateRibbonHighlight();
+      this.updatePlayButton();
+    },
+
+    async stepBackward() {
+      if (cube.isAnimating || this.index <= 0) return;
+      this.stop();
+      this.index--;
+      const invToken = invertMoveToken(this.moves[this.index].token);
+      await cube.animateMove(invToken, this.getDuration(this.moves[this.index].turns));
+      this.updateRibbonHighlight();
+      this.updatePlayButton();
+    },
+  };
+
+  // Bind Player Controls
+  btnPlayPause.addEventListener('click', () => {
+    if (player.isPlaying) player.stop();
+    else player.play();
+  });
+  btnReset.addEventListener('click', () => player.resetToStart());
+  btnStepFwd.addEventListener('click', () => player.stepForward());
+  btnStepBack.addEventListener('click', () => player.stepBackward());
+
+  speedSlider.addEventListener('input', () => {
+    player.speed = parseFloat(speedSlider.value);
+    speedLabel.textContent = `${player.speed.toFixed(1)}x`;
+  });
+
+  speffzSelect.addEventListener('change', () => {
+    cube.setSpeffzMode(speffzSelect.value);
+  });
+
+  // Camera Presets
+  const CAM_PRESETS = {
+    default: { rotX: -26, rotY: -36 },
+    top: { rotX: -68, rotY: -18 },
+    bottom: { rotX: 58, rotY: -28 },
+    back: { rotX: -22, rotY: 145 },
+  };
+  document.querySelectorAll('.cam-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const preset = CAM_PRESETS[btn.dataset.cam];
+      if (preset) cube.setCamera(preset.rotX, preset.rotY);
+    });
+  });
+
+  // =========================================================
+  // METHOD SWITCHER (OP/OP vs M2/OP)
+  // =========================================================
+  const methodButtons = document.querySelectorAll('#method-switch .method-btn');
+  methodButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const nextMethod = btn.dataset.method;
+      if (nextMethod === activeMethod) return;
+      activeMethod = nextMethod;
+      methodButtons.forEach(b => b.classList.toggle('active', b === btn));
+
+      activeStepIdx = 0;
+      activeAlgId = getActiveAlgs()[0].id;
+      activeSetupLetter = null;
+
+      updateMethodDependentLabels();
+      renderSteps(true);
+      renderAlgorithms();
+      renderSetupTable();
+    });
+  });
+
+  function updateMethodDependentLabels() {
+    const edgeToggleBtn = document.querySelector('#setup-type-toggle [data-setup-type="edges"]');
+    if (edgeToggleBtn) {
+      edgeToggleBtn.textContent = activeMethod === 'm2op' ? 'Cạnh M2 (U)' : 'Cạnh OP (B)';
+    }
+    const azHeading = document.getElementById('az-heading');
+    if (azHeading) {
+      azHeading.textContent = `Giải hoàn chỉnh A–Z (${activeMethod === 'm2op' ? 'M2 / OP' : 'OP / OP'})`;
+    }
+    // Re-solve current scramble with the newly selected method if one exists
+    if (azState.plan) {
+      loadAzScramble(azState.plan.scramble, false);
+    }
+  }
+
+  // =========================================================
+  // TAB NAVIGATION
+  // =========================================================
+  const navTabs = document.querySelectorAll('.nav-tab');
+  const tabPanels = document.querySelectorAll('.tab-panel');
+
+  navTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.tab;
+      navTabs.forEach(t => {
+        const isActive = t === tab;
+        t.classList.toggle('active', isActive);
+        t.setAttribute('aria-selected', String(isActive));
+      });
+      tabPanels.forEach(p => {
+        p.classList.toggle('active', p.id === `tab-${target}`);
+      });
+    });
+  });
+
+  // =========================================================
+  // TAB 1: 6-STEP GUIDE
+  // =========================================================
+  let activeStepIdx = 0;
+  const stepperBar = document.getElementById('stepper-bar');
+  const stepDetailCard = document.getElementById('step-detail-card');
+  const btnPrevStep = document.getElementById('btn-prev-step');
+  const btnNextStep = document.getElementById('btn-next-step');
+  const stepProgressText = document.getElementById('step-progress-text');
+
+  function renderSteps(autoLoadDemo = true) {
+    const steps = getActiveSteps();
+    stepperBar.innerHTML = '';
+    steps.forEach((s, idx) => {
+      const pill = document.createElement('button');
+      pill.className = `step-pill ${idx === activeStepIdx ? 'active' : ''}`;
+      pill.innerHTML = `
+        <span class="step-pill-num">${s.step}</span>
+        <span class="step-pill-label">${s.shortTitle}</span>
+      `;
+      pill.addEventListener('click', () => {
+        activeStepIdx = idx;
+        renderSteps(true);
+      });
+      stepperBar.appendChild(pill);
+    });
+
+    const cur = steps[activeStepIdx];
+    const methodLabel = activeMethod === 'm2op' ? 'M2/OP' : 'OP/OP';
+    stepDetailCard.innerHTML = `
+      <div class="step-meta">
+        <span>${methodLabel} · Bước ${cur.step} · ${cur.tag}</span>
+        <span>${cur.duration}</span>
+      </div>
+      <h3>${cur.title}</h3>
+      <p class="step-summary">${cur.summary}</p>
+      <ul class="step-bullets">
+        ${cur.bullets.map(b => `<li>${b}</li>`).join('')}
+      </ul>
+      <div class="tip-box">
+        <strong>Lưu ý:</strong> ${cur.tip}
+      </div>
+      <div class="demo-trigger-row">
+        <div class="demo-trigger-info">
+          <strong>Minh họa 3D</strong>
+          <span>${cur.demo.label}</span>
+        </div>
+        <button class="btn btn-primary" id="btn-play-step-demo">Xem 3D</button>
+      </div>
+    `;
+
+    stepProgressText.textContent = `${cur.step} / ${steps.length}`;
+    btnPrevStep.disabled = activeStepIdx === 0;
+    btnNextStep.disabled = activeStepIdx === steps.length - 1;
+
+    const loadCurrentStepDemo = (autoPlay) => {
+      player.load({
+        title: `Bước ${cur.step}: ${cur.shortTitle}`,
+        badge: `${methodLabel} · ${cur.tag}`,
+        alg: cur.demo.alg,
+        speffzMode: cur.demo.speffzMode,
+        highlights: cur.demo.highlights,
+        camera: cur.demo.camera,
+        label: cur.demo.label,
+        autoPlay,
+      });
+    };
+
+    document.getElementById('btn-play-step-demo').addEventListener('click', () => {
+      loadCurrentStepDemo(true);
+    });
+
+    if (autoLoadDemo) {
+      loadCurrentStepDemo(false);
+    }
+  }
+
+  btnPrevStep.addEventListener('click', () => {
+    if (activeStepIdx > 0) {
+      activeStepIdx--;
+      renderSteps(true);
+    }
+  });
+  btnNextStep.addEventListener('click', () => {
+    if (activeStepIdx < getActiveSteps().length - 1) {
+      activeStepIdx++;
+      renderSteps(true);
+    }
+  });
+
+  // =========================================================
+  // TAB 2: CORE ALGORITHMS
+  // =========================================================
+  const algGrid = document.getElementById('alg-grid');
+  let activeAlgId = CORE_ALGORITHMS[0].id;
+
+  function renderAlgorithms() {
+    const algs = getActiveAlgs();
+    algGrid.innerHTML = '';
+    algs.forEach(item => {
+      const card = document.createElement('article');
+      card.className = `alg-card ${item.id === activeAlgId ? 'active' : ''}`;
+      card.innerHTML = `
+        <div class="alg-card-head">
+          <h3>${item.name}</h3>
+          <span class="alg-swap-meta">${item.swapText}</span>
+        </div>
+        <div class="alg-formula">${item.alg}</div>
+        <p class="alg-desc">${item.description}</p>
+      `;
+
+      card.addEventListener('click', () => {
+        activeAlgId = item.id;
+        renderAlgorithms();
+        player.load({
+          title: item.name,
+          badge: item.category,
+          alg: item.alg,
+          speffzMode: item.speffzMode,
+          highlights: item.highlights,
+          camera: item.camera,
+          label: item.swapText,
+          autoPlay: true,
+        });
+      });
+
+      algGrid.appendChild(card);
+    });
+  }
+
+  // =========================================================
+  // TAB 3: SETUP MOVES TABLE (EDGES & CORNERS)
+  // =========================================================
+  let currentSetupType = 'edges';
+  let activeSetupLetter = null;
+  const setupTableGrid = document.getElementById('setup-table-grid');
+  const setupRuleBanner = document.getElementById('setup-rule-banner');
+  const setupSearch = document.getElementById('setup-search');
+
+  document.querySelectorAll('#setup-type-toggle .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentSetupType = btn.dataset.setupType;
+      activeSetupLetter = null;
+      document.querySelectorAll('#setup-type-toggle .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderSetupTable();
+    });
+  });
+
+  setupSearch.addEventListener('input', () => renderSetupTable());
+
+  function renderSetupTable() {
+    const isEdges = currentSetupType === 'edges';
+    const isM2 = activeMethod === 'm2op';
+    const list = isEdges ? getActiveEdgeSetups() : CORNER_SETUPS;
+    const query = setupSearch.value.trim().toLowerCase();
+
+    if (isEdges && isM2) {
+      setupRuleBanner.innerHTML =
+        '<strong>M2 Cạnh (Buffer = U / DF → Target = A / UB):</strong> Đưa cạnh ngoài trục M về <strong>A (UB)</strong> rồi xoay <strong>M2</strong>. Chữ thứ 2 của cặp nhớ đảo <strong>C ↔ W</strong> và <strong>I ↔ S</strong>!';
+    } else if (isEdges) {
+      setupRuleBanner.innerHTML =
+        '<strong>OP Cạnh (Buffer = B / UR → Target = D / UL):</strong> Đưa cạnh về <strong>D (UL)</strong> để chạy <strong>T-Perm</strong> (A dùng Ja-Perm, C dùng Jb-Perm).';
+    } else {
+      setupRuleBanner.innerHTML =
+        '<strong>OP Góc (Buffer = E / ULB → Target = V / DFR):</strong> Chỉ dùng <strong>3 mặt R, F, D</strong> để Setup về V rồi chạy <strong>Modified Y-Perm</strong>.';
+    }
+
+    const filtered = list.filter(item =>
+      !query ||
+      item.letter.toLowerCase().includes(query) ||
+      item.pos.toLowerCase().includes(query) ||
+      item.setup.toLowerCase().includes(query) ||
+      (item.alg && item.alg.toLowerCase().includes(query))
+    );
+
+    setupTableGrid.innerHTML = '';
+    filtered.forEach(item => {
+      const undo = item.isDirect ? '' : invertAlgorithm(item.setup);
+      const card = document.createElement('div');
+      card.className = `setup-item ${activeSetupLetter === item.letter ? 'active' : ''}`;
+
+      const codeText = item.isDirect
+        ? (item.isMSlice ? `Trục M · ${item.alg}` : item.alg)
+        : (item.setup || 'Thẳng');
+
+      card.innerHTML = `
+        <div class="setup-item-top">
+          <span class="letter-badge">${item.letter}</span>
+          <span class="setup-pos">${item.pos.split(' ')[0]}</span>
+        </div>
+        <div class="setup-moves-code">
+          <span>${codeText}</span>
+          ${undo ? `<span class="undo-dim">Undo: ${undo}</span>` : ''}
+        </div>
+      `;
+
+      card.addEventListener('click', () => {
+        activeSetupLetter = item.letter;
+        renderSetupTable();
+
+        const setupMoves = item.isDirect ? [] : parseAlgorithm(item.setup);
+        const undoMoves = item.isDirect ? [] : parseAlgorithm(undo);
+        const fullAlg = item.isDirect ? item.alg : [item.setup, item.alg, undo].filter(Boolean).join(' ');
+
+        const bufferKey = isEdges ? (isM2 ? 'D:0,1,1' : 'U:1,-1,0') : 'L:-1,-1,-1';
+        const targetKey = findStickerKey(isEdges ? SPEFFZ_EDGES : SPEFFZ_CORNERS, item.letter);
+        const highlights = { [bufferKey]: 'buffer' };
+        if (targetKey) highlights[targetKey] = 'target';
+
+        player.load({
+          title: `${isEdges ? (isM2 ? 'M2 Cạnh' : 'OP Cạnh') : 'OP Góc'} chữ ${item.letter} (${item.pos})`,
+          badge: item.isMSlice ? 'Trục M' : (item.setup ? `Setup: ${item.setup}` : 'Trực tiếp'),
+          alg: fullAlg,
+          setupCount: setupMoves.length,
+          undoCount: undoMoves.length,
+          speffzMode: isEdges ? 'edges' : 'corners',
+          highlights,
+          camera: { rotX: -26, rotY: -36 },
+          label: item.isDirect ? item.note : (item.setup ? `Setup (${item.setup}) → ${isM2 && isEdges ? 'M2' : 'Swap'} → Undo (${undo})` : 'Chạy trực tiếp'),
+          autoPlay: true,
+        });
+      });
+
+      setupTableGrid.appendChild(card);
+    });
+  }
+
+  // =========================================================
+  // TAB 4: A-TO-Z RANDOM SCRAMBLE SOLVER & SANDBOX
+  // =========================================================
+  const customAlgInput = document.getElementById('custom-alg-input');
+  const btnLoadCustomAlg = document.getElementById('btn-load-custom-alg');
+  const manualMovesGrid = document.getElementById('manual-moves-grid');
+
+  const btnRandomScramble = document.getElementById('btn-random-scramble');
+  const btnAzAuto = document.getElementById('btn-az-auto');
+  const btnAzPrev = document.getElementById('btn-az-prev');
+  const btnAzNext = document.getElementById('btn-az-next');
+  const azScrambleText = document.getElementById('az-scramble-text');
+  const azEdgeMemo = document.getElementById('az-edge-memo');
+  const azParityMemo = document.getElementById('az-parity-memo');
+  const azCornerMemo = document.getElementById('az-corner-memo');
+  const azProgress = document.getElementById('az-progress');
+  const azCurrentInfo = document.getElementById('az-current-info');
+  const azStepsList = document.getElementById('az-steps-list');
+
+  const azState = {
+    plan: null,
+    stepIdx: -1, // -1 = scrambled state (before step 0); 0..N-1 = currently showing/executed stepIdx
+    autoRunning: false,
+    autoToken: 0,
+  };
+
+  function formatLetterPairs(arr) {
+    if (!arr || arr.length === 0) return '(Đã giải sẵn)';
+    const pairs = [];
+    for (let i = 0; i < arr.length; i += 2) {
+      pairs.push(arr.slice(i, i + 2).join(''));
+    }
+    return `${pairs.join(' ')} (${arr.length})`;
+  }
+
+  function stopAzAuto() {
+    azState.autoRunning = false;
+    azState.autoToken++;
+    btnAzAuto.textContent = 'Giải tự động';
+  }
+
+  function getPrefixAlgUpTo(plan, stepIdxExclusive) {
+    const parts = [plan.scramble];
+    for (let i = 0; i < stepIdxExclusive; i++) {
+      parts.push(plan.steps[i].alg);
+    }
+    return parts.join(' ');
+  }
+
+  function renderAzUI() {
+    const plan = azState.plan;
+    if (!plan) return;
+    const total = plan.steps.length;
+    const doneCount = azState.stepIdx + 1;
+
+    azScrambleText.textContent = plan.scramble;
+    azEdgeMemo.textContent = formatLetterPairs(plan.edgeMemo);
+    azParityMemo.textContent = plan.hasParity ? 'Có (Lẻ)' : 'Không';
+    azCornerMemo.textContent = formatLetterPairs(plan.cornerMemo);
+    azProgress.textContent = `${doneCount} / ${total}`;
+
+    btnAzPrev.disabled = azState.stepIdx < 0;
+    btnAzNext.disabled = azState.stepIdx >= total - 1;
+
+    if (azState.stepIdx < 0) {
+      azCurrentInfo.innerHTML = '<strong>Trạng thái đã trộn.</strong> Bấm <strong>Giải bước tiếp →</strong> để xem viên đầu tiên được giải!';
+    } else {
+      const s = plan.steps[azState.stepIdx];
+      const isLast = azState.stepIdx === total - 1;
+      azCurrentInfo.innerHTML = `<strong>${s.title}</strong> — ${s.desc}${isLast ? ' <strong>· Hoàn thành 100%!</strong>' : ''}`;
+    }
+
+    azStepsList.innerHTML = '';
+    plan.steps.forEach((s, idx) => {
+      const pill = document.createElement('button');
+      pill.className = `az-step-pill phase-${s.phase}`;
+      if (idx < azState.stepIdx) pill.classList.add('done');
+      if (idx === azState.stepIdx) pill.classList.add('active');
+      pill.textContent = s.phase === 'parity' ? 'Parity' : `${idx + 1}.${s.letter}`;
+      pill.title = `${s.title} — ${s.desc}`;
+      pill.addEventListener('click', () => {
+        stopAzAuto();
+        runAzStep(idx, true);
+      });
+      azStepsList.appendChild(pill);
+    });
+  }
+
+  function loadAzScramble(scrambleStr, loadStage = true) {
+    stopAzAuto();
+    const plan = window.Solver3BLD.solve3BLD(scrambleStr, activeMethod);
+    azState.plan = plan;
+    azState.stepIdx = -1;
+    renderAzUI();
+
+    if (loadStage) {
+      player.load({
+        title: `Đã trộn (${activeMethod === 'm2op' ? 'M2/OP' : 'OP/OP'})`,
+        badge: 'Random Scramble',
+        alg: '',
+        preScramble: plan.scramble,
+        speffzMode: 'both',
+        highlights: {},
+        camera: { rotX: -26, rotY: -36 },
+        label: 'Bấm "Giải bước tiếp →" để giải từng viên',
+        autoPlay: false,
+      });
+    }
+  }
+
+  function runAzStep(idx, autoPlay = true) {
+    const plan = azState.plan;
+    if (!plan || idx < 0 || idx >= plan.steps.length) return;
+    azState.stepIdx = idx;
+    renderAzUI();
+
+    const step = plan.steps[idx];
+    const prefix = getPrefixAlgUpTo(plan, idx);
+    player.load({
+      title: step.title,
+      badge: `${step.badge} (${idx + 1}/${plan.steps.length})`,
+      alg: step.alg,
+      setupCount: step.setupCount,
+      undoCount: step.undoCount,
+      preScramble: prefix,
+      speffzMode: step.speffzMode,
+      highlights: step.highlights,
+      label: step.desc,
+      autoPlay,
+    });
+  }
+
+  btnRandomScramble.addEventListener('click', () => {
+    const scr = window.Solver3BLD.generateRandomScramble(18);
+    loadAzScramble(scr, true);
+  });
+
+  btnAzNext.addEventListener('click', () => {
+    stopAzAuto();
+    if (!azState.plan) return;
+    if (azState.stepIdx < azState.plan.steps.length - 1) {
+      runAzStep(azState.stepIdx + 1, true);
+    }
+  });
+
+  btnAzPrev.addEventListener('click', () => {
+    stopAzAuto();
+    if (!azState.plan) return;
+    if (azState.stepIdx > 0) {
+      runAzStep(azState.stepIdx - 1, false);
+    } else if (azState.stepIdx === 0) {
+      loadAzScramble(azState.plan.scramble, true);
+    }
+  });
+
+  btnAzAuto.addEventListener('click', async () => {
+    if (azState.autoRunning) {
+      stopAzAuto();
+      player.stop();
+      return;
+    }
+    if (!azState.plan) {
+      loadAzScramble(window.Solver3BLD.generateRandomScramble(18), true);
+    }
+    const plan = azState.plan;
+    if (azState.stepIdx >= plan.steps.length - 1) {
+      azState.stepIdx = -1;
+    }
+
+    azState.autoRunning = true;
+    const myToken = ++azState.autoToken;
+    btnAzAuto.textContent = 'Dừng tự động';
+
+    if (player.speed < 1.6) {
+      player.speed = 1.8;
+      speedSlider.value = '1.8';
+      speedLabel.textContent = '1.8x';
+    }
+
+    while (azState.autoRunning && myToken === azState.autoToken && azState.stepIdx < plan.steps.length - 1) {
+      const nextIdx = azState.stepIdx + 1;
+      azState.stepIdx = nextIdx;
+      renderAzUI();
+
+      const step = plan.steps[nextIdx];
+      const prefix = getPrefixAlgUpTo(plan, nextIdx);
+      player.load({
+        title: step.title,
+        badge: `${step.badge} (${nextIdx + 1}/${plan.steps.length})`,
+        alg: step.alg,
+        setupCount: step.setupCount,
+        undoCount: step.undoCount,
+        preScramble: prefix,
+        speffzMode: step.speffzMode,
+        highlights: step.highlights,
+        label: step.desc,
+        autoPlay: false,
+      });
+
+      await player.play();
+      if (!azState.autoRunning || myToken !== azState.autoToken) return;
+      await new Promise(r => setTimeout(r, 220));
+    }
+
+    if (myToken === azState.autoToken) {
+      stopAzAuto();
+    }
+  });
+
+  btnLoadCustomAlg.addEventListener('click', () => {
+    stopAzAuto();
+    const val = customAlgInput.value.trim();
+    if (!val) return;
+    player.load({
+      title: 'Công thức tùy chỉnh',
+      badge: 'Thực hành',
+      alg: val,
+      speffzMode: speffzSelect.value,
+      highlights: {},
+      label: 'Đang chạy công thức của bạn',
+      autoPlay: true,
+    });
+  });
+
+  // Pre-generate 1 initial random scramble silently so Tab 4 is ready immediately
+  loadAzScramble(window.Solver3BLD.generateRandomScramble(18), false);
+
+  // Manual Face Turn Buttons
+  const MANUAL_MOVES = [
+    'R', "R'", 'U', "U'", 'F', "F'",
+    'L', "L'", 'D', "D'", 'B', "B'",
+    'M', "M'", 'M2', 'l', "l'", 'd',
+  ];
+
+  MANUAL_MOVES.forEach(tok => {
+    const btn = document.createElement('button');
+    btn.className = 'manual-move-btn';
+    btn.textContent = tok;
+    btn.addEventListener('click', () => {
+      if (cube.isAnimating) return;
+      player.stop();
+      cube.animateMove(tok, 240);
+    });
+    manualMovesGrid.appendChild(btn);
+  });
+
+  // Initial Render
+  updateMethodDependentLabels();
+  renderSteps(true);
+  renderAlgorithms();
+  renderSetupTable();
+});
+
+  </script>
+</body>
+</html>

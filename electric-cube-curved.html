@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Electric Cube 3D - Curved</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; cursor: grab; touch-action: none; }
+  canvas:active { cursor: grabbing; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(() => {
+  const canvas = document.getElementById("c");
+  const ctx = canvas.getContext("2d");
+  const HALF = 1.6;
+  const TOTAL = 130;
+  const DENSE = 240; // số mẫu mịn để tra theo độ dài cung
+
+  const rnd = () => (Math.random() * 2 - 1) * HALF;
+
+  // Catmull-Rom khép kín (tension 0.5)
+  function crPoint(P, t) {
+    const n = P.length;
+    const f = t * n;
+    const i = Math.floor(f) % n;
+    const u = f - Math.floor(f);
+    const p0 = P[(i - 1 + n) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n];
+    const u2 = u * u, u3 = u2 * u;
+    const out = [0, 0, 0];
+    for (let k = 0; k < 3; k++) {
+      out[k] = 0.5 * (
+        2 * p1[k] +
+        (-p0[k] + p2[k]) * u +
+        (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * u2 +
+        (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * u3
+      );
+    }
+    return out;
+  }
+
+  const curves = [];
+  for (let i = 0; i < TOTAL; i++) {
+    const ctrl = [];
+    const count = 6 + (i % 4);
+    for (let k = 0; k < count; k++) ctrl.push([rnd(), rnd(), rnd()]);
+
+    const dense = [];
+    const cum = [0];
+    for (let s = 0; s <= DENSE; s++) {
+      const p = crPoint(ctrl, s / DENSE === 1 ? 0.999999 : s / DENSE);
+      dense.push(p);
+      if (s > 0) {
+        const q = dense[s - 1];
+        cum.push(cum[s - 1] + Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]));
+      }
+    }
+    // đường quỹ đạo mờ: 48 điểm theo tham số
+    const orbit = [];
+    for (let s = 0; s <= 48; s++) orbit.push(crPoint(ctrl, Math.min(s / 48, 0.999999)));
+
+    curves.push({
+      dense, cum, orbit,
+      total: cum[DENSE],
+      speed: 0.12 + Math.random() * 0.22,
+      offset: Math.random(),
+      tailLen: 0.18 + Math.random() * 0.2,
+      opacity: i % 2 === 0 ? 0.95 : 0.65,
+    });
+  }
+
+  // getPointAt: tra theo độ dài cung (u trong [0,1))
+  function pointAt(c, u) {
+    const target = u * c.total;
+    let lo = 0, hi = DENSE;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (c.cum[mid] < target) lo = mid + 1; else hi = mid;
+    }
+    const i = Math.max(1, lo);
+    const a = c.dense[i - 1], b = c.dense[i];
+    const seg = c.cum[i] - c.cum[i - 1] || 1;
+    const t = (target - c.cum[i - 1]) / seg;
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  }
+
+  // ---------- Camera ----------
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  let userYaw = 0, userPitch = 0.25, dist = 8.5;
+  let dragging = false, lastX = 0, lastY = 0;
+  const FOV = 50 * Math.PI / 180;
+
+  canvas.addEventListener("pointerdown", (e) => {
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    userYaw += (e.clientX - lastX) * 0.008;
+    userPitch = clamp(userPitch + (e.clientY - lastY) * 0.008, -1.5, 1.5);
+    lastX = e.clientX; lastY = e.clientY;
+  });
+  const stop = () => { dragging = false; };
+  canvas.addEventListener("pointerup", stop);
+  canvas.addEventListener("pointercancel", stop);
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    dist = clamp(dist * (1 + e.deltaY * 0.001), 4, 20);
+  }, { passive: false });
+
+  let W = 0, H = 0;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  let cYaw, sYaw, cPit, sPit, focal;
+  function project(p) {
+    const x1 = p[0] * cYaw + p[2] * sYaw;
+    const z1 = -p[0] * sYaw + p[2] * cYaw;
+    const y2 = p[1] * cPit - z1 * sPit;
+    const z2 = p[1] * sPit + z1 * cPit;
+    const zc = dist - z2;
+    return [W / 2 + (x1 * focal) / zc, H / 2 - (y2 * focal) / zc];
+  }
+
+  function stroke(pts, style) {
+    ctx.strokeStyle = style;
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      const s = project(pts[i]);
+      if (i === 0) ctx.moveTo(s[0], s[1]); else ctx.lineTo(s[0], s[1]);
+    }
+    ctx.stroke();
+  }
+
+  function frame(now) {
+    const t = now / 1000;
+    // xoay tự động giống bản gốc: yaw = t*0.2, pitch dao động nhẹ
+    const yaw = t * 0.2 + userYaw;
+    const pitch = Math.sin(t * 0.28) * 0.12 + userPitch;
+    cYaw = Math.cos(yaw); sYaw = Math.sin(yaw);
+    cPit = Math.cos(pitch); sPit = Math.sin(pitch);
+    focal = (H / 2) / Math.tan(FOV / 2);
+
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, W, H);
+    ctx.lineWidth = 1;
+    ctx.lineJoin = "round";
+
+    for (const c of curves) stroke(c.orbit, "rgba(255,255,255,0.12)");
+
+    for (const c of curves) {
+      const head = (t * c.speed + c.offset) % 1;
+      const pts = [];
+      const samples = 14;
+      for (let s = 0; s <= samples; s++) {
+        const u = (((head - c.tailLen * (1 - s / samples)) % 1) + 1) % 1;
+        pts.push(pointAt(c, u));
+      }
+      stroke(pts, "rgba(255,255,255," + c.opacity + ")");
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
