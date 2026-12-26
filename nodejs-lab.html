@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Node.js Lab — Dữ liệu, Module & Thao tác File</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --border: #e4e4e7;
+      --text: #18181b;
+      --muted: #71717a;
+      --accent: #16a34a;
+      --accent-soft: #f0fdf4;
+      --ok: #16a34a;
+      --err: #dc2626;
+      --code-bg: #f4f4f5;
+      --radius: 8px;
+      --sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --mono: 'Cascadia Code', Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand span {
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .tabs { display: flex; gap: 4px; }
+
+    .tab {
+      background: transparent;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab:hover { color: var(--text); background: var(--code-bg); }
+    .tab.active { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+
+    .status {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .lab-layout {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 800px) {
+      .lab-layout { grid-template-columns: 1fr; }
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: sticky;
+      top: 68px;
+    }
+
+    .sidebar-meta {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .ex-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-height: calc(100vh - 125px);
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .ex-btn {
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 7px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ex-btn:hover { background: var(--surface); border-color: var(--border); }
+    .ex-btn.active {
+      background: var(--surface);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .check { color: var(--ok); font-size: 12px; }
+
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .ex-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .ex-desc { color: #3f3f46; font-size: 13.5px; white-space: pre-line; }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .tag {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      background: var(--code-bg);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    .editor-box { padding: 0; overflow: hidden; }
+
+    .toolbar {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: var(--code-bg); }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover { background: #15803d; }
+    .btn-ghost { border-color: transparent; color: var(--muted); }
+    .btn-ghost:hover { color: var(--text); background: var(--code-bg); }
+
+    textarea.editor {
+      width: 100%;
+      min-height: 260px;
+      border: none;
+      outline: none;
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: 13.5px;
+      line-height: 1.6;
+      background: var(--surface);
+      color: var(--text);
+      resize: vertical;
+      tab-size: 2;
+    }
+
+    .files-strip {
+      padding: 8px 14px;
+      border-top: 1px solid var(--border);
+      background: #fcfcfd;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 8px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .file-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    .output-box {
+      font-family: var(--mono);
+      font-size: 13px;
+      min-height: 110px;
+      max-height: 260px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #27272a;
+    }
+
+    .out-ok { color: var(--ok); }
+    .out-err { color: var(--err); }
+    .out-muted { color: var(--muted); }
+
+    .ref-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .search {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      width: 260px;
+      outline: none;
+    }
+
+    .search:focus { border-color: var(--accent); }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    table.ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      font-size: 13px;
+    }
+
+    table.ref-table th, table.ref-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.ref-table th {
+      background: var(--code-bg);
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    table.ref-table tr:last-child td { border-bottom: none; }
+
+    code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span>NODE</span> Node.js Lab</div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="lab">Bài tập</button>
+      <button class="tab" data-tab="ref">Tra cứu</button>
+    </nav>
+    <div class="status">
+      <span class="dot"></span>
+      <span>Node Sandbox sẵn sàng</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: BÀI TẬP -->
+    <section id="tab-lab" class="panel active">
+      <div class="lab-layout">
+        <aside class="sidebar">
+          <div class="sidebar-meta">
+            <span>Bài tập</span>
+            <span id="progressText">0/20</span>
+          </div>
+          <div class="ex-list" id="exList"></div>
+        </aside>
+
+        <div class="workspace">
+          <div class="box">
+            <div class="ex-title" id="exTitle"></div>
+            <div class="ex-desc" id="exDesc"></div>
+            <div class="tags" id="exTags"></div>
+            <div id="exHint" style="display:none; margin-top:10px; padding:8px 12px; background:var(--code-bg); border-radius:6px; font-size:13px; color:#3f3f46;"></div>
+          </div>
+
+          <div class="box editor-box">
+            <div class="toolbar">
+              <div class="btn-group">
+                <button class="btn btn-primary" id="btnRun">Chạy (Ctrl+Enter)</button>
+                <button class="btn" id="btnTest">Kiểm tra</button>
+              </div>
+              <div class="btn-group">
+                <button class="btn btn-ghost" id="btnHint">Gợi ý</button>
+                <button class="btn btn-ghost" id="btnSolution">Xem lời giải</button>
+                <button class="btn btn-ghost" id="btnReset">Reset</button>
+                <input type="file" id="fileUpload" accept=".txt,.csv,.json" style="display:none" />
+                <button class="btn" id="btnUpload">+ Nạp file</button>
+              </div>
+            </div>
+            <textarea id="editor" class="editor" spellcheck="false"></textarea>
+            <div class="files-strip" id="filesStrip"></div>
+          </div>
+
+          <div class="box output-box" id="output">
+            <span class="out-muted">Kết quả chạy code sẽ hiển thị ở đây.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TRA CỨU -->
+    <section id="tab-ref" class="panel">
+      <div class="ref-controls">
+        <input type="text" id="refSearch" class="search" placeholder="Tìm method, module... (vd: reduce, fs, fetch)" />
+        <div id="refPills" class="btn-group"></div>
+      </div>
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th style="width:27%">Hàm / Method / Module</th>
+            <th style="width:33%">Công dụng</th>
+            <th>Ví dụ</th>
+          </tr>
+        </thead>
+        <tbody id="refBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. MÔI TRƯỜNG NODE.JS ẢO (fs, path, crypto, events, Buffer, fetch)
+    // =========================================================================
+    const SAMPLE_FILES = {
+      'notes.txt': `[08:01] INFO Khởi động hệ thống\n[08:05] WARN Phản hồi chậm 820ms\n[08:10] ERROR Mất kết nối cơ sở dữ liệu\n[08:12] INFO Kết nối lại thành công\n[08:19] ERROR Không tìm thấy file config.json\n`,
+      'orders.json': JSON.stringify([
+        { ma: 'DH01', danh_muc: 'Laptop', gia: 22000000, sl: 1, paid: true },
+        { ma: 'DH02', danh_muc: 'Phụ kiện', gia: 450000, sl: 3, paid: true },
+        { ma: 'DH03', danh_muc: 'Laptop', gia: 18000000, sl: 1, paid: false },
+        { ma: 'DH04', danh_muc: 'Màn hình', gia: 6000000, sl: 2, paid: true }
+      ], null, 2),
+      'staff.csv': `id,ten,phong,luong\nNV01,Nguyễn Văn An,Kỹ thuật,22000000\nNV02,Trần Thị Bình,Nhân sự,14000000\nNV03,Lê Minh Chi,Kỹ thuật,28000000\nNV04,Phạm Quốc Dũng,Kinh doanh,16500000\nNV05,Hoàng Thu Hà,Kinh doanh,12500000\n`
+    };
+
+    const virtualFS = { ...SAMPLE_FILES };
+
+    // Pure-JS SHA-256 (sync, chuẩn FIPS 180-4) để crypto.createHash('sha256') hoạt động giống Node thật
+    function sha256Hex(str) {
+      const bytes = new TextEncoder().encode(str);
+      const K = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      const bitLen = bytes.length * 8;
+      const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+      const buf = new Uint8Array(paddedLen);
+      buf.set(bytes);
+      buf[bytes.length] = 0x80;
+      const view = new DataView(buf.buffer);
+      view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+      view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+      const rrot = (x, n) => (x >>> n) | (x << (32 - n));
+      const W = new Uint32Array(64);
+      for (let off = 0; off < paddedLen; off += 64) {
+        for (let i = 0; i < 16; i++) W[i] = view.getUint32(off + i * 4, false);
+        for (let i = 16; i < 64; i++) {
+          const s0 = rrot(W[i-15], 7) ^ rrot(W[i-15], 18) ^ (W[i-15] >>> 3);
+          const s1 = rrot(W[i-2], 17) ^ rrot(W[i-2], 19) ^ (W[i-2] >>> 10);
+          W[i] = (W[i-16] + s0 + W[i-7] + s1) >>> 0;
+        }
+        let [a,b,c,d,e,f,g,h] = H;
+        for (let i = 0; i < 64; i++) {
+          const S1 = rrot(e, 6) ^ rrot(e, 11) ^ rrot(e, 25);
+          const ch = (e & f) ^ (~e & g);
+          const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+          const S0 = rrot(a, 2) ^ rrot(a, 13) ^ rrot(a, 22);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const t2 = (S0 + maj) >>> 0;
+          h = g; g = f; f = e; e = (d + t1) >>> 0;
+          d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+        }
+        H = H.map((v, i) => (v + [a,b,c,d,e,f,g,h][i]) >>> 0);
+      }
+      return H.map(v => v.toString(16).padStart(8, '0')).join('');
+    }
+
+    const NodeBuffer = {
+      from(input, enc = 'utf8') {
+        let bytes;
+        if (enc === 'base64') {
+          const bin = atob(input);
+          bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+        } else {
+          bytes = new TextEncoder().encode(String(input));
+        }
+        return {
+          toString(outEnc = 'utf8') {
+            if (outEnc === 'base64') {
+              let bin = '';
+              bytes.forEach(b => bin += String.fromCharCode(b));
+              return btoa(bin);
+            }
+            if (outEnc === 'hex') return [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+            return new TextDecoder().decode(bytes);
+          }
+        };
+      }
+    };
+
+    const nodeModules = {
+      fs: {
+        readFileSync(p) {
+          const name = p.replace(/^\.\//, '');
+          if (!(name in virtualFS)) {
+            const e = new Error(`ENOENT: no such file or directory, open '${p}'`);
+            e.code = 'ENOENT';
+            throw e;
+          }
+          return virtualFS[name];
+        },
+        writeFileSync(p, data) {
+          const name = p.replace(/^\.\//, '');
+          virtualFS[name] = String(data);
+        },
+        appendFileSync(p, data) {
+          const name = p.replace(/^\.\//, '');
+          virtualFS[name] = (virtualFS[name] || '') + String(data);
+        },
+        existsSync(p) { return p.replace(/^\.\//, '') in virtualFS; },
+        readdirSync() { return Object.keys(virtualFS).sort(); },
+        unlinkSync(p) { delete virtualFS[p.replace(/^\.\//, '')]; }
+      },
+      path: {
+        basename(p, ext) {
+          const base = String(p).split(/[\\/]/).pop();
+          return ext && base.endsWith(ext) ? base.slice(0, -ext.length) : base;
+        },
+        extname(p) {
+          const base = String(p).split(/[\\/]/).pop();
+          const idx = base.lastIndexOf('.');
+          return idx > 0 ? base.slice(idx) : '';
+        },
+        dirname(p) {
+          const parts = String(p).split(/[\\/]/);
+          parts.pop();
+          return parts.join('/') || '.';
+        },
+        join(...parts) {
+          return parts.filter(Boolean).join('/').replace(/\/+/g, '/');
+        }
+      },
+      crypto: {
+        createHash(alg) {
+          if (alg.toLowerCase() !== 'sha256') throw new Error('Sandbox hỗ trợ sha256');
+          let data = '';
+          return {
+            update(chunk) { data += String(chunk); return this; },
+            digest(enc = 'hex') { return enc === 'hex' ? sha256Hex(data) : sha256Hex(data); }
+          };
+        },
+        randomUUID() { return crypto.randomUUID(); }
+      },
+      events: {
+        EventEmitter: class EventEmitter {
+          constructor() { this._ev = {}; }
+          on(name, fn) { (this._ev[name] ||= []).push(fn); return this; }
+          once(name, fn) {
+            const wrap = (...a) => { this.off(name, wrap); fn(...a); };
+            return this.on(name, wrap);
+          }
+          off(name, fn) {
+            if (this._ev[name]) this._ev[name] = this._ev[name].filter(f => f !== fn);
+            return this;
+          }
+          emit(name, ...args) {
+            const list = [...(this._ev[name] || [])];
+            list.forEach(fn => fn(...args));
+            return list.length > 0;
+          }
+        }
+      },
+      url: { URL, URLSearchParams }
+    };
+
+    function nodeRequire(name) {
+      const clean = name.replace(/^node:/, '');
+      if (clean in nodeModules) return nodeModules[clean];
+      throw new Error(`Module '${name}' chưa có trong sandbox (hỗ trợ: fs, path, crypto, events, url).`);
+    }
+
+    const MOCK_USERS = [
+      { id: 1, ten: 'An', email: 'an@lab.vn', role: 'admin' },
+      { id: 2, ten: 'Bình', email: 'binh@lab.vn', role: 'user' },
+      { id: 3, ten: 'Chi', email: 'chi@lab.vn', role: 'admin' }
+    ];
+
+    async function nodeFetch(url, options = {}) {
+      const parsed = new URL(url);
+      if (parsed.hostname === 'api.lab.local') {
+        const method = (options.method || 'GET').toUpperCase();
+        if (method === 'GET' && parsed.pathname === '/users') {
+          const role = parsed.searchParams.get('role');
+          const rows = role ? MOCK_USERS.filter(u => u.role === role) : MOCK_USERS;
+          const body = JSON.stringify(rows);
+          return { ok: true, status: 200, text: async () => body, json: async () => JSON.parse(body) };
+        }
+        if (method === 'POST' && parsed.pathname === '/users') {
+          const payload = options.body ? JSON.parse(options.body) : {};
+          const body = JSON.stringify({ ...payload, id: 99 });
+          return { ok: true, status: 201, text: async () => body, json: async () => JSON.parse(body) };
+        }
+        return { ok: false, status: 404, text: async () => '{"error":"Not Found"}', json: async () => ({ error: 'Not Found' }) };
+      }
+      return window.fetch(url, options);
+    }
+
+    // =========================================================================
+    // 2. 20 BÀI TẬP NODE.JS ĐẦY ĐỦ METHOD, FUNCTION & MODULE
+    // =========================================================================
+    const EXERCISES = [
+      {
+        id: 'nd1',
+        title: '1. Kiểu dữ liệu & Số học',
+        tags: ['typeof', 'Array.isArray()', 'Number.isNaN()', 'Math.floor()'],
+        desc: `Viết 2 hàm:
+1) phanLoai(items) -> Object: đếm số lượng từng kiểu (phân biệt rõ "null", "array", "nan", "number", "string", "boolean", "object").
+   VD: [1, "a", null, [2], NaN, true] -> { number: 1, string: 1, null: 1, array: 1, nan: 1, boolean: 1 }
+2) chiaThoiGian(giay) -> Object: đổi tổng số giây sang { gio, phut, giay }.
+   VD: chiaThoiGian(3665) -> { gio: 1, phut: 1, giay: 5 }`,
+        hint: `Kiểm tra null, Array.isArray, Number.isNaN trước typeof; dùng Math.floor và phép chia dư %.`,
+        starter: `function phanLoai(items) {
+  // Tự viết code ở đây
+}
+
+function chiaThoiGian(giay) {
+  // Tự viết code ở đây
+}
+`,
+        solution: `function phanLoai(items) {
+  return items.reduce((acc, x) => {
+    const k = x === null ? 'null'
+      : Array.isArray(x) ? 'array'
+      : typeof x === 'number' && Number.isNaN(x) ? 'nan'
+      : typeof x;
+    acc[k] = (acc[k] || 0) + 1;
+    return acc;
+  }, {});
+}
+
+function chiaThoiGian(giay) {
+  const tong = Math.abs(Math.trunc(giay));
+  return {
+    gio: Math.floor(tong / 3600),
+    phut: Math.floor((tong % 3600) / 60),
+    giay: tong % 60
+  };
+}`,
+        exports: ['phanLoai', 'chiaThoiGian'],
+        test: (env) => {
+          assertEq(env.phanLoai([1, 'a', null, [2], NaN, true]), { number: 1, string: 1, null: 1, array: 1, nan: 1, boolean: 1 }, 'phanLoai chưa đúng');
+          assertEq(env.chiaThoiGian(3665), { gio: 1, phut: 1, giay: 5 }, 'chiaThoiGian(3665) sai');
+          assertEq(env.chiaThoiGian(59), { gio: 0, phut: 0, giay: 59 }, 'chiaThoiGian(59) sai');
+        }
+      },
+      {
+        id: 'nd2',
+        title: '2. String cơ bản',
+        tags: ['trim()', 'split()', 'join()', 'toLowerCase()', 'toUpperCase()', 'slice()'],
+        desc: `Viết 2 hàm:
+1) chuanHoaTen(s) -> string: xóa khoảng trắng thừa, viết hoa chữ cái đầu mỗi từ.
+   VD: "  trần   thị   bình " -> "Trần Thị Bình"
+2) tachFile(fileName) -> [ten, duoi]: tách tên và đuôi chữ thường tại dấu chấm cuối cùng.
+   VD: "data.backup.CSV" -> ["data.backup", "csv"]`,
+        hint: `s.trim().toLowerCase().split(/\\s+/).map(...) và dùng lastIndexOf('.') + slice().`,
+        starter: `function chuanHoaTen(s) {
+  // Tự viết code ở đây
+}
+
+function tachFile(fileName) {
+  // Tự viết code ở đây
+}
+`,
+        solution: `function chuanHoaTen(s) {
+  return s.trim().toLowerCase().split(/\\s+/).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+}
+
+function tachFile(fileName) {
+  const f = fileName.trim();
+  const i = f.lastIndexOf('.');
+  return [f.slice(0, i), f.slice(i + 1).toLowerCase()];
+}`,
+        exports: ['chuanHoaTen', 'tachFile'],
+        test: (env) => {
+          assertEq(env.chuanHoaTen('  trần   thị   bình '), 'Trần Thị Bình', 'chuanHoaTen chưa đúng');
+          assertEq(env.tachFile('data.backup.CSV'), ['data.backup', 'csv'], 'tachFile phải tách ở dấu chấm cuối');
+        }
+      },
+      {
+        id: 'nd3',
+        title: '3. String tìm kiếm & định dạng',
+        tags: ['startsWith()', 'padStart()', 'replaceAll()', 'includes()', 'template literal'],
+        desc: `Viết 2 hàm:
+1) taoMa(prefix, so, doDai = 4) -> string: nối prefix chữ hoa + "-" + số đệm 0 đủ doDai.
+   VD: taoMa("sp", 42, 5) -> "SP-00042"
+2) locMaHopLe(ds) -> Array: giữ chuỗi bắt đầu bằng "SP-" và phần sau là toàn chữ số (không rỗng).
+   VD: ["SP-001", "SP-12A", "HD-002", "SP-"] -> ["SP-001"]`,
+        hint: `\`\${prefix.toUpperCase()}-\${String(so).padStart(doDai, '0')}\` và /^\\d+$/.test(s.slice(3)).`,
+        starter: `function taoMa(prefix, so, doDai = 4) {
+  // Tự viết code ở đây
+}
+
+function locMaHopLe(ds) {
+  // Tự viết code ở đây
+}
+`,
+        solution: `function taoMa(prefix, so, doDai = 4) {
+  return \`\${prefix.toUpperCase()}-\${String(so).padStart(doDai, '0')}\`;
+}
+
+function locMaHopLe(ds) {
+  return ds.filter(s => s.startsWith('SP-') && /^\\d+$/.test(s.slice(3)));
+}`,
+        exports: ['taoMa', 'locMaHopLe'],
+        test: (env) => {
+          assertEq(env.taoMa('sp', 42, 5), 'SP-00042', 'taoMa chưa đúng');
+          assertEq(env.locMaHopLe(['SP-001', 'SP-12A', 'HD-002', 'SP-99', 'SP-']), ['SP-001', 'SP-99'], 'locMaHopLe chưa đúng');
+        }
+      },
+      {
+        id: 'nd4',
+        title: '4. RegExp xử lý chuỗi',
+        tags: ['match()', 'replace()', '/\\d+/g', 'RegExp'],
+        desc: `Viết 2 hàm:
+1) trichSo(text) -> number[]: trích xuất mọi số nguyên trong chuỗi thành mảng Number.
+   VD: "A12 B340 C5" -> [12, 340, 5]
+2) cheSdt(text) -> string: che 4 số cuối của mọi số điện thoại 10 chữ số thành "****".
+   VD: "Call 0912345678 now" -> "Call 091234**** now"`,
+        hint: `(text.match(/\\d+/g) || []).map(Number) và text.replace(/\\b(\\d{6})\\d{4}\\b/g, '$1****').`,
+        starter: `function trichSo(text) {
+  // Tự viết code ở đây
+}
+
+function cheSdt(text) {
+  // Tự viết code ở đây
+}
+`,
+        solution: `function trichSo(text) {
+  return (text.match(/\\d+/g) || []).map(Number);
+}
+
+function cheSdt(text) {
+  return text.replace(/\\b(\\d{6})\\d{4}\\b/g, '$1****');
+}`,
+        exports: ['trichSo', 'cheSdt'],
+        test: (env) => {
+          assertEq(env.trichSo('A12 B340 C5'), [12, 340, 5], 'trichSo chưa đúng');
+          assertEq(env.cheSdt('Call 0912345678 now'), 'Call 091234**** now', 'cheSdt chưa đúng');
+        }
+      },
+      {
+        id: 'nd5',
+        title: '5. Array cơ bản & Slicing',
+        tags: ['slice()', 'splice()', '[...arr]', 'unshift()', 'indexOf()'],
+        desc: `Viết 2 hàm (không làm thay đổi mảng gốc):
+1) xoayTrai(arr, k) -> Array: xoay trái k vị trí bằng slice (hỗ trợ k > arr.length).
+   VD: xoayTrai([1, 2, 3, 4], 1) -> [2, 3, 4, 1]
+2) chenVaXoa(arr, valChen, valXoa) -> Array: sao chép mảng, chèn valChen vào đầu, xóa phần tử đầu tiên bằng valXoa (nếu có).
+   VD: chenVaXoa([1, 2, 3, 4], 9, 2) -> [9, 1, 3, 4]`,
+        hint: `const m = k % arr.length; return [...arr.slice(m), ...arr.slice(0, m)]; dùng indexOf + splice trên bản sao.`,
+        starter: `function xoayTrai(arr, k) {
+  // Tự viết code ở đây
+}
+
+function chenVaXoa(arr, valChen, valXoa) {
+  // Tự viết code ở đây
+}
+`,
+        solution: `function xoayTrai(arr, k) {
+  if (!arr.length) return [];
+  const m = k % arr.length;
+  return [...arr.slice(m), ...arr.slice(0, m)];
+}
+
+function chenVaXoa(arr, valChen, valXoa) {
+  const res = [...arr];
+  res.unshift(valChen);
+  const idx = res.indexOf(valXoa);
+  if (idx !== -1) res.splice(idx, 1);
+  return res;
+}`,
+        exports: ['xoayTrai', 'chenVaXoa'],
+        test: (env) => {
+          const orig = [1, 2, 3, 4];
+          assertEq(env.xoayTrai(orig, 1), [2, 3, 4, 1], 'xoayTrai(1) sai');
+          assertEq(env.xoayTrai(orig, 6), [3, 4, 1, 2], 'xoayTrai(6) sai');
+          assertEq(env.chenVaXoa(orig, 9, 2), [9, 1, 3, 4], 'chenVaXoa sai');
+          assertEq(orig, [1, 2, 3, 4], 'Không được làm thay đổi mảng gốc');
+        }
+      },
+      {
+        id: 'nd6',
+        title: '6. Array HOF (map/filter/reduce)',
+        tags: ['map()', 'filter()', 'reduce()', 'sort()', 'every()', 'some()'],
+        desc: `Viết 2 hàm:
+1) xepHang(ds) -> Array: nhận [{ten, diem}], trả về mảng mới sắp xếp giảm dần theo điểm kèm trường hang (từ 1).
+   VD: [{ten:"An", diem:7}, {ten:"Bình", diem:9}] -> [{hang:1, ten:"Bình", diem:9}, {hang:2, ten:"An", diem:7}]
+2) datYeuCau(diems) -> boolean: true nếu không rỗng, mọi điểm >= 5 (every) và có ít nhất 1 điểm >= 8 (some).`,
+        hint: `[...ds].sort((a, b) => b.diem - a.diem).map((x, i) => ({ hang: i + 1, ...x })).`,
+        starter: `function xepHang(ds) {
+  // Tự viết code ở đây
+}
+
+function datYeuCau(diems) {
+  // Tự viết code ở đây
+}
+`,
+        solution: `function xepHang(ds) {
+  return [...ds]
+    .sort((a, b) => b.diem - a.diem)
+    .map((x, i) => ({ hang: i + 1, ...x }));
+}
+
+function datYeuCau(diems) {
+  return diems.length > 0 && diems.every(d => d >= 5) && diems.some(d => d >= 8);
+}`,
+        exports: ['xepHang', 'datYeuCau'],
+        test: (env) => {
+          assertEq(env.xepHang([{ ten: 'An', diem: 7 }, { ten: 'Bình', diem: 9 }]), [{ hang: 1, ten: 'Bình', diem: 9 }, { hang: 2, ten: 'An', diem: 7 }], 'xepHang sai');
+          assertEq(env.datYeuCau([5, 6, 8]), true, '[5,6,8] phải là true');
+          assertEq(env.datYeuCau([4, 9]), false, '[4,9] phải là false');
+          assertEq(env.datYeuCau([6, 7]), false, '[6,7] phải là false');
+        }
+      },
+      {
+        id: 'nd7',
+        title: '7. Destructuring & Spread/Rest',
+        tags: ['[a, ...rest]', '{ a, ...rest }', 'Math.min(...)', 'Math.max(...)'],
+        desc: `Viết 2 hàm:
+1) boDauCuoi(nums) -> [dau, tongGiua, cuoi]: tách phần tử đầu, tổng các phần tử giữa và phần tử cuối.
+   VD: [1, 2, 3, 4, 5] -> [1, 9, 5]
+2) boThuocTinh(obj, key) -> Object: dùng destructuring/rest trả về bản sao object đã bỏ key (không sửa obj gốc).
+   VD: boThuocTinh({a: 1, b: 2, c: 3}, "b") -> {a: 1, c: 3}`,
+        hint: `const [dau, ...conLai] = nums; const cuoi = conLai.pop(); và const { [key]: _, ...rest } = obj.`,
+        starter: `function boDauCuoi(nums) {
+  // Tự viết code ở đây
+}
+
+function boThuocTinh(obj, key) {
+  // Tự viết code ở đây
+}
+`,
+        solution: `function boDauCuoi(nums) {
+  const [dau, ...conLai] = nums;
+  const cuoi = conLai.pop();
+  const tongGiua = conLai.reduce((s, x) => s + x, 0);
+  return [dau, tongGiua, cuoi];
+}
+
+function boThuocTinh(obj, key) {
+  const { [key]: _, ...rest } = obj;
+  return rest;
+}`,
+        exports: ['boDauCuoi', 'boThuocTinh'],
+        test: (env) => {
+          assertEq(env.boDauCuoi([1, 2, 3, 4, 5]), [1, 9, 5], 'boDauCuoi sai');
+          const o = { a: 1, b: 2, c: 3 };
+          assertEq(env.boThuocTinh(o, 'b'), { a: 1, c: 3 }, 'boThuocTinh sai');
+          assertEq(o, { a: 1, b: 2, c: 3 }, 'Không được sửa obj gốc');
+        }
+      },
+      {
+        id: 'nd8',
+        title: '8. Set & Tập hợp',
+        tags: ['new Set()', 'has()', 'filter()', 'sort()'],
+        desc: `Viết hàm soSanhKyNang(a, b) -> Object so sánh 2 mảng (các mảng kết quả sắp xếp A-Z):
+• chung: có ở cả a và b
+• chiA: chỉ có ở a
+• riengLe: chỉ có ở 1 trong 2
+VD: (["a","b","c"], ["b","c","d"]) -> { chung: ["b","c"], chiA: ["a"], riengLe: ["a","d"] }`,
+        hint: `Tạo sa = new Set(a), sb = new Set(b); dùng [...sa].filter(x => sb.has(x)).sort().`,
+        starter: `function soSanhKyNang(a, b) {
+  // Tự viết code ở đây
+}
+`,
+        solution: `function soSanhKyNang(a, b) {
+  const sa = new Set(a), sb = new Set(b);
+  const chung = [...sa].filter(x => sb.has(x)).sort();
+  const chiA = [...sa].filter(x => !sb.has(x)).sort();
+  const chiB = [...sb].filter(x => !sa.has(x));
+  const riengLe = [...chiA, ...chiB].sort();
+  return { chung, chiA, riengLe };
+}`,
+        exports: ['soSanhKyNang'],
+        test: (env) => {
+          assertEq(env.soSanhKyNang(['a', 'b', 'c'], ['b', 'c', 'd']), { chung: ['b', 'c'], chiA: ['a'], riengLe: ['a', 'd'] }, 'soSanhKyNang chưa đúng');
+        }
+      },
+      {
+        id: 'nd9',
+        title: '9. Object.* & Deep Clone',
+        tags: ['Object.entries()', 'Object.fromEntries()', 'structuredClone()'],
+        desc: `Viết 2 hàm:
+1) gopCongDon(o1, o2) -> Object: gộp 2 object số, trùng key thì cộng dồn giá trị (không sửa o1 gốc).
+   VD: ({a: 1, b: 2}, {b: 3, c: 4}) -> {a: 1, b: 5, c: 4}
+2) locGiaTriDuong(obj) -> Object: dùng Object.entries + Object.fromEntries giữ lại các cặp có value > 0.
+   VD: {a: 1, b: 0, c: -3, d: 5} -> {a: 1, d: 5}`,
+        hint: `const res = { ...o1 }; for (const [k, v] of Object.entries(o2)) res[k] = (res[k] || 0) + v.`,
+        starter: `function gopCongDon(o1, o2) {
+  // Tự viết code ở đây
+}
+
+function locGiaTriDuong(obj) {
+  // Tự viết code ở đây
+}
+`,
+        solution: `function gopCongDon(o1, o2) {
+  const res = { ...o1 };
+  for (const [k, v] of Object.entries(o2)) {
+    res[k] = (res[k] || 0) + v;
+  }
+  return res;
+}
+
+function locGiaTriDuong(obj) {
+  return Object.fromEntries(Object.entries(obj).filter(([, v]) => v > 0));
+}`,
+        exports: ['gopCongDon', 'locGiaTriDuong'],
+        test: (env) => {
+          const o1 = { a: 1, b: 2 };
+          assertEq(env.gopCongDon(o1, { b: 3, c: 4 }), { a: 1, b: 5, c: 4 }, 'gopCongDon sai');
+          assertEq(o1, { a: 1, b: 2 }, 'Không được sửa o1 gốc');
+          assertEq(env.locGiaTriDuong({ a: 1, b: 0, c: -3, d: 5 }), { a: 1, d: 5 }, 'locGiaTriDuong sai');
+        }
+      },
+      {
+        id: 'nd10',
+        title: '10. Map & Đếm tần suất',
+        tags: ['new Map()', 'set()', 'get()', 'Array.from()', 'sort()'],
+        desc: `Viết hàm topTu(text, n = 2) -> Array<[string, number]>:
+• Đếm số lần xuất hiện từng từ (không phân biệt hoa thường) bằng Map.
+• Trả về n cặp [tu, soLan] nhiều nhất (giảm dần theo soLan).
+VD: topTu("a b a c a b", 2) -> [["a", 3], ["b", 2]]`,
+        hint: `Dùng const m = new Map(); for (const w of text.toLowerCase().trim().split(/\\s+/)) m.set(w, (m.get(w) || 0) + 1);`,
+        starter: `function topTu(text, n = 2) {
+  // Tự viết code ở đây
+}
+`,
+        solution: `function topTu(text, n = 2) {
+  const m = new Map();
+  for (const w of text.toLowerCase().trim().split(/\\s+/)) {
+    if (!w) continue;
+    m.set(w, (m.get(w) || 0) + 1);
+  }
+  return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
+}`,
+        exports: ['topTu'],
+        test: (env) => {
+          assertEq(env.topTu('a b a c a b', 2), [['a', 3], ['b', 2]], 'topTu chưa đúng');
+        }
+      },
+      {
+        id: 'nd11',
+        title: '11. Closure, Rest & Pipe',
+        tags: ['...args', 'Closure', 'Higher-Order Function', 'reduce()'],
+        desc: `Viết 2 hàm:
+1) tinhTich(...nums) -> number: tính tích các số truyền vào (trả về 1 nếu rỗng).
+   VD: tinhTich(2, 3, 5) -> 30
+2) pipe(...fns) -> Function: trả về hàm nhận x và chạy lần lượt các hàm từ trái sang phải.
+   VD: pipe(x => x + 1, x => x * 2)(5) -> 12`,
+        hint: `nums.reduce((a, b) => a * b, 1) và (...fns) => (x) => fns.reduce((acc, fn) => fn(acc), x).`,
+        starter: `function tinhTich(...nums) {
+  // Tự viết code ở đây
+}
+
+function pipe(...fns) {
+  // Tự viết code ở đây
+}
+`,
+        solution: `function tinhTich(...nums) {
+  return nums.reduce((a, b) => a * b, 1);
+}
+
+function pipe(...fns) {
+  return (x) => fns.reduce((acc, fn) => fn(acc), x);
+}`,
+        exports: ['tinhTich', 'pipe'],
+        test: (env) => {
+          assertEq(env.tinhTich(2, 3, 5), 30, 'tinhTich(2,3,5) phải là 30');
+          assertEq(env.tinhTich(), 1, 'tinhTich() phải là 1');
+          assertEq(env.pipe(x => x + 1, x => x * 2)(5), 12, 'pipe chưa chạy đúng thứ tự');
+        }
+      },
+      {
+        id: 'nd12',
+        title: '12. Promise & async/await',
+        tags: ['async', 'await', 'Promise.all()', 'try/catch'],
+        desc: `Viết hàm async chaySongSong(tasks) -> Array:
+• Nhận mảng các hàm bất đồng bộ tasks (mỗi hàm trả về Promise).
+• Chạy tất cả song song bằng Promise.all và trả về mảng kết quả.
+VD: await chaySongSong([async () => 1, async () => 2]) -> [1, 2]`,
+        hint: `return await Promise.all(tasks.map(fn => fn()));`,
+        starter: `async function chaySongSong(tasks) {
+  // Tự viết code ở đây
+}
+`,
+        solution: `async function chaySongSong(tasks) {
+  return Promise.all(tasks.map(fn => fn()));
+}`,
+        exports: ['chaySongSong'],
+        test: async (env) => {
+          const res = await env.chaySongSong([async () => 10, async () => 20, async () => 30]);
+          assertEq(res, [10, 20, 30], 'chaySongSong chưa trả đúng mảng kết quả');
+        }
+      },
+      {
+        id: 'nd13',
+        title: '13. Date & Intl.NumberFormat',
+        tags: ['new Date()', 'getTime()', 'Intl.NumberFormat', 'Math.round()'],
+        desc: `Viết 2 hàm:
+1) soNgayGiua(d1, d2) -> number: tính số ngày chênh lệch (không âm) giữa 2 chuỗi "YYYY-MM-DD".
+   VD: soNgayGiua("2026-01-01", "2026-01-11") -> 10
+2) dinhDangVND(so) -> string: làm tròn nguyên và định dạng tiền Việt Nam bằng Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).`,
+        hint: `Math.round(Math.abs(new Date(d2) - new Date(d1)) / 86400000).`,
+        starter: `function soNgayGiua(d1, d2) {
+  // Tự viết code ở đây
+}
+
+function dinhDangVND(so) {
+  // Tự viết code ở đây
+}
+`,
+        solution: `function soNgayGiua(d1, d2) {
+  return Math.round(Math.abs(new Date(d2) - new Date(d1)) / 86400000);
+}
+
+function dinhDangVND(so) {
+  return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Math.round(so));
+}`,
+        exports: ['soNgayGiua', 'dinhDangVND'],
+        test: (env) => {
+          assertEq(env.soNgayGiua('2026-01-01', '2026-01-11'), 10, 'soNgayGiua sai');
+          assertEq(env.soNgayGiua('2026-03-10', '2026-03-01'), 9, 'soNgayGiua phải không âm');
+          if (!env.dinhDangVND(1500000).includes('1.500.000')) throw new Error('dinhDangVND chưa đúng định dạng vi-VN');
+        }
+      },
+      {
+        id: 'nd14',
+        title: '14. Node fs & path (File TXT)',
+        tags: ['require("fs")', 'readFileSync()', 'writeFileSync()', 'require("path")'],
+        desc: `File mẫu "notes.txt" đã có sẵn.
+Viết hàm locLogLoi(src = "notes.txt", dst = "errors.txt") -> number:
+• Dùng fs.readFileSync đọc file src, lọc các dòng chứa "ERROR".
+• Dùng fs.writeFileSync ghi các dòng lỗi ra dst và trả về số lượng dòng lỗi.`,
+        hint: `const fs = require('fs'); const lines = fs.readFileSync(src, 'utf8').split(/\\r?\\n/);`,
+        starter: `const fs = require('fs');
+
+function locLogLoi(src = 'notes.txt', dst = 'errors.txt') {
+  // Tự viết code ở đây
+}
+`,
+        solution: `const fs = require('fs');
+
+function locLogLoi(src = 'notes.txt', dst = 'errors.txt') {
+  const errors = fs.readFileSync(src, 'utf8').split(/\\r?\\n/).filter(l => l.includes('ERROR'));
+  fs.writeFileSync(dst, errors.join('\\n'), 'utf8');
+  return errors.length;
+}`,
+        exports: ['locLogLoi'],
+        test: (env) => {
+          assertEq(env.locLogLoi('notes.txt', 'errors.txt'), 2, 'Phải lọc được 2 dòng ERROR');
+          const out = nodeModules.fs.readFileSync('errors.txt').split(/\r?\n/).filter(Boolean);
+          assertEq(out.length, 2, 'File errors.txt phải chứa đúng 2 dòng');
+        }
+      },
+      {
+        id: 'nd15',
+        title: '15. Node fs + JSON & try/catch',
+        tags: ['JSON.parse()', 'JSON.stringify()', 'fs.readFileSync()', 'try/catch'],
+        desc: `File mẫu "orders.json" gồm mảng {ma, danh_muc, gia, sl, paid}.
+Viết 2 hàm:
+1) docJsonAnToan(filePath, macDinh = null): đọc & parse JSON; nếu lỗi file hoặc lỗi JSON thì trả về macDinh.
+2) baoCaoJson(src = "orders.json", dst = "report.json") -> Object: tính tổng (gia * sl) theo danh_muc (chỉ đơn paid === true), ghi ra dst và trả về object.`,
+        hint: `Bọc JSON.parse(fs.readFileSync(filePath, 'utf8')) trong try/catch; ghi bằng JSON.stringify(report, null, 2).`,
+        starter: `const fs = require('fs');
+
+function docJsonAnToan(filePath, macDinh = null) {
+  // Tự viết code ở đây
+}
+
+function baoCaoJson(src = 'orders.json', dst = 'report.json') {
+  // Tự viết code ở đây
+}
+`,
+        solution: `const fs = require('fs');
+
+function docJsonAnToan(filePath, macDinh = null) {
+  try {
+    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  } catch {
+    return macDinh;
+  }
+}
+
+function baoCaoJson(src = 'orders.json', dst = 'report.json') {
+  const orders = docJsonAnToan(src, []);
+  const report = {};
+  for (const o of orders) {
+    if (o.paid) {
+      report[o.danh_muc] = (report[o.danh_muc] || 0) + o.gia * o.sl;
+    }
+  }
+  fs.writeFileSync(dst, JSON.stringify(report, null, 2), 'utf8');
+  return report;
+}`,
+        exports: ['docJsonAnToan', 'baoCaoJson'],
+        test: (env) => {
+          assertEq(env.docJsonAnToan('no_file.json', { ok: false }), { ok: false }, 'docJsonAnToan phải trả về macDinh khi lỗi');
+          assertEq(env.baoCaoJson('orders.json', 'report.json'), { Laptop: 22000000, 'Phụ kiện': 1350000, 'Màn hình': 12000000 }, 'baoCaoJson tính doanh thu chưa đúng');
+        }
+      },
+      {
+        id: 'nd16',
+        title: '16. Node fs + CSV Pipeline',
+        tags: ['fs.readFileSync()', 'split()', 'Object.fromEntries()', 'fs.writeFileSync()'],
+        desc: `File mẫu "staff.csv" gồm các cột: id,ten,phong,luong.
+Viết hàm pipelineNhanSu(src = "staff.csv", outCsv = "top_staff.csv") -> Object:
+• Đọc CSV, lọc nhân sự có luong >= 15000000, xếp giảm dần theo luong, ghi ra outCsv (giữ đủ header).
+• Trả về object tổng quỹ lương theo từng phòng ban của tất cả nhân sự trong src.`,
+        hint: `Tách dòng bằng split(/\\r?\\n/), dòng 0 là headers; ép Number(r.luong) khi so sánh/cộng.`,
+        starter: `const fs = require('fs');
+
+function pipelineNhanSu(src = 'staff.csv', outCsv = 'top_staff.csv') {
+  // Tự viết code ở đây
+}
+`,
+        solution: `const fs = require('fs');
+
+function pipelineNhanSu(src = 'staff.csv', outCsv = 'top_staff.csv') {
+  const lines = fs.readFileSync(src, 'utf8').trim().split(/\\r?\\n/);
+  const headers = lines[0].split(',');
+  const rows = lines.slice(1).map(l => {
+    const cols = l.split(',');
+    return Object.fromEntries(headers.map((h, i) => [h, cols[i]]));
+  });
+
+  const top = rows
+    .filter(r => Number(r.luong) >= 15000000)
+    .sort((a, b) => Number(b.luong) - Number(a.luong));
+  const csvOut = [headers.join(','), ...top.map(r => headers.map(h => r[h]).join(','))].join('\\n');
+  fs.writeFileSync(outCsv, csvOut, 'utf8');
+
+  return rows.reduce((acc, r) => {
+    acc[r.phong] = (acc[r.phong] || 0) + Number(r.luong);
+    return acc;
+  }, {});
+}`,
+        exports: ['pipelineNhanSu'],
+        test: (env) => {
+          assertEq(env.pipelineNhanSu('staff.csv', 'top_staff.csv'), { 'Kỹ thuật': 50000000, 'Nhân sự': 14000000, 'Kinh doanh': 29000000 }, 'Quỹ lương theo phòng chưa đúng');
+          const txt = nodeModules.fs.readFileSync('top_staff.csv');
+          if (!txt.includes('NV03') || txt.includes('NV02')) throw new Error('File top_staff.csv chưa lọc đúng');
+        }
+      },
+      {
+        id: 'nd17',
+        title: '17. URL & URLSearchParams',
+        tags: ['new URL()', 'searchParams', 'Object.fromEntries()', 'searchParams.set()'],
+        desc: `Viết 2 hàm:
+1) layQuery(urlStr) -> Object: dùng new URL(urlStr).searchParams chuyển query string thành Object.
+   VD: "https://a.vn/s?q=node&page=2" -> { q: "node", page: "2" }
+2) themQuery(urlStr, paramsObj) -> string: thêm các cặp key/value từ paramsObj vào URL và trả về chuỗi URL mới.`,
+        hint: `Object.fromEntries(new URL(urlStr).searchParams.entries()) và u.searchParams.set(k, v); return u.toString().`,
+        starter: `function layQuery(urlStr) {
+  // Tự viết code ở đây
+}
+
+function themQuery(urlStr, paramsObj) {
+  // Tự viết code ở đây
+}
+`,
+        solution: `function layQuery(urlStr) {
+  return Object.fromEntries(new URL(urlStr).searchParams.entries());
+}
+
+function themQuery(urlStr, paramsObj) {
+  const u = new URL(urlStr);
+  for (const [k, v] of Object.entries(paramsObj)) {
+    u.searchParams.set(k, String(v));
+  }
+  return u.toString();
+}`,
+        exports: ['layQuery', 'themQuery'],
+        test: (env) => {
+          assertEq(env.layQuery('https://a.vn/s?q=node&page=2'), { q: 'node', page: '2' }, 'layQuery sai');
+          assertEq(env.themQuery('https://a.vn/api', { page: 1, limit: 10 }), 'https://a.vn/api?page=1&limit=10', 'themQuery sai');
+        }
+      },
+      {
+        id: 'nd18',
+        title: '18. Node crypto & Buffer',
+        tags: ['require("crypto")', 'createHash("sha256")', 'Buffer.from()', 'base64'],
+        desc: `Viết 2 hàm:
+1) bamSha256(text) -> string: dùng crypto.createHash('sha256') trả về chuỗi hex.
+2) maHoaBase64(text) & giaiMaBase64(b64) -> string: dùng Buffer.from() mã hóa và giải mã UTF-8 <-> Base64.`,
+        hint: `crypto.createHash('sha256').update(text).digest('hex') và Buffer.from(text, 'utf8').toString('base64').`,
+        starter: `const crypto = require('crypto');
+
+function bamSha256(text) {
+  // Tự viết code ở đây
+}
+
+function maHoaBase64(text) {
+  // Tự viết code ở đây
+}
+
+function giaiMaBase64(b64) {
+  // Tự viết code ở đây
+}
+`,
+        solution: `const crypto = require('crypto');
+
+function bamSha256(text) {
+  return crypto.createHash('sha256').update(text).digest('hex');
+}
+
+function maHoaBase64(text) {
+  return Buffer.from(text, 'utf8').toString('base64');
+}
+
+function giaiMaBase64(b64) {
+  return Buffer.from(b64, 'base64').toString('utf8');
+}`,
+        exports: ['bamSha256', 'maHoaBase64', 'giaiMaBase64'],
+        test: (env) => {
+          assertEq(env.bamSha256('nodejs'), '81df1af4ed72b1b82fed99c73be4831908af977f3bd52c7cb7dfc738e38571dd', 'bamSha256 chưa đúng');
+          const b64 = env.maHoaBase64('Xin chào Node');
+          assertEq(env.giaiMaBase64(b64), 'Xin chào Node', 'Base64 encode/decode chưa khớp');
+        }
+      },
+      {
+        id: 'nd19',
+        title: '19. Node events (EventEmitter)',
+        tags: ['require("events")', 'EventEmitter', 'on()', 'emit()'],
+        desc: `Viết hàm taoHeThongDonHang() trả về { bus, logs }:
+• bus là một instance của EventEmitter (từ require('events')).
+• Đăng ký sự kiện "created" trên bus: mỗi khi emit("created", maDon), thêm chuỗi "CREATED:" + maDon vào mảng logs.`,
+        hint: `const { EventEmitter } = require('events'); const bus = new EventEmitter(); bus.on('created', ma => logs.push('CREATED:' + ma));`,
+        starter: `const { EventEmitter } = require('events');
+
+function taoHeThongDonHang() {
+  // Tự viết code ở đây
+}
+`,
+        solution: `const { EventEmitter } = require('events');
+
+function taoHeThongDonHang() {
+  const bus = new EventEmitter();
+  const logs = [];
+  bus.on('created', (maDon) => {
+    logs.push('CREATED:' + maDon);
+  });
+  return { bus, logs };
+}`,
+        exports: ['taoHeThongDonHang'],
+        test: (env) => {
+          const { bus, logs } = env.taoHeThongDonHang();
+          bus.emit('created', 'DH01');
+          bus.emit('created', 'DH02');
+          assertEq(logs, ['CREATED:DH01', 'CREATED:DH02'], 'EventEmitter chưa ghi nhận đúng sự kiện');
+        }
+      },
+      {
+        id: 'nd20',
+        title: '20. fetch (Gọi API HTTP)',
+        tags: ['fetch()', 'async/await', 'res.ok', 'res.json()', 'POST JSON'],
+        desc: `API mẫu chạy sẵn: GET "https://api.lab.local/users?role=admin" và POST "https://api.lab.local/users".
+(Bạn cũng có thể gọi API thật có CORS như jsonplaceholder.typicode.com).
+Viết 2 hàm async:
+1) layEmailTheoRole(role) -> Promise<string[]>: gọi GET kèm ?role=..., kiểm tra res.ok, trả về mảng email.
+2) taoUser(ten, role) -> Promise<Object>: gọi POST gửi JSON { ten, role }, trả về object JSON phản hồi.`,
+        hint: `const res = await fetch(\`https://api.lab.local/users?role=\${role}\`); if (!res.ok) throw new Error(res.status);`,
+        starter: `async function layEmailTheoRole(role) {
+  // Tự viết code ở đây
+}
+
+async function taoUser(ten, role) {
+  // Tự viết code ở đây
+}
+`,
+        solution: `async function layEmailTheoRole(role) {
+  const res = await fetch(\`https://api.lab.local/users?role=\${encodeURIComponent(role)}\`);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const users = await res.json();
+  return users.map(u => u.email);
+}
+
+async function taoUser(ten, role) {
+  const res = await fetch('https://api.lab.local/users', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ten, role })
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}`,
+        exports: ['layEmailTheoRole', 'taoUser'],
+        test: async (env) => {
+          assertEq(await env.layEmailTheoRole('admin'), ['an@lab.vn', 'chi@lab.vn'], 'layEmailTheoRole("admin") sai');
+          const u = await env.taoUser('Dũng', 'editor');
+          assertEq(u, { ten: 'Dũng', role: 'editor', id: 99 }, 'taoUser chưa trả về đúng JSON');
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 3. BẢNG TRA CỨU NODE.JS / JS GỌN NHẸ
+    // =========================================================================
+    const REFERENCE = [
+      { cat: 'Kiểu & Số', sig: 'typeof x / Array.isArray() / Number.isNaN()', desc: 'Kiểm tra kiểu dữ liệu chuẩn xác', ex: 'Array.isArray([1, 2])  // true' },
+      { cat: 'Kiểu & Số', sig: 'Number() / parseInt() / Math.floor() / ceil()', desc: 'Ép kiểu và làm tròn số học', ex: 'Math.ceil(25 / 10)  // 3' },
+
+      { cat: 'String & RegExp', sig: 'trim() / split() / join() / slice()', desc: 'Làm sạch, tách, nối và cắt chuỗi', ex: '"a,b,c".split(",").join("-")' },
+      { cat: 'String & RegExp', sig: 'startsWith() / includes() / padStart() / replaceAll()', desc: 'Kiểm tra, đệm ký tự & thay thế', ex: '"7".padStart(4, "0")  // "0007"' },
+      { cat: 'String & RegExp', sig: 'str.match(/\\d+/g) / str.replace(/.../g, ...)', desc: 'Trích xuất & thay thế bằng RegExp', ex: '"a12b3".match(/\\d+/g)' },
+
+      { cat: 'Array', sig: 'map() / filter() / reduce()', desc: 'Biến đổi, lọc và gộp mảng', ex: '[1,2,3].reduce((a,b) => a+b, 0)' },
+      { cat: 'Array', sig: 'find() / some() / every() / sort()', desc: 'Tìm kiếm, kiểm tra điều kiện & sắp xếp', ex: '[...a].sort((x, y) => y - x)' },
+      { cat: 'Array', sig: 'slice() / splice() / flat() / flatMap()', desc: 'Cắt không đổi gốc, sửa gốc, làm phẳng', ex: '[1, [2, 3]].flat()' },
+
+      { cat: 'Object, Map & Set', sig: 'Object.keys() / values() / entries() / fromEntries()', desc: 'Chuyển đổi qua lại Object <-> mảng [k, v]', ex: 'Object.fromEntries([["a", 1]])' },
+      { cat: 'Object, Map & Set', sig: 'structuredClone(obj) / { ...a, ...b }', desc: 'Deep clone & gộp object', ex: 'const copy = structuredClone(data)' },
+      { cat: 'Object, Map & Set', sig: 'new Set(arr) / new Map()', desc: 'Lọc trùng & bảng băm Key-Value', ex: '[...new Set([1, 2, 2, 3])]' },
+      { cat: 'Object, Map & Set', sig: 'Optional (?.) & Nullish (??)', desc: 'Truy cập an toàn & giá trị mặc định', ex: 'user?.name ?? "Ẩn danh"' },
+
+      { cat: 'Function & Async', sig: '(...args) => {} / Closure / Pipe', desc: 'Arrow function, Rest params & HOF', ex: 'const sum = (...n) => n.reduce((a,b)=>a+b, 0)' },
+      { cat: 'Function & Async', sig: 'async / await / Promise.all()', desc: 'Xử lý bất đồng bộ & chạy song song', ex: 'await Promise.all([f1(), f2()])' },
+      { cat: 'Function & Async', sig: 'new Date() / Intl.NumberFormat("vi-VN")', desc: 'Xử lý ngày tháng & tiền tệ VND', ex: 'new Intl.NumberFormat("vi-VN").format(1500000)' },
+
+      { cat: 'Node Modules & HTTP', sig: 'fs.readFileSync() / writeFileSync() / existsSync()', desc: 'Đọc/ghi file đồng bộ trong Node.js', ex: 'fs.readFileSync("notes.txt", "utf8")' },
+      { cat: 'Node Modules & HTTP', sig: 'path.join() / basename() / extname()', desc: 'Xử lý đường dẫn file đa nền tảng', ex: 'path.extname("a.csv")  // ".csv"' },
+      { cat: 'Node Modules & HTTP', sig: 'JSON.parse() / JSON.stringify(obj, null, 2)', desc: 'Đọc và xuất chuỗi JSON đẹp', ex: 'JSON.stringify(data, null, 2)' },
+      { cat: 'Node Modules & HTTP', sig: 'new URL() / url.searchParams', desc: 'Phân tích & tạo query string URL', ex: 'new URL(u).searchParams.get("q")' },
+      { cat: 'Node Modules & HTTP', sig: 'crypto.createHash("sha256") / Buffer.from()', desc: 'Băm SHA-256 & mã hóa Base64', ex: 'Buffer.from("hi").toString("base64")' },
+      { cat: 'Node Modules & HTTP', sig: 'new EventEmitter() — on() / emit()', desc: 'Lập trình hướng sự kiện trong Node.js', ex: 'bus.emit("created", "DH01")' },
+      { cat: 'Node Modules & HTTP', sig: 'await fetch(url, { method, headers, body })', desc: 'Gọi HTTP API GET/POST chuẩn Node 18+', ex: 'const data = await (await fetch(url)).json()' }
+    ];
+
+    // =========================================================================
+    // 4. ENGINE CHẠY CODE & CHẤM TEST
+    // =========================================================================
+    function deepEqual(a, b) {
+      if (Object.is(a, b)) return true;
+      if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+      if (Array.isArray(a) !== Array.isArray(b)) return false;
+      const ka = Object.keys(a), kb = Object.keys(b);
+      if (ka.length !== kb.length) return false;
+      return ka.every(k => Object.prototype.hasOwnProperty.call(b, k) && deepEqual(a[k], b[k]));
+    }
+
+    function assertEq(actual, expected, msg) {
+      if (!deepEqual(actual, expected)) {
+        throw new Error(`${msg}\n  Nhận được: ${JSON.stringify(actual)}\n  Kỳ vọng:   ${JSON.stringify(expected)}`);
+      }
+    }
+
+    function fmt(v) {
+      if (typeof v === 'string') return v;
+      try { return JSON.stringify(v, null, 2); } catch { return String(v); }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    const DONE_KEY = 'node_lab_done_v1';
+    const CODE_KEY = 'node_lab_code_v1';
+    const doneSet = new Set(JSON.parse(localStorage.getItem(DONE_KEY) || '[]'));
+    const savedCode = JSON.parse(localStorage.getItem(CODE_KEY) || '{}');
+    let currentIdx = 0;
+
+    const editor = document.getElementById('editor');
+    const output = document.getElementById('output');
+    const filesStrip = document.getElementById('filesStrip');
+
+    function refreshFiles() {
+      filesStrip.innerHTML = '<span>File:</span>';
+      Object.keys(virtualFS).sort().forEach(name => {
+        const chip = document.createElement('button');
+        chip.className = 'file-chip';
+        chip.title = 'Bấm để tải file xuống máy';
+        chip.textContent = '⬇ ' + name;
+        chip.addEventListener('click', () => {
+          const blob = new Blob([virtualFS[name]], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = name;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
+        filesStrip.appendChild(chip);
+      });
+    }
+
+    async function runUserCode() {
+      const logs = [];
+      const fakeConsole = {
+        log: (...a) => logs.push(a.map(fmt).join(' ')),
+        warn: (...a) => logs.push('[WARN] ' + a.map(fmt).join(' ')),
+        error: (...a) => logs.push('[ERR] ' + a.map(fmt).join(' '))
+      };
+      try {
+        const AsyncFn = Object.getPrototypeOf(async function(){}).constructor;
+        const fn = new AsyncFn('require', 'console', 'Buffer', 'fetch', editor.value);
+        await fn(nodeRequire, fakeConsole, NodeBuffer, nodeFetch);
+        refreshFiles();
+        output.textContent = logs.length ? logs.join('\n') : '✓ Chạy xong (không có console.log).';
+      } catch (err) {
+        output.innerHTML = `<span class="out-err">❌ ${escapeHtml(err.message)}</span>`;
+      }
+    }
+
+    async function testUserCode() {
+      const ex = EXERCISES[currentIdx];
+      const silentConsole = { log(){}, warn(){}, error(){} };
+      try {
+        const retObj = `{ ${ex.exports.map(n => `${n}: typeof ${n} !== 'undefined' ? ${n} : undefined`).join(', ')} }`;
+        const AsyncFn = Object.getPrototypeOf(async function(){}).constructor;
+        const fn = new AsyncFn('require', 'console', 'Buffer', 'fetch', `${editor.value}\nreturn (${retObj});`);
+        const env = await fn(nodeRequire, silentConsole, NodeBuffer, nodeFetch);
+        for (const name of ex.exports) {
+          if (typeof env[name] !== 'function') throw new Error(`Chưa định nghĩa hàm "${name}"`);
+        }
+        await ex.test(env);
+        refreshFiles();
+        doneSet.add(ex.id);
+        localStorage.setItem(DONE_KEY, JSON.stringify([...doneSet]));
+        renderExList();
+        output.innerHTML = `<span class="out-ok">✓ Đạt tất cả kiểm tra!</span>`;
+      } catch (err) {
+        output.innerHTML = `<span class="out-err">❌ ${escapeHtml(err.message)}</span>`;
+      }
+    }
+
+    // =========================================================================
+    // 5. UI BÀI TẬP & TRA CỨU
+    // =========================================================================
+    function renderExList() {
+      const el = document.getElementById('exList');
+      el.innerHTML = '';
+      document.getElementById('progressText').textContent = `${doneSet.size}/${EXERCISES.length}`;
+      EXERCISES.forEach((ex, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'ex-btn' + (i === currentIdx ? ' active' : '');
+        btn.innerHTML = `<span>${ex.title}</span>${doneSet.has(ex.id) ? '<span class="check">✓</span>' : ''}`;
+        btn.addEventListener('click', () => selectEx(i));
+        el.appendChild(btn);
+      });
+    }
+
+    function selectEx(i) {
+      currentIdx = i;
+      const ex = EXERCISES[i];
+      document.getElementById('exTitle').textContent = ex.title;
+      document.getElementById('exDesc').textContent = ex.desc;
+      document.getElementById('exTags').innerHTML = ex.tags.map(t => `<span class="tag">${t}</span>`).join('');
+      const hintEl = document.getElementById('exHint');
+      hintEl.textContent = 'Gợi ý: ' + ex.hint;
+      hintEl.style.display = 'none';
+      editor.value = savedCode[ex.id] ?? ex.starter;
+      output.innerHTML = '<span class="out-muted">Kết quả chạy code sẽ hiển thị ở đây.</span>';
+      renderExList();
+    }
+
+    editor.addEventListener('input', () => {
+      savedCode[EXERCISES[currentIdx].id] = editor.value;
+      localStorage.setItem(CODE_KEY, JSON.stringify(savedCode));
+    });
+
+    editor.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const s = editor.selectionStart, end = editor.selectionEnd;
+        editor.value = editor.value.slice(0, s) + '  ' + editor.value.slice(end);
+        editor.selectionStart = editor.selectionEnd = s + 2;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        runUserCode();
+      }
+    });
+
+    document.getElementById('btnRun').addEventListener('click', runUserCode);
+    document.getElementById('btnTest').addEventListener('click', testUserCode);
+    document.getElementById('btnHint').addEventListener('click', () => {
+      const hintEl = document.getElementById('exHint');
+      hintEl.style.display = hintEl.style.display === 'none' ? 'block' : 'none';
+    });
+    document.getElementById('btnSolution').addEventListener('click', () => {
+      if (!confirm('Hiện lời giải mẫu? Code bạn đang viết sẽ bị thay thế.')) return;
+      const ex = EXERCISES[currentIdx];
+      editor.value = ex.solution;
+      savedCode[ex.id] = ex.solution;
+      localStorage.setItem(CODE_KEY, JSON.stringify(savedCode));
+    });
+    document.getElementById('btnReset').addEventListener('click', () => {
+      const ex = EXERCISES[currentIdx];
+      editor.value = ex.starter;
+      delete savedCode[ex.id];
+      localStorage.setItem(CODE_KEY, JSON.stringify(savedCode));
+    });
+
+    const fileUpload = document.getElementById('fileUpload');
+    document.getElementById('btnUpload').addEventListener('click', () => fileUpload.click());
+    fileUpload.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      virtualFS[file.name] = await file.text();
+      refreshFiles();
+      output.innerHTML = `<span class="out-ok">✓ Đã nạp "${escapeHtml(file.name)}" — mở bằng fs.readFileSync("${escapeHtml(file.name)}", "utf8")</span>`;
+      fileUpload.value = '';
+    });
+
+    document.querySelectorAll('.tab').forEach(t => {
+      t.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        document.getElementById('tab-' + t.dataset.tab).classList.add('active');
+      });
+    });
+
+    const refCats = ['Tất cả', ...new Set(REFERENCE.map(r => r.cat))];
+    let refCat = 'Tất cả';
+    const refSearch = document.getElementById('refSearch');
+
+    function renderRefPills() {
+      const el = document.getElementById('refPills');
+      el.innerHTML = '';
+      refCats.forEach(c => {
+        const b = document.createElement('button');
+        b.className = 'pill' + (c === refCat ? ' active' : '');
+        b.textContent = c;
+        b.addEventListener('click', () => { refCat = c; renderRefPills(); renderRefTable(); });
+        el.appendChild(b);
+      });
+    }
+
+    function renderRefTable() {
+      const q = refSearch.value.trim().toLowerCase();
+      const rows = REFERENCE.filter(r =>
+        (refCat === 'Tất cả' || r.cat === refCat) &&
+        (!q || r.sig.toLowerCase().includes(q) || r.desc.toLowerCase().includes(q) || r.ex.toLowerCase().includes(q))
+      );
+      document.getElementById('refBody').innerHTML = rows.map(r => `
+        <tr>
+          <td><code>${escapeHtml(r.sig)}</code></td>
+          <td>${escapeHtml(r.desc)}</td>
+          <td><code>${escapeHtml(r.ex)}</code></td>
+        </tr>
+      `).join('');
+    }
+
+    refSearch.addEventListener('input', renderRefTable);
+
+    // Khởi tạo
+    selectEx(0);
+    refreshFiles();
+    renderRefPills();
+    renderRefTable();
+  </script>
+</body>
+</html>
