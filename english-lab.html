@@ -1,0 +1,2479 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English Lab — Từ vựng, Ngữ pháp & Luyện dịch AI</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --subtle: #f8f9fa;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --err: #b91c1c;
+      --err-bg: #fef2f2;
+      --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.2px;
+    }
+
+    nav {
+      display: flex;
+      gap: 4px;
+    }
+
+    .tab {
+      background: none;
+      border: 1px solid transparent;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .tab:hover { color: var(--text); background: var(--subtle); }
+    .tab.active { color: var(--text); background: var(--subtle); border-color: var(--border); font-weight: 600; }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Main */
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Controls */
+    .bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    input[type="text"], input[type="password"], select, textarea {
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--text);
+    }
+
+    .search-input { flex: 1; min-width: 170px; }
+
+    .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--subtle); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--text);
+      border-color: var(--text);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: #374151; border-color: #374151; }
+
+    .btn-sm { padding: 5px 9px; font-size: 12.5px; }
+
+    /* Pills */
+    .pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .pill:hover { color: var(--text); border-color: #9ca3af; }
+    .pill.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    /* Groups & Lists */
+    .group {
+      margin-bottom: 20px;
+    }
+
+    .group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .vocab-row {
+      display: grid;
+      grid-template-columns: 24px minmax(120px, 1.1fr) 86px minmax(140px, 1.4fr) auto;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 6px;
+      border-bottom: 1px solid #f3f4f6;
+      cursor: pointer;
+    }
+
+    .vocab-row:hover { background: var(--subtle); }
+    .vocab-row.learned { background: #fafafa; }
+
+    .vocab-row input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--text);
+      cursor: pointer;
+    }
+
+    .word-main {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .word-ipa {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-left: 5px;
+      font-weight: 400;
+    }
+
+    .pos-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .meaning { color: #374151; }
+
+    .topic-tag {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* Grammar Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .ex-text {
+      color: var(--muted);
+      font-size: 12.5px;
+      margin-top: 4px;
+    }
+
+    /* AI Practice */
+    .selected-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      background: var(--subtle);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .selected-words {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .word-chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 7px;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .banner {
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid var(--border);
+    }
+    .banner.show { display: flex; }
+    .banner.err { background: var(--err-bg); color: var(--err); border-color: #fecaca; }
+    .banner.info { background: var(--subtle); color: var(--text); }
+
+    .summary-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 14px;
+      background: var(--subtle);
+    }
+
+    .summary-score {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .q-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .q-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .q-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .q-num {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-right: 6px;
+    }
+
+    .q-sentence {
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .q-used {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .q-used span {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--subtle);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .q-input {
+      width: 100%;
+    }
+
+    .q-result {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      display: none;
+    }
+
+    .score-pill {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .score-high { background: var(--ok-bg); color: var(--ok); }
+    .score-mid { background: var(--warn-bg); color: var(--warn); }
+    .score-low { background: var(--err-bg); color: var(--err); }
+
+    .ref-trans {
+      margin-top: 4px;
+      color: var(--muted);
+    }
+
+    .submit-row {
+      margin-top: 16px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+    }
+
+    /* Word Drill Mode */
+    .drill-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px 20px;
+      background: var(--bg);
+      max-width: 640px;
+      margin: 12px auto 0;
+    }
+
+    .drill-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 18px;
+      gap: 8px;
+    }
+
+    .drill-dir-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: var(--muted);
+    }
+
+    .drill-prompt {
+      text-align: center;
+      margin: 10px 0 20px;
+    }
+
+    .drill-word {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      color: var(--text);
+    }
+
+    .drill-sub {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .drill-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .drill-input-row input {
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 15px;
+    }
+
+    .drill-feedback {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      display: none;
+    }
+    .drill-feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); }
+    .drill-feedback.err { display: block; background: var(--err-bg); color: var(--err); }
+
+    .drill-actions {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .drill-done {
+      text-align: center;
+      padding: 20px 10px;
+    }
+
+    .drill-done-score {
+      font-size: 32px;
+      font-weight: 700;
+      margin: 8px 0;
+    }
+
+    /* Dialog */
+    dialog {
+      margin: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0;
+      width: min(440px, calc(100% - 24px));
+      background: var(--bg);
+      color: var(--text);
+    }
+    dialog::backdrop { background: rgba(17, 24, 39, 0.35); }
+    .modal-body { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .modal-body h3 { font-size: 15px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select { width: 100%; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+    @media (max-width: 680px) {
+      .vocab-row {
+        grid-template-columns: 22px 1fr auto;
+        gap: 4px 8px;
+      }
+      .meaning { grid-column: 2 / -1; font-size: 13px; }
+      .topic-tag { display: none; }
+      table, thead, tbody, tr, td { display: block; width: 100%; }
+      thead { display: none; }
+      tr { border-bottom: 1px solid var(--border); padding: 8px 0; }
+      td { border: none; padding: 3px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">English Lab</div>
+      <nav>
+        <button class="tab active" data-tab="topics">Chủ đề</button>
+        <button class="tab" data-tab="vocab">Từ loại</button>
+        <button class="tab" data-tab="drill">Luyện từ</button>
+        <button class="tab" data-tab="grammar">Ngữ pháp</button>
+        <button class="tab" data-tab="practice">Luyện dịch AI</button>
+      </nav>
+      <div class="header-right">
+        <span id="learnedCount">Đã học: 0</span>
+        <button class="btn btn-sm" id="btnSettings">⚙ API</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: TỪ VỰNG THEO CHỦ ĐỀ -->
+    <section class="panel active" id="tab-topics">
+      <div class="bar">
+        <input type="text" class="search-input" id="aiTopicInput" placeholder="Nhập chủ đề mới để AI tạo từ vựng... VD: bóng đá, ngân hàng, nấu ăn, khách sạn..." />
+        <button class="btn btn-primary btn-sm" id="btnGenTopic">✨ Tạo chủ đề AI</button>
+      </div>
+
+      <div class="pills" id="topicPills"></div>
+
+      <div class="bar" style="justify-content:space-between;margin-bottom:10px">
+        <span style="font-size:12.5px;color:var(--muted)" id="topicStats"></span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-sm" id="btnSelectTopic">Tích mục này</button>
+          <button class="btn btn-sm" id="btnSelectAllTopics">Tích tất cả</button>
+          <button class="btn btn-sm" id="btnClearTopic">Bỏ tích tất cả</button>
+          <button class="btn btn-sm" id="btnDrillTopic">Luyện dịch chủ đề này</button>
+          <button class="btn btn-primary btn-sm" id="btnTopicGoPractice">Luyện dịch AI (10 câu) →</button>
+        </div>
+      </div>
+
+      <div id="topicContainer"></div>
+    </section>
+
+    <!-- TAB 2: TỪ LOẠI -->
+    <section class="panel" id="tab-vocab">
+      <div class="bar">
+        <input type="text" class="search-input" id="vocabSearch" placeholder="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt..." />
+        <button class="btn btn-sm" id="btnAddWord">+ Thêm từ</button>
+      </div>
+
+      <div class="pills" id="posPills"></div>
+
+      <div class="bar" style="justify-content:space-between;margin-bottom:10px">
+        <span style="font-size:12.5px;color:var(--muted)" id="vocabStats"></span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-sm" id="btnSelectVisible">Tích tất cả đang hiện</button>
+          <button class="btn btn-sm" id="btnClearVisible">Bỏ tích</button>
+          <button class="btn btn-sm" id="btnDrillChecked">Luyện dịch từ đã tích</button>
+          <button class="btn btn-primary btn-sm" id="btnGoPractice">Luyện dịch AI (10 câu) →</button>
+        </div>
+      </div>
+
+      <div id="vocabContainer"></div>
+    </section>
+
+    <!-- TAB 3: TRÌNH LUYỆN DỊCH TỪ VỰNG (ANH ↔ VIỆT) -->
+    <section class="panel" id="tab-drill">
+      <div class="bar">
+        <select id="drillSource" aria-label="Nguồn từ luyện tập" style="flex:1;min-width:190px"></select>
+        <select id="drillDir" aria-label="Chiều dịch từ vựng">
+          <option value="en-vi">Anh → Việt</option>
+          <option value="vi-en" selected>Việt → Anh</option>
+          <option value="mixed">Ngẫu nhiên 2 chiều</option>
+        </select>
+        <button class="btn btn-primary btn-sm" id="btnStartDrill">Xáo trộn & Luyện</button>
+      </div>
+
+      <div id="drillContainer"></div>
+    </section>
+
+    <!-- TAB 4: NGỮ PHÁP -->
+    <section class="panel" id="tab-grammar">
+      <div class="bar">
+        <input type="text" class="search-input" id="grammarSearch" placeholder="Tìm công thức ngữ pháp, thì, từ loại..." />
+      </div>
+      <div class="pills" id="grammarPills"></div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:24%">Cấu trúc / Loại</th>
+            <th style="width:34%">Công thức</th>
+            <th>Cách dùng & Ví dụ</th>
+          </tr>
+        </thead>
+        <tbody id="grammarBody"></tbody>
+      </table>
+    </section>
+
+    <!-- TAB 3: LUYỆN DỊCH AI (10 CÂU) -->
+    <section class="panel" id="tab-practice">
+      <div class="selected-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <span id="practiceInfo">Chưa đánh tích từ nào. Hãy qua tab Từ vựng để chọn các từ bạn đã học.</span>
+          <button class="btn btn-sm" id="btnBackVocab">Chọn thêm từ</button>
+        </div>
+        <div class="selected-words" id="selectedWordsPreview"></div>
+      </div>
+
+      <div class="bar">
+        <select id="practiceDir" aria-label="Chiều dịch">
+          <option value="en-vi" selected>Anh → Việt (Tự dịch sang tiếng Việt)</option>
+          <option value="vi-en">Việt → Anh (Tự dịch sang tiếng Anh)</option>
+        </select>
+        <select id="practiceLevel" aria-label="Mức độ câu">
+          <option value="Cơ bản" selected>Câu ngắn / Cơ bản</option>
+          <option value="Trung bình">Câu giao tiếp / Trung bình</option>
+          <option value="Nâng cao">Câu phức / Nâng cao</option>
+        </select>
+        <button class="btn btn-primary" id="btnGen10">Tạo 10 câu từ từ đã học</button>
+      </div>
+
+      <div class="banner" id="banner">
+        <span id="bannerText"></span>
+        <button class="btn btn-sm" id="bannerClose" style="border:none;background:none">✕</button>
+      </div>
+
+      <div class="summary-bar" id="summaryBar">
+        <div>
+          <div style="font-size:12px;color:var(--muted)">Độ chính xác ngữ nghĩa trung bình</div>
+          <div class="summary-score" id="summaryScore">0%</div>
+        </div>
+        <div style="font-size:13px;color:var(--muted)" id="summaryNote"></div>
+      </div>
+
+      <div id="quizContainer">
+        <div class="empty-state">
+          Đánh tích các từ đã học ở tab <strong>Từ vựng</strong>, sau đó bấm <strong>Tạo 10 câu từ từ đã học</strong>.<br/>
+          Bạn tự dịch từng câu rồi gửi lại để AI chấm <strong>% theo ngữ nghĩa</strong>.
+        </div>
+      </div>
+
+      <div class="submit-row" id="submitRow" style="display:none">
+        <button class="btn" id="btnClearAnswers">Xóa đáp án</button>
+        <button class="btn btn-primary" id="btnGrade">Gửi AI chấm % ngữ nghĩa</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Thêm từ vựng -->
+  <dialog id="addWordModal">
+    <form method="dialog" class="modal-body" id="addWordForm">
+      <h3>Thêm từ vựng mới</h3>
+      <div class="field">
+        <label for="newWord">Từ tiếng Anh</label>
+        <input type="text" id="newWord" required placeholder="VD: efficient" />
+      </div>
+      <div class="field">
+        <label for="newIpa">Phiên âm (không bắt buộc)</label>
+        <input type="text" id="newIpa" placeholder="VD: /ɪˈfɪʃ.ənt/" />
+      </div>
+      <div class="field">
+        <label for="newPos">Từ loại</label>
+        <select id="newPos">
+          <option value="Chủ từ / Đại từ">Chủ từ / Đại từ</option>
+          <option value="Danh từ">Danh từ</option>
+          <option value="Động từ" selected>Động từ</option>
+          <option value="Tính từ">Tính từ</option>
+          <option value="Trạng từ">Trạng từ</option>
+          <option value="Giới từ">Giới từ</option>
+          <option value="Liên từ">Liên từ</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="newTopic">Chủ đề</label>
+        <select id="newTopic">
+          <option value="Giao tiếp">Giao tiếp</option>
+          <option value="Công việc & IT">Công việc & IT</option>
+          <option value="Đời sống">Đời sống</option>
+          <option value="Du lịch">Du lịch</option>
+          <option value="Học tập">Học tập</option>
+          <option value="Cảm xúc">Cảm xúc</option>
+          <option value="Ẩm thực & Ăn uống">Ẩm thực & Ăn uống</option>
+          <option value="Sức khỏe & Thể thao">Sức khỏe & Thể thao</option>
+          <option value="Mua sắm & Tài chính">Mua sắm & Tài chính</option>
+          <option value="Gia đình & Xã hội">Gia đình & Xã hội</option>
+          <option value="Công nghệ & Mạng">Công nghệ & Mạng</option>
+          <option value="Thiên nhiên & Thời tiết">Thiên nhiên & Thời tiết</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="newMeaning">Nghĩa tiếng Việt</label>
+        <input type="text" id="newMeaning" required placeholder="VD: hiệu quả" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-sm" id="btnCancelAddWord">Hủy</button>
+        <button type="submit" class="btn btn-primary btn-sm">Lưu từ</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Cấu hình API -->
+  <dialog id="settingsModal">
+    <form method="dialog" class="modal-body" id="settingsForm">
+      <h3>Cấu hình Gemini API</h3>
+      <div class="field">
+        <label for="apiKeyInput">Gemini API Key (lưu cục bộ trên trình duyệt)</label>
+        <input type="password" id="apiKeyInput" placeholder="Dán API key của bạn..." autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="modelInput">Model</label>
+        <input type="text" id="modelInput" list="modelPresets" placeholder="gemini-4-helium" />
+        <datalist id="modelPresets">
+          <option value="gemini-4-helium">Gemini 4 Helium (Khuyên dùng)</option>
+          <option value="gemini-3-flash-preview">Gemini 3 Flash</option>
+          <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+          <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
+          <option value="gemma-4-31b-it">Gemma 4 31B</option>
+        </datalist>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-sm" id="btnCancelSettings">Hủy</button>
+        <button type="submit" class="btn btn-primary btn-sm">Lưu</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    // =========================================================================
+    // 1. CẤU HÌNH API & LƯU TRỮ
+    // =========================================================================
+     const api1 = 'AQ.Ab8RN6Lgc4qOcIvulpO';
+    const api2 = '_zPHn4f8Ws2j2sF5f1g5f7HJL6TLcxA';
+    const DEFAULT_API_KEY = api1 + api2;
+    const DEFAULT_MODEL = 'gemini-4-helium';
+    const FALLBACK_MODELS = [
+      'gemini-4-helium',
+      'gemini-3-flash-preview',
+      'gemini-3.8-flash',
+      'gemini-4-hydrogen',
+      'gemma-4-31b-it'
+    ];
+
+    const STORE = {
+      learned: 'englab_learned_v1',
+      customWords: 'englab_custom_words_v1',
+      quiz: 'englab_quiz_v1',
+      apiKey: 'codelab_ai_apikey_v1',
+      model: 'englab_model_v1'
+    };
+
+    const POS_ORDER = [
+      'Chủ từ / Đại từ',
+      'Danh từ',
+      'Động từ',
+      'Tính từ',
+      'Trạng từ',
+      'Giới từ',
+      'Liên từ'
+    ];
+
+    const POS_SHORT = {
+      'Chủ từ / Đại từ': 'pron',
+      'Danh từ': 'noun',
+      'Động từ': 'verb',
+      'Tính từ': 'adj',
+      'Trạng từ': 'adv',
+      'Giới từ': 'prep',
+      'Liên từ': 'conj'
+    };
+
+    // =========================================================================
+    // 2A. KHO TỪ VỰNG THEO CHỦ ĐỀ CỤ THỂ (GIA ĐÌNH, CÔNG TY, MÁY BAY, TÀU LỬA...)
+    // =========================================================================
+    const TOPIC_VOCAB = [
+      // Gia đình
+      { word: 'father', ipa: '/ˈfɑː.ðər/', pos: 'Danh từ', topic: 'Gia đình', meaning: 'bố, cha' },
+      { word: 'mother', ipa: '/ˈmʌð.ər/', pos: 'Danh từ', topic: 'Gia đình', meaning: 'mẹ' },
+      { word: 'parents', ipa: '/ˈpeə.rənts/', pos: 'Danh từ', topic: 'Gia đình', meaning: 'bố mẹ' },
+      { word: 'brother', ipa: '/ˈbrʌð.ər/', pos: 'Danh từ', topic: 'Gia đình', meaning: 'anh/em trai' },
+      { word: 'sister', ipa: '/ˈsɪs.tər/', pos: 'Danh từ', topic: 'Gia đình', meaning: 'chị/em gái' },
+      { word: 'son', ipa: '/sʌn/', pos: 'Danh từ', topic: 'Gia đình', meaning: 'con trai' },
+      { word: 'daughter', ipa: '/ˈdɔː.tər/', pos: 'Danh từ', topic: 'Gia đình', meaning: 'con gái' },
+      { word: 'husband', ipa: '/ˈhʌz.bənd/', pos: 'Danh từ', topic: 'Gia đình', meaning: 'chồng' },
+      { word: 'wife', ipa: '/waɪf/', pos: 'Danh từ', topic: 'Gia đình', meaning: 'vợ' },
+      { word: 'grandfather', ipa: '/ˈɡræn.fɑː.ðər/', pos: 'Danh từ', topic: 'Gia đình', meaning: 'ông (nội/ngoại)' },
+      { word: 'grandmother', ipa: '/ˈɡræn.mʌð.ər/', pos: 'Danh từ', topic: 'Gia đình', meaning: 'bà (nội/ngoại)' },
+      { word: 'uncle', ipa: '/ˈʌŋ.kəl/', pos: 'Danh từ', topic: 'Gia đình', meaning: 'chú, bác, cậu' },
+      { word: 'aunt', ipa: '/ɑːnt/', pos: 'Danh từ', topic: 'Gia đình', meaning: 'cô, dì, bác gái' },
+      { word: 'cousin', ipa: '/ˈkʌz.ən/', pos: 'Danh từ', topic: 'Gia đình', meaning: 'anh/chị/em họ' },
+      { word: 'nephew', ipa: '/ˈnef.juː/', pos: 'Danh từ', topic: 'Gia đình', meaning: 'cháu trai' },
+      { word: 'niece', ipa: '/niːs/', pos: 'Danh từ', topic: 'Gia đình', meaning: 'cháu gái' },
+      { word: 'sibling', ipa: '/ˈsɪb.lɪŋ/', pos: 'Danh từ', topic: 'Gia đình', meaning: 'anh chị em ruột' },
+      { word: 'relative', ipa: '/ˈrel.ə.tɪv/', pos: 'Danh từ', topic: 'Gia đình', meaning: 'họ hàng, người thân' },
+      { word: 'wedding', ipa: '/ˈwed.ɪŋ/', pos: 'Danh từ', topic: 'Gia đình', meaning: 'đám cưới' },
+      { word: 'generation', ipa: '/ˌdʒen.əˈreɪ.ʃən/', pos: 'Danh từ', topic: 'Gia đình', meaning: 'thế hệ' },
+
+      // Công ty
+      { word: 'company', ipa: '/ˈkʌm.pə.ni/', pos: 'Danh từ', topic: 'Công ty', meaning: 'công ty' },
+      { word: 'office', ipa: '/ˈɒf.ɪs/', pos: 'Danh từ', topic: 'Công ty', meaning: 'văn phòng' },
+      { word: 'boss', ipa: '/bɒs/', pos: 'Danh từ', topic: 'Công ty', meaning: 'sếp' },
+      { word: 'manager', ipa: '/ˈmæn.ɪ.dʒər/', pos: 'Danh từ', topic: 'Công ty', meaning: 'quản lý' },
+      { word: 'employee', ipa: '/ɪmˈplɔɪ.iː/', pos: 'Danh từ', topic: 'Công ty', meaning: 'nhân viên' },
+      { word: 'colleague', ipa: '/ˈkɒl.iːɡ/', pos: 'Danh từ', topic: 'Công ty', meaning: 'đồng nghiệp' },
+      { word: 'department', ipa: '/dɪˈpɑːt.mənt/', pos: 'Danh từ', topic: 'Công ty', meaning: 'phòng ban' },
+      { word: 'meeting', ipa: '/ˈmiː.tɪŋ/', pos: 'Danh từ', topic: 'Công ty', meaning: 'cuộc họp' },
+      { word: 'project', ipa: '/ˈprɒdʒ.ekt/', pos: 'Danh từ', topic: 'Công ty', meaning: 'dự án' },
+      { word: 'deadline', ipa: '/ˈded.laɪn/', pos: 'Danh từ', topic: 'Công ty', meaning: 'hạn chót' },
+      { word: 'contract', ipa: '/ˈkɒn.trækt/', pos: 'Danh từ', topic: 'Công ty', meaning: 'hợp đồng' },
+      { word: 'interview', ipa: '/ˈɪn.tə.vjuː/', pos: 'Danh từ', topic: 'Công ty', meaning: 'phỏng vấn' },
+      { word: 'salary', ipa: '/ˈsæl.ər.i/', pos: 'Danh từ', topic: 'Công ty', meaning: 'tiền lương' },
+      { word: 'bonus', ipa: '/ˈbəʊ.nəs/', pos: 'Danh từ', topic: 'Công ty', meaning: 'tiền thưởng' },
+      { word: 'promotion', ipa: '/prəˈməʊ.ʃən/', pos: 'Danh từ', topic: 'Công ty', meaning: 'thăng chức' },
+      { word: 'overtime', ipa: '/ˈəʊ.və.taɪm/', pos: 'Danh từ', topic: 'Công ty', meaning: 'làm thêm giờ (OT)' },
+      { word: 'client', ipa: '/ˈklaɪ.ənt/', pos: 'Danh từ', topic: 'Công ty', meaning: 'khách hàng / đối tác' },
+      { word: 'report', ipa: '/rɪˈpɔːt/', pos: 'Danh từ', topic: 'Công ty', meaning: 'báo cáo' },
+      { word: 'resign', ipa: '/rɪˈzaɪn/', pos: 'Động từ', topic: 'Công ty', meaning: 'nghỉ việc, từ chức' },
+      { word: 'business trip', ipa: '/ˈbɪz.nəs trɪp/', pos: 'Danh từ', topic: 'Công ty', meaning: 'chuyến công tác' },
+
+      // Máy bay & Sân bay
+      { word: 'airplane', ipa: '/ˈeə.pleɪn/', pos: 'Danh từ', topic: 'Máy bay', meaning: 'máy bay' },
+      { word: 'airport', ipa: '/ˈeə.pɔːt/', pos: 'Danh từ', topic: 'Máy bay', meaning: 'sân bay' },
+      { word: 'flight', ipa: '/flaɪt/', pos: 'Danh từ', topic: 'Máy bay', meaning: 'chuyến bay' },
+      { word: 'pilot', ipa: '/ˈpaɪ.lət/', pos: 'Danh từ', topic: 'Máy bay', meaning: 'phi công' },
+      { word: 'flight attendant', ipa: '/flaɪt əˈten.dənt/', pos: 'Danh từ', topic: 'Máy bay', meaning: 'tiếp viên hàng không' },
+      { word: 'passenger', ipa: '/ˈpæs.ən.dʒər/', pos: 'Danh từ', topic: 'Máy bay', meaning: 'hành khách' },
+      { word: 'boarding pass', ipa: '/ˈbɔː.dɪŋ pɑːs/', pos: 'Danh từ', topic: 'Máy bay', meaning: 'thẻ lên máy bay' },
+      { word: 'passport', ipa: '/ˈpɑːs.pɔːt/', pos: 'Danh từ', topic: 'Máy bay', meaning: 'hộ chiếu' },
+      { word: 'check-in', ipa: '/ˈtʃek.ɪn/', pos: 'Danh từ', topic: 'Máy bay', meaning: 'làm thủ tục lên máy bay' },
+      { word: 'gate', ipa: '/ɡeɪt/', pos: 'Danh từ', topic: 'Máy bay', meaning: 'cửa ra máy bay' },
+      { word: 'departure', ipa: '/dɪˈpɑː.tʃər/', pos: 'Danh từ', topic: 'Máy bay', meaning: 'khởi hành' },
+      { word: 'arrival', ipa: '/əˈraɪ.vəl/', pos: 'Danh từ', topic: 'Máy bay', meaning: 'hạ cánh, đến nơi' },
+      { word: 'delay', ipa: '/dɪˈleɪ/', pos: 'Danh từ', topic: 'Máy bay', meaning: 'sự chậm chuyến' },
+      { word: 'seatbelt', ipa: '/ˈsiːt.belt/', pos: 'Danh từ', topic: 'Máy bay', meaning: 'dây an toàn' },
+      { word: 'window seat', ipa: '/ˈwɪn.dəʊ siːt/', pos: 'Danh từ', topic: 'Máy bay', meaning: 'ghế gần cửa sổ' },
+      { word: 'aisle seat', ipa: '/aɪl siːt/', pos: 'Danh từ', topic: 'Máy bay', meaning: 'ghế gần lối đi' },
+      { word: 'luggage', ipa: '/ˈlʌɡ.ɪdʒ/', pos: 'Danh từ', topic: 'Máy bay', meaning: 'hành lý' },
+      { word: 'baggage claim', ipa: '/ˈbæɡ.ɪdʒ kleɪm/', pos: 'Danh từ', topic: 'Máy bay', meaning: 'khu vực nhận hành lý' },
+      { word: 'runway', ipa: '/ˈrʌn.weɪ/', pos: 'Danh từ', topic: 'Máy bay', meaning: 'đường băng' },
+      { word: 'customs', ipa: '/ˈkʌs.təmz/', pos: 'Danh từ', topic: 'Máy bay', meaning: 'hải quan' },
+
+      // Tàu lửa & Giao thông
+      { word: 'train', ipa: '/treɪn/', pos: 'Danh từ', topic: 'Tàu lửa', meaning: 'tàu lửa, tàu hỏa' },
+      { word: 'railway', ipa: '/ˈreɪl.weɪ/', pos: 'Danh từ', topic: 'Tàu lửa', meaning: 'đường sắt' },
+      { word: 'train station', ipa: '/treɪn ˈsteɪ.ʃən/', pos: 'Danh từ', topic: 'Tàu lửa', meaning: 'nhà ga tàu hỏa' },
+      { word: 'platform', ipa: '/ˈplæt.fɔːm/', pos: 'Danh từ', topic: 'Tàu lửa', meaning: 'sân ga' },
+      { word: 'ticket office', ipa: '/ˈtɪk.ɪt ˈɒf.ɪs/', pos: 'Danh từ', topic: 'Tàu lửa', meaning: 'phòng bán vé' },
+      { word: 'express train', ipa: '/ɪkˈspres treɪn/', pos: 'Danh từ', topic: 'Tàu lửa', meaning: 'tàu tốc hành' },
+      { word: 'subway', ipa: '/ˈsʌb.weɪ/', pos: 'Danh từ', topic: 'Tàu lửa', meaning: 'tàu điện ngầm' },
+      { word: 'carriage', ipa: '/ˈkær.ɪdʒ/', pos: 'Danh từ', topic: 'Tàu lửa', meaning: 'toa tàu' },
+      { word: 'conductor', ipa: '/kənˈdʌk.tər/', pos: 'Danh từ', topic: 'Tàu lửa', meaning: 'nhân viên soát vé trên tàu' },
+      { word: 'timetable', ipa: '/ˈtaɪmˌteɪ.bəl/', pos: 'Danh từ', topic: 'Tàu lửa', meaning: 'bảng giờ tàu chạy' },
+      { word: 'route', ipa: '/ruːt/', pos: 'Danh từ', topic: 'Tàu lửa', meaning: 'tuyến đường' },
+      { word: 'one-way ticket', ipa: '/ˌwʌn.weɪ ˈtɪk.ɪt/', pos: 'Danh từ', topic: 'Tàu lửa', meaning: 'vé một chiều' },
+      { word: 'round-trip ticket', ipa: '/ˌraʊnd.trɪp ˈtɪk.ɪt/', pos: 'Danh từ', topic: 'Tàu lửa', meaning: 'vé khứ hồi' },
+      { word: 'traffic jam', ipa: '/ˈtræf.ɪk dʒæm/', pos: 'Danh từ', topic: 'Tàu lửa', meaning: 'tắc đường, kẹt xe' },
+      { word: 'crosswalk', ipa: '/ˈkrɒs.wɔːk/', pos: 'Danh từ', topic: 'Tàu lửa', meaning: 'vạch sang đường' },
+      { word: 'intersection', ipa: '/ˌɪn.təˈsek.ʃən/', pos: 'Danh từ', topic: 'Tàu lửa', meaning: 'ngã tư, giao lộ' },
+      { word: 'highway', ipa: '/ˈhaɪ.weɪ/', pos: 'Danh từ', topic: 'Tàu lửa', meaning: 'đường cao tốc' },
+      { word: 'bus stop', ipa: '/bʌs stɒp/', pos: 'Danh từ', topic: 'Tàu lửa', meaning: 'trạm xe buýt' },
+
+      // Nhà cửa & Đồ vật
+      { word: 'house', ipa: '/haʊs/', pos: 'Danh từ', topic: 'Nhà cửa', meaning: 'ngôi nhà' },
+      { word: 'apartment', ipa: '/əˈpɑːt.mənt/', pos: 'Danh từ', topic: 'Nhà cửa', meaning: 'căn hộ' },
+      { word: 'living room', ipa: '/ˈlɪv.ɪŋ ruːm/', pos: 'Danh từ', topic: 'Nhà cửa', meaning: 'phòng khách' },
+      { word: 'bedroom', ipa: '/ˈbed.ruːm/', pos: 'Danh từ', topic: 'Nhà cửa', meaning: 'phòng ngủ' },
+      { word: 'kitchen', ipa: '/ˈkɪtʃ.ən/', pos: 'Danh từ', topic: 'Nhà cửa', meaning: 'nhà bếp' },
+      { word: 'bathroom', ipa: '/ˈbɑːθ.ruːm/', pos: 'Danh từ', topic: 'Nhà cửa', meaning: 'phòng tắm' },
+      { word: 'balcony', ipa: '/ˈbæl.kə.ni/', pos: 'Danh từ', topic: 'Nhà cửa', meaning: 'ban công' },
+      { word: 'furniture', ipa: '/ˈfɜː.nɪ.tʃər/', pos: 'Danh từ', topic: 'Nhà cửa', meaning: 'đồ nội thất' },
+      { word: 'sofa', ipa: '/ˈsəʊ.fə/', pos: 'Danh từ', topic: 'Nhà cửa', meaning: 'ghế sô-pha' },
+      { word: 'wardrobe', ipa: '/ˈwɔː.drəʊb/', pos: 'Danh từ', topic: 'Nhà cửa', meaning: 'tủ quần áo' },
+      { word: 'blanket', ipa: '/ˈblæŋ.kɪt/', pos: 'Danh từ', topic: 'Nhà cửa', meaning: 'chăn, mền' },
+      { word: 'pillow', ipa: '/ˈpɪl.əʊ/', pos: 'Danh từ', topic: 'Nhà cửa', meaning: 'cái gối' },
+      { word: 'refrigerator', ipa: '/rɪˈfrɪdʒ.ə.reɪ.tər/', pos: 'Danh từ', topic: 'Nhà cửa', meaning: 'tủ lạnh' },
+      { word: 'washing machine', ipa: '/ˈwɒʃ.ɪŋ məˈʃiːn/', pos: 'Danh từ', topic: 'Nhà cửa', meaning: 'máy giặt' },
+      { word: 'air conditioner', ipa: '/ˈeə kənˌdɪʃ.ən.ər/', pos: 'Danh từ', topic: 'Nhà cửa', meaning: 'máy điều hòa' },
+      { word: 'curtain', ipa: '/ˈkɜː.tən/', pos: 'Danh từ', topic: 'Nhà cửa', meaning: 'rèm cửa' },
+      { word: 'mirror', ipa: '/ˈmɪr.ər/', pos: 'Danh từ', topic: 'Nhà cửa', meaning: 'cái gương' },
+      { word: 'stairs', ipa: '/steəz/', pos: 'Danh từ', topic: 'Nhà cửa', meaning: 'cầu thang' },
+
+      // Nhà hàng & Ăn uống
+      { word: 'restaurant', ipa: '/ˈres.trɒnt/', pos: 'Danh từ', topic: 'Nhà hàng', meaning: 'nhà hàng' },
+      { word: 'menu', ipa: '/ˈmen.juː/', pos: 'Danh từ', topic: 'Nhà hàng', meaning: 'thực đơn' },
+      { word: 'waiter', ipa: '/ˈweɪ.tər/', pos: 'Danh từ', topic: 'Nhà hàng', meaning: 'nhân viên phục vụ' },
+      { word: 'chef', ipa: '/ʃef/', pos: 'Danh từ', topic: 'Nhà hàng', meaning: 'đầu bếp' },
+      { word: 'appetizer', ipa: '/ˈæp.ə.taɪ.zər/', pos: 'Danh từ', topic: 'Nhà hàng', meaning: 'món khai vị' },
+      { word: 'main course', ipa: '/ˌmeɪn ˈkɔːs/', pos: 'Danh từ', topic: 'Nhà hàng', meaning: 'món chính' },
+      { word: 'dessert', ipa: '/dɪˈzɜːt/', pos: 'Danh từ', topic: 'Nhà hàng', meaning: 'món tráng miệng' },
+      { word: 'beverage', ipa: '/ˈbev.ər.ɪdʒ/', pos: 'Danh từ', topic: 'Nhà hàng', meaning: 'đồ uống' },
+      { word: 'bill', ipa: '/bɪl/', pos: 'Danh từ', topic: 'Nhà hàng', meaning: 'hóa đơn thanh toán' },
+      { word: 'reservation', ipa: '/ˌrez.əˈveɪ.ʃən/', pos: 'Danh từ', topic: 'Nhà hàng', meaning: 'đặt bàn trước' },
+      { word: 'ingredient', ipa: '/ɪnˈɡriː.di.ənt/', pos: 'Danh từ', topic: 'Nhà hàng', meaning: 'nguyên liệu' },
+      { word: 'recipe', ipa: '/ˈres.ɪ.pi/', pos: 'Danh từ', topic: 'Nhà hàng', meaning: 'công thức nấu ăn' },
+      { word: 'chopsticks', ipa: '/ˈtʃɒp.stɪks/', pos: 'Danh từ', topic: 'Nhà hàng', meaning: 'đôi đũa' },
+      { word: 'spoon', ipa: '/spuːn/', pos: 'Danh từ', topic: 'Nhà hàng', meaning: 'cái thìa, muỗng' },
+      { word: 'fork', ipa: '/fɔːk/', pos: 'Danh từ', topic: 'Nhà hàng', meaning: 'cái nĩa' },
+      { word: 'napkin', ipa: '/ˈnæp.kɪn/', pos: 'Danh từ', topic: 'Nhà hàng', meaning: 'khăn ăn' },
+
+      // Bệnh viện & Sức khỏe
+      { word: 'hospital', ipa: '/ˈhɒs.pɪ.təl/', pos: 'Danh từ', topic: 'Bệnh viện', meaning: 'bệnh viện' },
+      { word: 'clinic', ipa: '/ˈklɪn.ɪk/', pos: 'Danh từ', topic: 'Bệnh viện', meaning: 'phòng khám' },
+      { word: 'doctor', ipa: '/ˈdɒk.tər/', pos: 'Danh từ', topic: 'Bệnh viện', meaning: 'bác sĩ' },
+      { word: 'nurse', ipa: '/nɜːs/', pos: 'Danh từ', topic: 'Bệnh viện', meaning: 'y tá' },
+      { word: 'patient', ipa: '/ˈpeɪ.ʃənt/', pos: 'Danh từ', topic: 'Bệnh viện', meaning: 'bệnh nhân' },
+      { word: 'pharmacy', ipa: '/ˈfɑː.mə.si/', pos: 'Danh từ', topic: 'Bệnh viện', meaning: 'hiệu thuốc' },
+      { word: 'medicine', ipa: '/ˈmed.ɪ.sən/', pos: 'Danh từ', topic: 'Bệnh viện', meaning: 'thuốc' },
+      { word: 'prescription', ipa: '/prɪˈskrɪp.ʃən/', pos: 'Danh từ', topic: 'Bệnh viện', meaning: 'đơn thuốc' },
+      { word: 'fever', ipa: '/ˈfiː.vər/', pos: 'Danh từ', topic: 'Bệnh viện', meaning: 'cơn sốt' },
+      { word: 'cough', ipa: '/kɒf/', pos: 'Danh từ', topic: 'Bệnh viện', meaning: 'ho' },
+      { word: 'headache', ipa: '/ˈhed.eɪk/', pos: 'Danh từ', topic: 'Bệnh viện', meaning: 'đau đầu' },
+      { word: 'allergy', ipa: '/ˈæl.ə.dʒi/', pos: 'Danh từ', topic: 'Bệnh viện', meaning: 'dị ứng' },
+      { word: 'ambulance', ipa: '/ˈæm.bjə.ləns/', pos: 'Danh từ', topic: 'Bệnh viện', meaning: 'xe cứu thương' },
+      { word: 'symptom', ipa: '/ˈsɪmp.təm/', pos: 'Danh từ', topic: 'Bệnh viện', meaning: 'triệu chứng' },
+      { word: 'check-up', ipa: '/ˈtʃek.ʌp/', pos: 'Danh từ', topic: 'Bệnh viện', meaning: 'khám sức khỏe tổng quát' },
+      { word: 'surgery', ipa: '/ˈsɜː.dʒər.i/', pos: 'Danh từ', topic: 'Bệnh viện', meaning: 'ca phẫu thuật' },
+
+      // Trường học (55 từ)
+      { word: 'school', ipa: '/skuːl/', pos: 'Danh từ', topic: 'Trường học', meaning: 'trường học' },
+      { word: 'university', ipa: '/ˌjuː.nɪˈvɜː.sə.ti/', pos: 'Danh từ', topic: 'Trường học', meaning: 'trường đại học' },
+      { word: 'kindergarten', ipa: '/ˈkɪn.dəˌɡɑː.tən/', pos: 'Danh từ', topic: 'Trường học', meaning: 'trường mẫu giáo' },
+      { word: 'high school', ipa: '/ˈhaɪ skuːl/', pos: 'Danh từ', topic: 'Trường học', meaning: 'trường trung học phổ thông' },
+      { word: 'classroom', ipa: '/ˈklɑːs.ruːm/', pos: 'Danh từ', topic: 'Trường học', meaning: 'lớp học' },
+      { word: 'teacher', ipa: '/ˈtiː.tʃər/', pos: 'Danh từ', topic: 'Trường học', meaning: 'giáo viên' },
+      { word: 'professor', ipa: '/prəˈfes.ər/', pos: 'Danh từ', topic: 'Trường học', meaning: 'giáo sư' },
+      { word: 'principal', ipa: '/ˈprɪn.sə.pəl/', pos: 'Danh từ', topic: 'Trường học', meaning: 'hiệu trưởng' },
+      { word: 'student', ipa: '/ˈstjuː.dənt/', pos: 'Danh từ', topic: 'Trường học', meaning: 'học sinh, sinh viên' },
+      { word: 'classmate', ipa: '/ˈklɑːs.meɪt/', pos: 'Danh từ', topic: 'Trường học', meaning: 'bạn cùng lớp' },
+      { word: 'desk', ipa: '/desk/', pos: 'Danh từ', topic: 'Trường học', meaning: 'bàn học' },
+      { word: 'blackboard', ipa: '/ˈblæk.bɔːd/', pos: 'Danh từ', topic: 'Trường học', meaning: 'bảng đen' },
+      { word: 'whiteboard', ipa: '/ˈwaɪt.bɔːd/', pos: 'Danh từ', topic: 'Trường học', meaning: 'bảng trắng' },
+      { word: 'chalk', ipa: '/tʃɔːk/', pos: 'Danh từ', topic: 'Trường học', meaning: 'phấn viết bảng' },
+      { word: 'marker', ipa: '/ˈmɑː.kər/', pos: 'Danh từ', topic: 'Trường học', meaning: 'bút lông viết bảng' },
+      { word: 'pen', ipa: '/pen/', pos: 'Danh từ', topic: 'Trường học', meaning: 'bút mực, bút bi' },
+      { word: 'pencil', ipa: '/ˈpen.səl/', pos: 'Danh từ', topic: 'Trường học', meaning: 'bút chì' },
+      { word: 'eraser', ipa: '/ɪˈreɪ.zər/', pos: 'Danh từ', topic: 'Trường học', meaning: 'cục tẩy, gôm' },
+      { word: 'ruler', ipa: '/ˈruː.lər/', pos: 'Danh từ', topic: 'Trường học', meaning: 'thước kẻ' },
+      { word: 'backpack', ipa: '/ˈbæk.pæk/', pos: 'Danh từ', topic: 'Trường học', meaning: 'ba lô' },
+      { word: 'textbook', ipa: '/ˈtekst.bʊk/', pos: 'Danh từ', topic: 'Trường học', meaning: 'sách giáo khoa' },
+      { word: 'notebook', ipa: '/ˈnəʊt.bʊk/', pos: 'Danh từ', topic: 'Trường học', meaning: 'quyển vở' },
+      { word: 'dictionary', ipa: '/ˈdɪk.ʃən.ər.i/', pos: 'Danh từ', topic: 'Trường học', meaning: 'từ điển' },
+      { word: 'calculator', ipa: '/ˈkæl.kjə.leɪ.tər/', pos: 'Danh từ', topic: 'Trường học', meaning: 'máy tính bỏ túi' },
+      { word: 'scissors', ipa: '/ˈsɪz.əz/', pos: 'Danh từ', topic: 'Trường học', meaning: 'cái kéo' },
+      { word: 'uniform', ipa: '/ˈjuː.nɪ.fɔːm/', pos: 'Danh từ', topic: 'Trường học', meaning: 'đồng phục' },
+      { word: 'library', ipa: '/ˈlaɪ.brər.i/', pos: 'Danh từ', topic: 'Trường học', meaning: 'thư viện' },
+      { word: 'laboratory', ipa: '/ləˈbɒr.ə.tər.i/', pos: 'Danh từ', topic: 'Trường học', meaning: 'phòng thí nghiệm' },
+      { word: 'canteen', ipa: '/kænˈtiːn/', pos: 'Danh từ', topic: 'Trường học', meaning: 'căng tin' },
+      { word: 'playground', ipa: '/ˈpleɪ.ɡraʊnd/', pos: 'Danh từ', topic: 'Trường học', meaning: 'sân chơi, sân trường' },
+      { word: 'dormitory', ipa: '/ˈdɔː.mɪ.tər.i/', pos: 'Danh từ', topic: 'Trường học', meaning: 'ký túc xá' },
+      { word: 'auditorium', ipa: '/ˌɔː.dɪˈtɔː.ri.əm/', pos: 'Danh từ', topic: 'Trường học', meaning: 'hội trường' },
+      { word: 'subject', ipa: '/ˈsʌb.dʒekt/', pos: 'Danh từ', topic: 'Trường học', meaning: 'môn học' },
+      { word: 'mathematics', ipa: '/ˌmæθ.əˈmæt.ɪks/', pos: 'Danh từ', topic: 'Trường học', meaning: 'môn toán' },
+      { word: 'physics', ipa: '/ˈfɪz.ɪks/', pos: 'Danh từ', topic: 'Trường học', meaning: 'môn vật lý' },
+      { word: 'chemistry', ipa: '/ˈkem.ɪ.stri/', pos: 'Danh từ', topic: 'Trường học', meaning: 'môn hóa học' },
+      { word: 'biology', ipa: '/baɪˈɒl.ə.dʒi/', pos: 'Danh từ', topic: 'Trường học', meaning: 'môn sinh học' },
+      { word: 'history', ipa: '/ˈhɪs.tər.i/', pos: 'Danh từ', topic: 'Trường học', meaning: 'môn lịch sử' },
+      { word: 'geography', ipa: '/dʒiˈɒɡ.rə.fi/', pos: 'Danh từ', topic: 'Trường học', meaning: 'môn địa lý' },
+      { word: 'literature', ipa: '/ˈlɪt.rə.tʃər/', pos: 'Danh từ', topic: 'Trường học', meaning: 'môn ngữ văn' },
+      { word: 'homework', ipa: '/ˈhəʊm.wɜːk/', pos: 'Danh từ', topic: 'Trường học', meaning: 'bài tập về nhà' },
+      { word: 'assignment', ipa: '/əˈsaɪn.mənt/', pos: 'Danh từ', topic: 'Trường học', meaning: 'bài tập lớn, đồ án' },
+      { word: 'quiz', ipa: '/kwɪz/', pos: 'Danh từ', topic: 'Trường học', meaning: 'bài kiểm tra nhanh' },
+      { word: 'exam', ipa: '/ɪɡˈzæm/', pos: 'Danh từ', topic: 'Trường học', meaning: 'kỳ thi' },
+      { word: 'midterm', ipa: '/ˈmɪd.tɜːm/', pos: 'Danh từ', topic: 'Trường học', meaning: 'thi giữa kỳ' },
+      { word: 'final exam', ipa: '/ˈfaɪ.nəl ɪɡˈzæm/', pos: 'Danh từ', topic: 'Trường học', meaning: 'thi cuối kỳ' },
+      { word: 'grade', ipa: '/ɡreɪd/', pos: 'Danh từ', topic: 'Trường học', meaning: 'điểm số, lớp' },
+      { word: 'scholarship', ipa: '/ˈskɒl.ə.ʃɪp/', pos: 'Danh từ', topic: 'Trường học', meaning: 'học bổng' },
+      { word: 'tuition', ipa: '/tjuˈɪʃ.ən/', pos: 'Danh từ', topic: 'Trường học', meaning: 'học phí' },
+      { word: 'lecture', ipa: '/ˈlek.tʃər/', pos: 'Danh từ', topic: 'Trường học', meaning: 'bài giảng' },
+      { word: 'semester', ipa: '/sɪˈmes.tər/', pos: 'Danh từ', topic: 'Trường học', meaning: 'học kỳ' },
+      { word: 'recess', ipa: '/rɪˈses/', pos: 'Danh từ', topic: 'Trường học', meaning: 'giờ ra chơi' },
+      { word: 'attendance', ipa: '/əˈten.dəns/', pos: 'Danh từ', topic: 'Trường học', meaning: 'điểm danh, chuyên cần' },
+      { word: 'graduation', ipa: '/ˌɡrædʒ.uˈeɪ.ʃən/', pos: 'Danh từ', topic: 'Trường học', meaning: 'lễ tốt nghiệp' },
+      { word: 'diploma', ipa: '/dɪˈpləʊ.mə/', pos: 'Danh từ', topic: 'Trường học', meaning: 'bằng tốt nghiệp' },
+
+      // Động vật (74 từ)
+      { word: 'dog', ipa: '/dɒɡ/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con chó' },
+      { word: 'cat', ipa: '/kæt/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con mèo' },
+      { word: 'rabbit', ipa: '/ˈræb.ɪt/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con thỏ' },
+      { word: 'hamster', ipa: '/ˈhæm.stər/', pos: 'Danh từ', topic: 'Động vật', meaning: 'chuột hamster' },
+      { word: 'mouse', ipa: '/maʊs/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con chuột' },
+      { word: 'goldfish', ipa: '/ˈɡəʊld.fɪʃ/', pos: 'Danh từ', topic: 'Động vật', meaning: 'cá vàng' },
+      { word: 'parrot', ipa: '/ˈpær.ət/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con vẹt' },
+      { word: 'horse', ipa: '/hɔːs/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con ngựa' },
+      { word: 'cow', ipa: '/kaʊ/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con bò' },
+      { word: 'buffalo', ipa: '/ˈbʌf.ə.ləʊ/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con trâu' },
+      { word: 'pig', ipa: '/pɪɡ/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con lợn, con heo' },
+      { word: 'sheep', ipa: '/ʃiːp/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con cừu' },
+      { word: 'goat', ipa: '/ɡəʊt/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con dê' },
+      { word: 'chicken', ipa: '/ˈtʃɪk.ɪn/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con gà' },
+      { word: 'rooster', ipa: '/ˈruː.stər/', pos: 'Danh từ', topic: 'Động vật', meaning: 'gà trống' },
+      { word: 'duck', ipa: '/dʌk/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con vịt' },
+      { word: 'goose', ipa: '/ɡuːs/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con ngỗng' },
+      { word: 'donkey', ipa: '/ˈdɒŋ.ki/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con lừa' },
+      { word: 'lion', ipa: '/ˈlaɪ.ən/', pos: 'Danh từ', topic: 'Động vật', meaning: 'sư tử' },
+      { word: 'tiger', ipa: '/ˈtaɪ.ɡər/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con hổ, con cọp' },
+      { word: 'elephant', ipa: '/ˈel.ɪ.fənt/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con voi' },
+      { word: 'giraffe', ipa: '/dʒɪˈrɑːf/', pos: 'Danh từ', topic: 'Động vật', meaning: 'hươu cao cổ' },
+      { word: 'zebra', ipa: '/ˈzeb.rə/', pos: 'Danh từ', topic: 'Động vật', meaning: 'ngựa vằn' },
+      { word: 'monkey', ipa: '/ˈmʌŋ.ki/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con khỉ' },
+      { word: 'gorilla', ipa: '/ɡəˈrɪl.ə/', pos: 'Danh từ', topic: 'Động vật', meaning: 'khỉ đột' },
+      { word: 'bear', ipa: '/beər/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con gấu' },
+      { word: 'panda', ipa: '/ˈpæn.də/', pos: 'Danh từ', topic: 'Động vật', meaning: 'gấu trúc' },
+      { word: 'wolf', ipa: '/wʊlf/', pos: 'Danh từ', topic: 'Động vật', meaning: 'chó sói' },
+      { word: 'fox', ipa: '/fɒks/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con cáo' },
+      { word: 'deer', ipa: '/dɪər/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con hươu, nai' },
+      { word: 'kangaroo', ipa: '/ˌkæŋ.ɡəˈruː/', pos: 'Danh từ', topic: 'Động vật', meaning: 'chuột túi' },
+      { word: 'koala', ipa: '/kəʊˈɑː.lə/', pos: 'Danh từ', topic: 'Động vật', meaning: 'gấu túi koala' },
+      { word: 'hippo', ipa: '/ˈhɪp.əʊ/', pos: 'Danh từ', topic: 'Động vật', meaning: 'hà mã' },
+      { word: 'rhino', ipa: '/ˈraɪ.nəʊ/', pos: 'Danh từ', topic: 'Động vật', meaning: 'tê giác' },
+      { word: 'camel', ipa: '/ˈkæm.əl/', pos: 'Danh từ', topic: 'Động vật', meaning: 'lạc đà' },
+      { word: 'cheetah', ipa: '/ˈtʃiː.tə/', pos: 'Danh từ', topic: 'Động vật', meaning: 'báo săn' },
+      { word: 'leopard', ipa: '/ˈlep.əd/', pos: 'Danh từ', topic: 'Động vật', meaning: 'báo hoa mai' },
+      { word: 'squirrel', ipa: '/ˈskwɪr.əl/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con sóc' },
+      { word: 'hedgehog', ipa: '/ˈhedʒ.hɒɡ/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con nhím' },
+      { word: 'bat', ipa: '/bæt/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con dơi' },
+      { word: 'whale', ipa: '/weɪl/', pos: 'Danh từ', topic: 'Động vật', meaning: 'cá voi' },
+      { word: 'dolphin', ipa: '/ˈdɒl.fɪn/', pos: 'Danh từ', topic: 'Động vật', meaning: 'cá heo' },
+      { word: 'shark', ipa: '/ʃɑːk/', pos: 'Danh từ', topic: 'Động vật', meaning: 'cá mập' },
+      { word: 'octopus', ipa: '/ˈɒk.tə.pəs/', pos: 'Danh từ', topic: 'Động vật', meaning: 'bạch tuộc' },
+      { word: 'jellyfish', ipa: '/ˈdʒel.i.fɪʃ/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con sứa' },
+      { word: 'crab', ipa: '/kræb/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con cua' },
+      { word: 'shrimp', ipa: '/ʃrɪmp/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con tôm' },
+      { word: 'lobster', ipa: '/ˈlɒb.stər/', pos: 'Danh từ', topic: 'Động vật', meaning: 'tôm hùm' },
+      { word: 'turtle', ipa: '/ˈtɜː.təl/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con rùa' },
+      { word: 'seal', ipa: '/siːl/', pos: 'Danh từ', topic: 'Động vật', meaning: 'hải cẩu' },
+      { word: 'penguin', ipa: '/ˈpeŋ.ɡwɪn/', pos: 'Danh từ', topic: 'Động vật', meaning: 'chim cánh cụt' },
+      { word: 'starfish', ipa: '/ˈstɑː.fɪʃ/', pos: 'Danh từ', topic: 'Động vật', meaning: 'sao biển' },
+      { word: 'eagle', ipa: '/ˈiː.ɡəl/', pos: 'Danh từ', topic: 'Động vật', meaning: 'chim đại bàng' },
+      { word: 'owl', ipa: '/aʊl/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con cú mèo' },
+      { word: 'pigeon', ipa: '/ˈpɪdʒ.ən/', pos: 'Danh từ', topic: 'Động vật', meaning: 'chim bồ câu' },
+      { word: 'swan', ipa: '/swɒn/', pos: 'Danh từ', topic: 'Động vật', meaning: 'thiên nga' },
+      { word: 'peacock', ipa: '/ˈpiː.kɒk/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con công' },
+      { word: 'flamingo', ipa: '/fləˈmɪŋ.ɡəʊ/', pos: 'Danh từ', topic: 'Động vật', meaning: 'chim hồng hạc' },
+      { word: 'crow', ipa: '/krəʊ/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con quạ' },
+      { word: 'sparrow', ipa: '/ˈspær.əʊ/', pos: 'Danh từ', topic: 'Động vật', meaning: 'chim sẻ' },
+      { word: 'snake', ipa: '/sneɪk/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con rắn' },
+      { word: 'crocodile', ipa: '/ˈkrɒk.ə.daɪl/', pos: 'Danh từ', topic: 'Động vật', meaning: 'cá sấu' },
+      { word: 'lizard', ipa: '/ˈlɪz.əd/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con thằn lằn' },
+      { word: 'frog', ipa: '/frɒɡ/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con ếch' },
+      { word: 'chameleon', ipa: '/kəˈmiː.li.ən/', pos: 'Danh từ', topic: 'Động vật', meaning: 'tắc kè hoa' },
+      { word: 'butterfly', ipa: '/ˈbʌt.ə.flaɪ/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con bướm' },
+      { word: 'bee', ipa: '/biː/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con ong' },
+      { word: 'ant', ipa: '/ænt/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con kiến' },
+      { word: 'mosquito', ipa: '/məˈskiː.təʊ/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con muỗi' },
+      { word: 'spider', ipa: '/ˈspaɪ.dər/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con nhện' },
+      { word: 'dragonfly', ipa: '/ˈdræɡ.ən.flaɪ/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con chuồn chuồn' },
+      { word: 'ladybug', ipa: '/ˈleɪ.di.bʌɡ/', pos: 'Danh từ', topic: 'Động vật', meaning: 'bọ rùa' },
+      { word: 'cockroach', ipa: '/ˈkɒk.rəʊtʃ/', pos: 'Danh từ', topic: 'Động vật', meaning: 'con gián' },
+      { word: 'snail', ipa: '/sneɪl/', pos: 'Danh từ', topic: 'Động vật', meaning: 'ốc sên' },
+
+      // Siêu thị & Mua sắm
+      { word: 'supermarket', ipa: '/ˈsuː.pəˌmɑː.kɪt/', pos: 'Danh từ', topic: 'Siêu thị', meaning: 'siêu thị' },
+      { word: 'shopping mall', ipa: '/ˈʃɒp.ɪŋ mɔːl/', pos: 'Danh từ', topic: 'Siêu thị', meaning: 'trung tâm thương mại' },
+      { word: 'cashier', ipa: '/kæʃˈɪər/', pos: 'Danh từ', topic: 'Siêu thị', meaning: 'nhân viên thu ngân' },
+      { word: 'shopping cart', ipa: '/ˈʃɒp.ɪŋ kɑːt/', pos: 'Danh từ', topic: 'Siêu thị', meaning: 'xe đẩy hàng' },
+      { word: 'price tag', ipa: '/praɪs tæɡ/', pos: 'Danh từ', topic: 'Siêu thị', meaning: 'nhãn giá' },
+      { word: 'discount', ipa: '/ˈdɪs.kaʊnt/', pos: 'Danh từ', topic: 'Siêu thị', meaning: 'giảm giá' },
+      { word: 'receipt', ipa: '/rɪˈsiːt/', pos: 'Danh từ', topic: 'Siêu thị', meaning: 'hóa đơn, biên lai' },
+      { word: 'refund', ipa: '/ˈriː.fʌnd/', pos: 'Danh từ', topic: 'Siêu thị', meaning: 'hoàn tiền' },
+      { word: 'warranty', ipa: '/ˈwɒr.ən.ti/', pos: 'Danh từ', topic: 'Siêu thị', meaning: 'bảo hành' },
+      { word: 'fitting room', ipa: '/ˈfɪt.ɪŋ ruːm/', pos: 'Danh từ', topic: 'Siêu thị', meaning: 'phòng thử đồ' },
+      { word: 'delivery', ipa: '/dɪˈlɪv.ər.i/', pos: 'Danh từ', topic: 'Siêu thị', meaning: 'giao hàng' },
+      { word: 'credit card', ipa: '/ˈkred.ɪt kɑːd/', pos: 'Danh từ', topic: 'Siêu thị', meaning: 'thẻ tín dụng' },
+      { word: 'cash', ipa: '/kæʃ/', pos: 'Danh từ', topic: 'Siêu thị', meaning: 'tiền mặt' },
+      { word: 'bargain', ipa: '/ˈbɑː.ɡɪn/', pos: 'Động từ', topic: 'Siêu thị', meaning: 'mặc cả, trả giá' },
+
+      // Máy tính & Công nghệ
+      { word: 'computer', ipa: '/kəmˈpjuː.tər/', pos: 'Danh từ', topic: 'Máy tính', meaning: 'máy tính' },
+      { word: 'laptop', ipa: '/ˈlæp.tɒp/', pos: 'Danh từ', topic: 'Máy tính', meaning: 'máy tính xách tay' },
+      { word: 'keyboard', ipa: '/ˈkiː.bɔːd/', pos: 'Danh từ', topic: 'Máy tính', meaning: 'bàn phím' },
+      { word: 'screen', ipa: '/skriːn/', pos: 'Danh từ', topic: 'Máy tính', meaning: 'màn hình' },
+      { word: 'charger', ipa: '/ˈtʃɑː.dʒər/', pos: 'Danh từ', topic: 'Máy tính', meaning: 'cục sạc' },
+      { word: 'battery', ipa: '/ˈbæt.ər.i/', pos: 'Danh từ', topic: 'Máy tính', meaning: 'pin' },
+      { word: 'browser', ipa: '/ˈbraʊ.zər/', pos: 'Danh từ', topic: 'Máy tính', meaning: 'trình duyệt web' },
+      { word: 'software', ipa: '/ˈsɒft.weər/', pos: 'Danh từ', topic: 'Máy tính', meaning: 'phần mềm' },
+      { word: 'password', ipa: '/ˈpɑːs.wɜːd/', pos: 'Danh từ', topic: 'Máy tính', meaning: 'mật khẩu' },
+      { word: 'database', ipa: '/ˈdeɪ.tə.beɪs/', pos: 'Danh từ', topic: 'Máy tính', meaning: 'cơ sở dữ liệu' },
+      { word: 'server', ipa: '/ˈsɜː.vər/', pos: 'Danh từ', topic: 'Máy tính', meaning: 'máy chủ' },
+      { word: 'backup', ipa: '/ˈbæk.ʌp/', pos: 'Danh từ', topic: 'Máy tính', meaning: 'sao lưu dữ liệu' }
+    ];
+
+    // =========================================================================
+    // 2B. KHO TỪ VỰNG PHÂN LOẠI THEO TỪ LOẠI
+    // =========================================================================
+    const BASE_VOCAB = [
+      // ==================== CHỦ TỪ / ĐẠI TỪ (24) ====================
+      { word: 'I', ipa: '/aɪ/', pos: 'Chủ từ / Đại từ', topic: 'Giao tiếp', meaning: 'tôi' },
+      { word: 'you', ipa: '/juː/', pos: 'Chủ từ / Đại từ', topic: 'Giao tiếp', meaning: 'bạn, các bạn' },
+      { word: 'we', ipa: '/wiː/', pos: 'Chủ từ / Đại từ', topic: 'Giao tiếp', meaning: 'chúng tôi, chúng ta' },
+      { word: 'they', ipa: '/ðeɪ/', pos: 'Chủ từ / Đại từ', topic: 'Giao tiếp', meaning: 'họ, chúng' },
+      { word: 'he', ipa: '/hiː/', pos: 'Chủ từ / Đại từ', topic: 'Giao tiếp', meaning: 'anh ấy, ông ấy' },
+      { word: 'she', ipa: '/ʃiː/', pos: 'Chủ từ / Đại từ', topic: 'Giao tiếp', meaning: 'cô ấy, bà ấy' },
+      { word: 'it', ipa: '/ɪt/', pos: 'Chủ từ / Đại từ', topic: 'Giao tiếp', meaning: 'nó' },
+      { word: 'me', ipa: '/miː/', pos: 'Chủ từ / Đại từ', topic: 'Giao tiếp', meaning: 'tôi (tân ngữ)' },
+      { word: 'him', ipa: '/hɪm/', pos: 'Chủ từ / Đại từ', topic: 'Giao tiếp', meaning: 'anh ấy (tân ngữ)' },
+      { word: 'her', ipa: '/hɜːr/', pos: 'Chủ từ / Đại từ', topic: 'Giao tiếp', meaning: 'cô ấy (tân ngữ / sở hữu)' },
+      { word: 'us', ipa: '/ʌs/', pos: 'Chủ từ / Đại từ', topic: 'Giao tiếp', meaning: 'chúng tôi (tân ngữ)' },
+      { word: 'them', ipa: '/ðem/', pos: 'Chủ từ / Đại từ', topic: 'Giao tiếp', meaning: 'họ (tân ngữ)' },
+      { word: 'myself', ipa: '/maɪˈself/', pos: 'Chủ từ / Đại từ', topic: 'Giao tiếp', meaning: 'chính tôi' },
+      { word: 'yourself', ipa: '/jɔːˈself/', pos: 'Chủ từ / Đại từ', topic: 'Giao tiếp', meaning: 'chính bạn' },
+      { word: 'themselves', ipa: '/ðəmˈselvz/', pos: 'Chủ từ / Đại từ', topic: 'Gia đình & Xã hội', meaning: 'chính họ' },
+      { word: 'everyone', ipa: '/ˈev.ri.wʌn/', pos: 'Chủ từ / Đại từ', topic: 'Giao tiếp', meaning: 'mọi người' },
+      { word: 'someone', ipa: '/ˈsʌm.wʌn/', pos: 'Chủ từ / Đại từ', topic: 'Đời sống', meaning: 'ai đó' },
+      { word: 'anyone', ipa: '/ˈen.i.wʌn/', pos: 'Chủ từ / Đại từ', topic: 'Giao tiếp', meaning: 'bất kỳ ai' },
+      { word: 'nobody', ipa: '/ˈnəʊ.bə.di/', pos: 'Chủ từ / Đại từ', topic: 'Giao tiếp', meaning: 'không ai cả' },
+      { word: 'everything', ipa: '/ˈev.ri.θɪŋ/', pos: 'Chủ từ / Đại từ', topic: 'Đời sống', meaning: 'mọi thứ' },
+      { word: 'something', ipa: '/ˈsʌm.θɪŋ/', pos: 'Chủ từ / Đại từ', topic: 'Đời sống', meaning: 'điều gì đó, thứ gì đó' },
+      { word: 'nothing', ipa: '/ˈnʌθ.ɪŋ/', pos: 'Chủ từ / Đại từ', topic: 'Đời sống', meaning: 'không có gì' },
+      { word: 'this', ipa: '/ðɪs/', pos: 'Chủ từ / Đại từ', topic: 'Giao tiếp', meaning: 'cái này, điều này' },
+      { word: 'those', ipa: '/ðəʊz/', pos: 'Chủ từ / Đại từ', topic: 'Giao tiếp', meaning: 'những cái kia' },
+
+      // ==================== DANH TỪ (96) ====================
+      // Đời sống
+      { word: 'time', ipa: '/taɪm/', pos: 'Danh từ', topic: 'Đời sống', meaning: 'thời gian' },
+      { word: 'habit', ipa: '/ˈhæb.ɪt/', pos: 'Danh từ', topic: 'Đời sống', meaning: 'thói quen' },
+      { word: 'morning', ipa: '/ˈmɔː.nɪŋ/', pos: 'Danh từ', topic: 'Đời sống', meaning: 'buổi sáng' },
+      { word: 'weekend', ipa: '/ˌwiːkˈend/', pos: 'Danh từ', topic: 'Đời sống', meaning: 'cuối tuần' },
+      { word: 'schedule', ipa: '/ˈʃedʒ.uːl/', pos: 'Danh từ', topic: 'Đời sống', meaning: 'lịch trình' },
+      { word: 'routine', ipa: '/ruːˈtiːn/', pos: 'Danh từ', topic: 'Đời sống', meaning: 'lịch sinh hoạt hằng ngày' },
+      { word: 'apartment', ipa: '/əˈpɑːt.mənt/', pos: 'Danh từ', topic: 'Đời sống', meaning: 'căn hộ' },
+      { word: 'traffic', ipa: '/ˈtræf.ɪk/', pos: 'Danh từ', topic: 'Đời sống', meaning: 'giao thông' },
+      // Giao tiếp
+      { word: 'friend', ipa: '/frend/', pos: 'Danh từ', topic: 'Giao tiếp', meaning: 'bạn bè' },
+      { word: 'question', ipa: '/ˈkwes.tʃən/', pos: 'Danh từ', topic: 'Giao tiếp', meaning: 'câu hỏi' },
+      { word: 'answer', ipa: '/ˈɑːn.sər/', pos: 'Danh từ', topic: 'Giao tiếp', meaning: 'câu trả lời' },
+      { word: 'opinion', ipa: '/əˈpɪn.jən/', pos: 'Danh từ', topic: 'Giao tiếp', meaning: 'ý kiến' },
+      { word: 'advice', ipa: '/ədˈvaɪs/', pos: 'Danh từ', topic: 'Giao tiếp', meaning: 'lời khuyên' },
+      { word: 'conversation', ipa: '/ˌkɒn.vəˈseɪ.ʃən/', pos: 'Danh từ', topic: 'Giao tiếp', meaning: 'cuộc trò chuyện' },
+      { word: 'message', ipa: '/ˈmes.ɪdʒ/', pos: 'Danh từ', topic: 'Giao tiếp', meaning: 'tin nhắn, thông điệp' },
+      { word: 'promise', ipa: '/ˈprɒm.ɪs/', pos: 'Danh từ', topic: 'Giao tiếp', meaning: 'lời hứa' },
+      // Công việc & IT
+      { word: 'project', ipa: '/ˈprɒdʒ.ekt/', pos: 'Danh từ', topic: 'Công việc & IT', meaning: 'dự án' },
+      { word: 'deadline', ipa: '/ˈded.laɪn/', pos: 'Danh từ', topic: 'Công việc & IT', meaning: 'hạn chót' },
+      { word: 'meeting', ipa: '/ˈmiː.tɪŋ/', pos: 'Danh từ', topic: 'Công việc & IT', meaning: 'cuộc họp' },
+      { word: 'solution', ipa: '/səˈluː.ʃən/', pos: 'Danh từ', topic: 'Công việc & IT', meaning: 'giải pháp' },
+      { word: 'experience', ipa: '/ɪkˈspɪə.ri.əns/', pos: 'Danh từ', topic: 'Công việc & IT', meaning: 'kinh nghiệm' },
+      { word: 'colleague', ipa: '/ˈkɒl.iːɡ/', pos: 'Danh từ', topic: 'Công việc & IT', meaning: 'đồng nghiệp' },
+      { word: 'manager', ipa: '/ˈmæn.ɪ.dʒər/', pos: 'Danh từ', topic: 'Công việc & IT', meaning: 'quản lý' },
+      { word: 'task', ipa: '/tɑːsk/', pos: 'Danh từ', topic: 'Công việc & IT', meaning: 'nhiệm vụ, đầu việc' },
+      { word: 'salary', ipa: '/ˈsæl.ər.i/', pos: 'Danh từ', topic: 'Công việc & IT', meaning: 'tiền lương' },
+      { word: 'report', ipa: '/rɪˈpɔːt/', pos: 'Danh từ', topic: 'Công việc & IT', meaning: 'báo cáo' },
+      // Công nghệ & Mạng
+      { word: 'software', ipa: '/ˈsɒft.weər/', pos: 'Danh từ', topic: 'Công nghệ & Mạng', meaning: 'phần mềm' },
+      { word: 'database', ipa: '/ˈdeɪ.tə.beɪs/', pos: 'Danh từ', topic: 'Công nghệ & Mạng', meaning: 'cơ sở dữ liệu' },
+      { word: 'password', ipa: '/ˈpɑːs.wɜːd/', pos: 'Danh từ', topic: 'Công nghệ & Mạng', meaning: 'mật khẩu' },
+      { word: 'account', ipa: '/əˈkaʊnt/', pos: 'Danh từ', topic: 'Công nghệ & Mạng', meaning: 'tài khoản' },
+      { word: 'network', ipa: '/ˈnet.wɜːk/', pos: 'Danh từ', topic: 'Công nghệ & Mạng', meaning: 'mạng lưới' },
+      { word: 'device', ipa: '/dɪˈvaɪs/', pos: 'Danh từ', topic: 'Công nghệ & Mạng', meaning: 'thiết bị' },
+      { word: 'feature', ipa: '/ˈfiː.tʃər/', pos: 'Danh từ', topic: 'Công nghệ & Mạng', meaning: 'tính năng' },
+      { word: 'security', ipa: '/sɪˈkjʊə.rə.ti/', pos: 'Danh từ', topic: 'Công nghệ & Mạng', meaning: 'bảo mật, an ninh' },
+      // Du lịch
+      { word: 'ticket', ipa: '/ˈtɪk.ɪt/', pos: 'Danh từ', topic: 'Du lịch', meaning: 'vé (máy bay, tàu)' },
+      { word: 'airport', ipa: '/ˈeə.pɔːt/', pos: 'Danh từ', topic: 'Du lịch', meaning: 'sân bay' },
+      { word: 'hotel', ipa: '/həʊˈtel/', pos: 'Danh từ', topic: 'Du lịch', meaning: 'khách sạn' },
+      { word: 'luggage', ipa: '/ˈlʌɡ.ɪdʒ/', pos: 'Danh từ', topic: 'Du lịch', meaning: 'hành lý' },
+      { word: 'passport', ipa: '/ˈpɑːs.pɔːt/', pos: 'Danh từ', topic: 'Du lịch', meaning: 'hộ chiếu' },
+      { word: 'destination', ipa: '/ˌdes.tɪˈneɪ.ʃən/', pos: 'Danh từ', topic: 'Du lịch', meaning: 'điểm đến' },
+      { word: 'flight', ipa: '/flaɪt/', pos: 'Danh từ', topic: 'Du lịch', meaning: 'chuyến bay' },
+      { word: 'map', ipa: '/mæp/', pos: 'Danh từ', topic: 'Du lịch', meaning: 'bản đồ' },
+      // Học tập
+      { word: 'knowledge', ipa: '/ˈnɒl.ɪdʒ/', pos: 'Danh từ', topic: 'Học tập', meaning: 'kiến thức' },
+      { word: 'skill', ipa: '/skɪl/', pos: 'Danh từ', topic: 'Học tập', meaning: 'kỹ năng' },
+      { word: 'mistake', ipa: '/mɪˈsteɪk/', pos: 'Danh từ', topic: 'Học tập', meaning: 'lỗi sai' },
+      { word: 'goal', ipa: '/ɡəʊl/', pos: 'Danh từ', topic: 'Học tập', meaning: 'mục tiêu' },
+      { word: 'lesson', ipa: '/ˈles.ən/', pos: 'Danh từ', topic: 'Học tập', meaning: 'bài học' },
+      { word: 'exam', ipa: '/ɪɡˈzæm/', pos: 'Danh từ', topic: 'Học tập', meaning: 'kỳ thi' },
+      { word: 'result', ipa: '/rɪˈzʌlt/', pos: 'Danh từ', topic: 'Học tập', meaning: 'kết quả' },
+      { word: 'effort', ipa: '/ˈef.ət/', pos: 'Danh từ', topic: 'Học tập', meaning: 'nỗ lực' },
+      // Ẩm thực & Ăn uống
+      { word: 'coffee', ipa: '/ˈkɒf.i/', pos: 'Danh từ', topic: 'Ẩm thực & Ăn uống', meaning: 'cà phê' },
+      { word: 'breakfast', ipa: '/ˈbrek.fəst/', pos: 'Danh từ', topic: 'Ẩm thực & Ăn uống', meaning: 'bữa sáng' },
+      { word: 'dinner', ipa: '/ˈdɪn.ər/', pos: 'Danh từ', topic: 'Ẩm thực & Ăn uống', meaning: 'bữa tối' },
+      { word: 'restaurant', ipa: '/ˈres.trɒnt/', pos: 'Danh từ', topic: 'Ẩm thực & Ăn uống', meaning: 'nhà hàng' },
+      { word: 'menu', ipa: '/ˈmen.juː/', pos: 'Danh từ', topic: 'Ẩm thực & Ăn uống', meaning: 'thực đơn' },
+      { word: 'ingredient', ipa: '/ɪnˈɡriː.di.ənt/', pos: 'Danh từ', topic: 'Ẩm thực & Ăn uống', meaning: 'nguyên liệu' },
+      { word: 'flavor', ipa: '/ˈfleɪ.vər/', pos: 'Danh từ', topic: 'Ẩm thực & Ăn uống', meaning: 'hương vị' },
+      { word: 'recipe', ipa: '/ˈres.ɪ.pi/', pos: 'Danh từ', topic: 'Ẩm thực & Ăn uống', meaning: 'công thức nấu ăn' },
+      // Sức khỏe & Thể thao
+      { word: 'health', ipa: '/helθ/', pos: 'Danh từ', topic: 'Sức khỏe & Thể thao', meaning: 'sức khỏe' },
+      { word: 'exercise', ipa: '/ˈek.sə.saɪz/', pos: 'Danh từ', topic: 'Sức khỏe & Thể thao', meaning: 'bài tập thể dục' },
+      { word: 'energy', ipa: '/ˈen.ə.dʒi/', pos: 'Danh từ', topic: 'Sức khỏe & Thể thao', meaning: 'năng lượng' },
+      { word: 'sleep', ipa: '/sliːp/', pos: 'Danh từ', topic: 'Sức khỏe & Thể thao', meaning: 'giấc ngủ' },
+      { word: 'medicine', ipa: '/ˈmed.ɪ.sən/', pos: 'Danh từ', topic: 'Sức khỏe & Thể thao', meaning: 'thuốc' },
+      { word: 'doctor', ipa: '/ˈdɒk.tər/', pos: 'Danh từ', topic: 'Sức khỏe & Thể thao', meaning: 'bác sĩ' },
+      { word: 'diet', ipa: '/ˈdaɪ.ət/', pos: 'Danh từ', topic: 'Sức khỏe & Thể thao', meaning: 'chế độ ăn uống' },
+      { word: 'stress', ipa: '/stres/', pos: 'Danh từ', topic: 'Sức khỏe & Thể thao', meaning: 'căng thẳng' },
+      // Mua sắm & Tài chính
+      { word: 'price', ipa: '/praɪs/', pos: 'Danh từ', topic: 'Mua sắm & Tài chính', meaning: 'giá cả' },
+      { word: 'discount', ipa: '/ˈdɪs.kaʊnt/', pos: 'Danh từ', topic: 'Mua sắm & Tài chính', meaning: 'giảm giá' },
+      { word: 'budget', ipa: '/ˈbʌdʒ.ɪt/', pos: 'Danh từ', topic: 'Mua sắm & Tài chính', meaning: 'ngân sách' },
+      { word: 'receipt', ipa: '/rɪˈsiːt/', pos: 'Danh từ', topic: 'Mua sắm & Tài chính', meaning: 'hóa đơn, biên lai' },
+      { word: 'quality', ipa: '/ˈkwɒl.ə.ti/', pos: 'Danh từ', topic: 'Mua sắm & Tài chính', meaning: 'chất lượng' },
+      { word: 'customer', ipa: '/ˈkʌs.tə.mər/', pos: 'Danh từ', topic: 'Mua sắm & Tài chính', meaning: 'khách hàng' },
+      { word: 'wallet', ipa: '/ˈwɒl.ɪt/', pos: 'Danh từ', topic: 'Mua sắm & Tài chính', meaning: 'ví tiền' },
+      { word: 'savings', ipa: '/ˈseɪ.vɪŋz/', pos: 'Danh từ', topic: 'Mua sắm & Tài chính', meaning: 'tiền tiết kiệm' },
+      // Gia đình & Xã hội
+      { word: 'family', ipa: '/ˈfæm.əl.i/', pos: 'Danh từ', topic: 'Gia đình & Xã hội', meaning: 'gia đình' },
+      { word: 'parents', ipa: '/ˈpeə.rənts/', pos: 'Danh từ', topic: 'Gia đình & Xã hội', meaning: 'bố mẹ' },
+      { word: 'neighbor', ipa: '/ˈneɪ.bər/', pos: 'Danh từ', topic: 'Gia đình & Xã hội', meaning: 'hàng xóm' },
+      { word: 'community', ipa: '/kəˈmjuː.nə.ti/', pos: 'Danh từ', topic: 'Gia đình & Xã hội', meaning: 'cộng đồng' },
+      { word: 'relationship', ipa: '/rɪˈleɪ.ʃən.ʃɪp/', pos: 'Danh từ', topic: 'Gia đình & Xã hội', meaning: 'mối quan hệ' },
+      { word: 'culture', ipa: '/ˈkʌl.tʃər/', pos: 'Danh từ', topic: 'Gia đình & Xã hội', meaning: 'văn hóa' },
+      { word: 'tradition', ipa: '/trəˈdɪʃ.ən/', pos: 'Danh từ', topic: 'Gia đình & Xã hội', meaning: 'truyền thống' },
+      { word: 'society', ipa: '/səˈsaɪ.ə.ti/', pos: 'Danh từ', topic: 'Gia đình & Xã hội', meaning: 'xã hội' },
+      // Cảm xúc
+      { word: 'feeling', ipa: '/ˈfiː.lɪŋ/', pos: 'Danh từ', topic: 'Cảm xúc', meaning: 'cảm xúc, cảm giác' },
+      { word: 'mood', ipa: '/muːd/', pos: 'Danh từ', topic: 'Cảm xúc', meaning: 'tâm trạng' },
+      { word: 'happiness', ipa: '/ˈhæp.i.nəs/', pos: 'Danh từ', topic: 'Cảm xúc', meaning: 'niềm hạnh phúc' },
+      { word: 'patience', ipa: '/ˈpeɪ.ʃəns/', pos: 'Danh từ', topic: 'Cảm xúc', meaning: 'sự kiên nhẫn' },
+      { word: 'confidence', ipa: '/ˈkɒn.fɪ.dəns/', pos: 'Danh từ', topic: 'Cảm xúc', meaning: 'sự tự tin' },
+      { word: 'hope', ipa: '/həʊp/', pos: 'Danh từ', topic: 'Cảm xúc', meaning: 'hy vọng' },
+      // Thiên nhiên & Thời tiết
+      { word: 'weather', ipa: '/ˈweð.ər/', pos: 'Danh từ', topic: 'Thiên nhiên & Thời tiết', meaning: 'thời tiết' },
+      { word: 'sunlight', ipa: '/ˈsʌn.laɪt/', pos: 'Danh từ', topic: 'Thiên nhiên & Thời tiết', meaning: 'ánh nắng mặt trời' },
+      { word: 'storm', ipa: '/stɔːm/', pos: 'Danh từ', topic: 'Thiên nhiên & Thời tiết', meaning: 'cơn bão' },
+      { word: 'temperature', ipa: '/ˈtem.prə.tʃər/', pos: 'Danh từ', topic: 'Thiên nhiên & Thời tiết', meaning: 'nhiệt độ' },
+      { word: 'environment', ipa: '/ɪnˈvaɪ.rən.mənt/', pos: 'Danh từ', topic: 'Thiên nhiên & Thời tiết', meaning: 'môi trường' },
+      { word: 'mountain', ipa: '/ˈmaʊn.tɪn/', pos: 'Danh từ', topic: 'Thiên nhiên & Thời tiết', meaning: 'ngọn núi' },
+      { word: 'ocean', ipa: '/ˈəʊ.ʃən/', pos: 'Danh từ', topic: 'Thiên nhiên & Thời tiết', meaning: 'đại dương' },
+      { word: 'season', ipa: '/ˈsiː.zən/', pos: 'Danh từ', topic: 'Thiên nhiên & Thời tiết', meaning: 'mùa trong năm' },
+
+      // ==================== ĐỘNG TỪ (78) ====================
+      // Công việc & IT
+      { word: 'work', ipa: '/wɜːk/', pos: 'Động từ', topic: 'Công việc & IT', meaning: 'làm việc' },
+      { word: 'build', ipa: '/bɪld/', pos: 'Động từ', topic: 'Công việc & IT', meaning: 'xây dựng' },
+      { word: 'fix', ipa: '/fɪks/', pos: 'Động từ', topic: 'Công việc & IT', meaning: 'sửa chữa, sửa lỗi' },
+      { word: 'finish', ipa: '/ˈfɪn.ɪʃ/', pos: 'Động từ', topic: 'Công việc & IT', meaning: 'hoàn thành' },
+      { word: 'manage', ipa: '/ˈmæn.ɪdʒ/', pos: 'Động từ', topic: 'Công việc & IT', meaning: 'quản lý, xoay xở' },
+      { word: 'create', ipa: '/kriˈeɪt/', pos: 'Động từ', topic: 'Công việc & IT', meaning: 'tạo ra' },
+      { word: 'design', ipa: '/dɪˈzaɪn/', pos: 'Động từ', topic: 'Công việc & IT', meaning: 'thiết kế' },
+      { word: 'solve', ipa: '/sɒlv/', pos: 'Động từ', topic: 'Công việc & IT', meaning: 'giải quyết' },
+      { word: 'plan', ipa: '/plæn/', pos: 'Động từ', topic: 'Công việc & IT', meaning: 'lên kế hoạch' },
+      { word: 'organize', ipa: '/ˈɔː.ɡə.naɪz/', pos: 'Động từ', topic: 'Công việc & IT', meaning: 'tổ chức, sắp xếp' },
+      // Công nghệ & Mạng
+      { word: 'download', ipa: '/ˌdaʊnˈləʊd/', pos: 'Động từ', topic: 'Công nghệ & Mạng', meaning: 'tải xuống' },
+      { word: 'upload', ipa: '/ʌpˈləʊd/', pos: 'Động từ', topic: 'Công nghệ & Mạng', meaning: 'tải lên' },
+      { word: 'connect', ipa: '/kəˈnekt/', pos: 'Động từ', topic: 'Công nghệ & Mạng', meaning: 'kết nối' },
+      { word: 'update', ipa: '/ʌpˈdeɪt/', pos: 'Động từ', topic: 'Công nghệ & Mạng', meaning: 'cập nhật' },
+      { word: 'protect', ipa: '/prəˈtekt/', pos: 'Động từ', topic: 'Công nghệ & Mạng', meaning: 'bảo vệ' },
+      { word: 'search', ipa: '/sɜːtʃ/', pos: 'Động từ', topic: 'Công nghệ & Mạng', meaning: 'tìm kiếm' },
+      // Học tập
+      { word: 'improve', ipa: '/ɪmˈpruːv/', pos: 'Động từ', topic: 'Học tập', meaning: 'cải thiện' },
+      { word: 'learn', ipa: '/lɜːn/', pos: 'Động từ', topic: 'Học tập', meaning: 'học' },
+      { word: 'practice', ipa: '/ˈpræk.tɪs/', pos: 'Động từ', topic: 'Học tập', meaning: 'luyện tập' },
+      { word: 'remember', ipa: '/rɪˈmem.bər/', pos: 'Động từ', topic: 'Học tập', meaning: 'nhớ' },
+      { word: 'forget', ipa: '/fəˈɡet/', pos: 'Động từ', topic: 'Học tập', meaning: 'quên' },
+      { word: 'understand', ipa: '/ˌʌn.dəˈstænd/', pos: 'Động từ', topic: 'Học tập', meaning: 'hiểu' },
+      { word: 'focus', ipa: '/ˈfəʊ.kəs/', pos: 'Động từ', topic: 'Học tập', meaning: 'tập trung' },
+      { word: 'review', ipa: '/rɪˈvjuː/', pos: 'Động từ', topic: 'Học tập', meaning: 'ôn tập, xem lại' },
+      { word: 'compare', ipa: '/kəmˈpeər/', pos: 'Động từ', topic: 'Học tập', meaning: 'so sánh' },
+      { word: 'achieve', ipa: '/əˈtʃiːv/', pos: 'Động từ', topic: 'Học tập', meaning: 'đạt được' },
+      // Giao tiếp
+      { word: 'explain', ipa: '/ɪkˈspleɪn/', pos: 'Động từ', topic: 'Giao tiếp', meaning: 'giải thích' },
+      { word: 'agree', ipa: '/əˈɡriː/', pos: 'Động từ', topic: 'Giao tiếp', meaning: 'đồng ý' },
+      { word: 'disagree', ipa: '/ˌdɪs.əˈɡriː/', pos: 'Động từ', topic: 'Giao tiếp', meaning: 'không đồng ý' },
+      { word: 'ask', ipa: '/ɑːsk/', pos: 'Động từ', topic: 'Giao tiếp', meaning: 'hỏi, yêu cầu' },
+      { word: 'share', ipa: '/ʃeər/', pos: 'Động từ', topic: 'Giao tiếp', meaning: 'chia sẻ' },
+      { word: 'discuss', ipa: '/dɪˈskʌs/', pos: 'Động từ', topic: 'Giao tiếp', meaning: 'thảo luận' },
+      { word: 'suggest', ipa: '/səˈdʒest/', pos: 'Động từ', topic: 'Giao tiếp', meaning: 'đề xuất, gợi ý' },
+      { word: 'invite', ipa: '/ɪnˈvaɪt/', pos: 'Động từ', topic: 'Giao tiếp', meaning: 'mời' },
+      { word: 'apologize', ipa: '/əˈpɒl.ə.dʒaɪz/', pos: 'Động từ', topic: 'Giao tiếp', meaning: 'xin lỗi' },
+      { word: 'listen', ipa: '/ˈlɪs.ən/', pos: 'Động từ', topic: 'Giao tiếp', meaning: 'lắng nghe' },
+      // Đời sống
+      { word: 'prepare', ipa: '/prɪˈpeər/', pos: 'Động từ', topic: 'Đời sống', meaning: 'chuẩn bị' },
+      { word: 'choose', ipa: '/tʃuːz/', pos: 'Động từ', topic: 'Đời sống', meaning: 'lựa chọn' },
+      { word: 'decide', ipa: '/dɪˈsaɪd/', pos: 'Động từ', topic: 'Đời sống', meaning: 'quyết định' },
+      { word: 'change', ipa: '/tʃeɪndʒ/', pos: 'Động từ', topic: 'Đời sống', meaning: 'thay đổi' },
+      { word: 'continue', ipa: '/kənˈtɪn.juː/', pos: 'Động từ', topic: 'Đời sống', meaning: 'tiếp tục' },
+      { word: 'wait', ipa: '/weɪt/', pos: 'Động từ', topic: 'Đời sống', meaning: 'chờ đợi' },
+      { word: 'check', ipa: '/tʃek/', pos: 'Động từ', topic: 'Đời sống', meaning: 'kiểm tra' },
+      { word: 'wake up', ipa: '/weɪk ʌp/', pos: 'Động từ', topic: 'Đời sống', meaning: 'thức dậy' },
+      // Du lịch
+      { word: 'travel', ipa: '/ˈtræv.əl/', pos: 'Động từ', topic: 'Du lịch', meaning: 'đi du lịch, di chuyển' },
+      { word: 'book', ipa: '/bʊk/', pos: 'Động từ', topic: 'Du lịch', meaning: 'đặt trước (vé, phòng)' },
+      { word: 'arrive', ipa: '/əˈraɪv/', pos: 'Động từ', topic: 'Du lịch', meaning: 'đến nơi' },
+      { word: 'explore', ipa: '/ɪkˈsplɔːr/', pos: 'Động từ', topic: 'Du lịch', meaning: 'khám phá' },
+      { word: 'pack', ipa: '/pæk/', pos: 'Động từ', topic: 'Du lịch', meaning: 'đóng gói hành lý' },
+      { word: 'visit', ipa: '/ˈvɪz.ɪt/', pos: 'Động từ', topic: 'Du lịch', meaning: 'ghé thăm' },
+      // Ẩm thực & Ăn uống
+      { word: 'cook', ipa: '/kʊk/', pos: 'Động từ', topic: 'Ẩm thực & Ăn uống', meaning: 'nấu ăn' },
+      { word: 'order', ipa: '/ˈɔː.dər/', pos: 'Động từ', topic: 'Ẩm thực & Ăn uống', meaning: 'gọi món, đặt hàng' },
+      { word: 'taste', ipa: '/teɪst/', pos: 'Động từ', topic: 'Ẩm thực & Ăn uống', meaning: 'nếm, có vị' },
+      { word: 'drink', ipa: '/drɪŋk/', pos: 'Động từ', topic: 'Ẩm thực & Ăn uống', meaning: 'uống' },
+      { word: 'serve', ipa: '/sɜːv/', pos: 'Động từ', topic: 'Ẩm thực & Ăn uống', meaning: 'phục vụ' },
+      // Sức khỏe & Thể thao
+      { word: 'recover', ipa: '/rɪˈkʌv.ər/', pos: 'Động từ', topic: 'Sức khỏe & Thể thao', meaning: 'hồi phục' },
+      { word: 'breathe', ipa: '/briːð/', pos: 'Động từ', topic: 'Sức khỏe & Thể thao', meaning: 'hít thở' },
+      { word: 'stretch', ipa: '/stretʃ/', pos: 'Động từ', topic: 'Sức khỏe & Thể thao', meaning: 'giãn cơ' },
+      { word: 'relax', ipa: '/rɪˈlæks/', pos: 'Động từ', topic: 'Sức khỏe & Thể thao', meaning: 'thư giãn' },
+      { word: 'avoid', ipa: '/əˈvɔɪd/', pos: 'Động từ', topic: 'Sức khỏe & Thể thao', meaning: 'tránh né' },
+      // Mua sắm & Tài chính
+      { word: 'buy', ipa: '/baɪ/', pos: 'Động từ', topic: 'Mua sắm & Tài chính', meaning: 'mua' },
+      { word: 'sell', ipa: '/sel/', pos: 'Động từ', topic: 'Mua sắm & Tài chính', meaning: 'bán' },
+      { word: 'spend', ipa: '/spend/', pos: 'Động từ', topic: 'Mua sắm & Tài chính', meaning: 'chi tiêu, dành (thời gian)' },
+      { word: 'save', ipa: '/seɪv/', pos: 'Động từ', topic: 'Mua sắm & Tài chính', meaning: 'tiết kiệm, lưu lại' },
+      { word: 'afford', ipa: '/əˈfɔːd/', pos: 'Động từ', topic: 'Mua sắm & Tài chính', meaning: 'đủ khả năng chi trả' },
+      { word: 'pay', ipa: '/peɪ/', pos: 'Động từ', topic: 'Mua sắm & Tài chính', meaning: 'thanh toán, trả tiền' },
+      // Gia đình & Xã hội
+      { word: 'support', ipa: '/səˈpɔːt/', pos: 'Động từ', topic: 'Gia đình & Xã hội', meaning: 'ủng hộ, hỗ trợ' },
+      { word: 'respect', ipa: '/rɪˈspekt/', pos: 'Động từ', topic: 'Gia đình & Xã hội', meaning: 'tôn trọng' },
+      { word: 'care', ipa: '/keər/', pos: 'Động từ', topic: 'Gia đình & Xã hội', meaning: 'quan tâm, chăm sóc' },
+      { word: 'trust', ipa: '/trʌst/', pos: 'Động từ', topic: 'Gia đình & Xã hội', meaning: 'tin tưởng' },
+      // Cảm xúc
+      { word: 'enjoy', ipa: '/ɪnˈdʒɔɪ/', pos: 'Động từ', topic: 'Cảm xúc', meaning: 'tận hưởng, thích thú' },
+      { word: 'worry', ipa: '/ˈwʌr.i/', pos: 'Động từ', topic: 'Cảm xúc', meaning: 'lo lắng' },
+      { word: 'prefer', ipa: '/prɪˈfɜːr/', pos: 'Động từ', topic: 'Cảm xúc', meaning: 'thích hơn' },
+      { word: 'appreciate', ipa: '/əˈpriː.ʃi.eɪt/', pos: 'Động từ', topic: 'Cảm xúc', meaning: 'trân trọng, cảm kích' },
+      { word: 'regret', ipa: '/rɪˈɡret/', pos: 'Động từ', topic: 'Cảm xúc', meaning: 'hối tiếc' },
+      // Thiên nhiên & Thời tiết
+      { word: 'rain', ipa: '/reɪn/', pos: 'Động từ', topic: 'Thiên nhiên & Thời tiết', meaning: 'mưa' },
+      { word: 'shine', ipa: '/ʃaɪn/', pos: 'Động từ', topic: 'Thiên nhiên & Thời tiết', meaning: 'tỏa sáng, chiếu nắng' },
+      { word: 'grow', ipa: '/ɡrəʊ/', pos: 'Động từ', topic: 'Thiên nhiên & Thời tiết', meaning: 'phát triển, lớn lên, trồng' },
+
+      // ==================== TÍNH TỪ (68) ====================
+      // Công việc & IT
+      { word: 'simple', ipa: '/ˈsɪm.pəl/', pos: 'Tính từ', topic: 'Công việc & IT', meaning: 'đơn giản' },
+      { word: 'important', ipa: '/ɪmˈpɔː.tənt/', pos: 'Tính từ', topic: 'Công việc & IT', meaning: 'quan trọng' },
+      { word: 'effective', ipa: '/ɪˈfek.tɪv/', pos: 'Tính từ', topic: 'Công việc & IT', meaning: 'hiệu quả' },
+      { word: 'reliable', ipa: '/rɪˈlaɪ.ə.bəl/', pos: 'Tính từ', topic: 'Công việc & IT', meaning: 'đáng tin cậy' },
+      { word: 'flexible', ipa: '/ˈflek.sə.bəl/', pos: 'Tính từ', topic: 'Công việc & IT', meaning: 'linh hoạt' },
+      { word: 'urgent', ipa: '/ˈɜː.dʒənt/', pos: 'Tính từ', topic: 'Công việc & IT', meaning: 'khẩn cấp' },
+      { word: 'professional', ipa: '/prəˈfeʃ.ən.əl/', pos: 'Tính từ', topic: 'Công việc & IT', meaning: 'chuyên nghiệp' },
+      // Công nghệ & Mạng
+      { word: 'modern', ipa: '/ˈmɒd.ən/', pos: 'Tính từ', topic: 'Công nghệ & Mạng', meaning: 'hiện đại' },
+      { word: 'automatic', ipa: '/ˌɔː.təˈmæt.ɪk/', pos: 'Tính từ', topic: 'Công nghệ & Mạng', meaning: 'tự động' },
+      { word: 'secure', ipa: '/sɪˈkjʊər/', pos: 'Tính từ', topic: 'Công nghệ & Mạng', meaning: 'an toàn, bảo mật' },
+      { word: 'digital', ipa: '/ˈdɪdʒ.ɪ.təl/', pos: 'Tính từ', topic: 'Công nghệ & Mạng', meaning: 'kỹ thuật số' },
+      { word: 'accurate', ipa: '/ˈæk.jə.rət/', pos: 'Tính từ', topic: 'Công nghệ & Mạng', meaning: 'chính xác' },
+      // Đời sống
+      { word: 'busy', ipa: '/ˈbɪz.i/', pos: 'Tính từ', topic: 'Đời sống', meaning: 'bận rộn' },
+      { word: 'comfortable', ipa: '/ˈkʌm.fə.tə.bəl/', pos: 'Tính từ', topic: 'Đời sống', meaning: 'thoải mái' },
+      { word: 'quiet', ipa: '/ˈkwaɪ.ət/', pos: 'Tính từ', topic: 'Đời sống', meaning: 'yên tĩnh' },
+      { word: 'noisy', ipa: '/ˈnɔɪ.zi/', pos: 'Tính từ', topic: 'Đời sống', meaning: 'ồn ào' },
+      { word: 'clean', ipa: '/kliːn/', pos: 'Tính từ', topic: 'Đời sống', meaning: 'sạch sẽ' },
+      { word: 'necessary', ipa: '/ˈnes.ə.ser.i/', pos: 'Tính từ', topic: 'Đời sống', meaning: 'cần thiết' },
+      // Du lịch
+      { word: 'convenient', ipa: '/kənˈviː.ni.ənt/', pos: 'Tính từ', topic: 'Du lịch', meaning: 'thuận tiện' },
+      { word: 'crowded', ipa: '/ˈkraʊ.dɪd/', pos: 'Tính từ', topic: 'Du lịch', meaning: 'đông đúc' },
+      { word: 'famous', ipa: '/ˈfeɪ.məs/', pos: 'Tính từ', topic: 'Du lịch', meaning: 'nổi tiếng' },
+      { word: 'local', ipa: '/ˈləʊ.kəl/', pos: 'Tính từ', topic: 'Du lịch', meaning: 'địa phương' },
+      { word: 'peaceful', ipa: '/ˈpiːs.fəl/', pos: 'Tính từ', topic: 'Du lịch', meaning: 'yên bình' },
+      { word: 'foreign', ipa: '/ˈfɒr.ən/', pos: 'Tính từ', topic: 'Du lịch', meaning: 'nước ngoài' },
+      // Giao tiếp
+      { word: 'clear', ipa: '/klɪər/', pos: 'Tính từ', topic: 'Giao tiếp', meaning: 'rõ ràng' },
+      { word: 'polite', ipa: '/pəˈlaɪt/', pos: 'Tính từ', topic: 'Giao tiếp', meaning: 'lịch sự' },
+      { word: 'friendly', ipa: '/ˈfrend.li/', pos: 'Tính từ', topic: 'Giao tiếp', meaning: 'thân thiện' },
+      { word: 'honest', ipa: '/ˈɒn.ɪst/', pos: 'Tính từ', topic: 'Giao tiếp', meaning: 'trung thực' },
+      { word: 'direct', ipa: '/daɪˈrekt/', pos: 'Tính từ', topic: 'Giao tiếp', meaning: 'trực tiếp, thẳng thắn' },
+      { word: 'helpful', ipa: '/ˈhelp.fəl/', pos: 'Tính từ', topic: 'Giao tiếp', meaning: 'nhiệt tình giúp đỡ, hữu ích' },
+      // Học tập
+      { word: 'useful', ipa: '/ˈjuːs.fəl/', pos: 'Tính từ', topic: 'Học tập', meaning: 'hữu ích' },
+      { word: 'difficult', ipa: '/ˈdɪf.ɪ.kəlt/', pos: 'Tính từ', topic: 'Học tập', meaning: 'khó khăn' },
+      { word: 'basic', ipa: '/ˈbeɪ.sɪk/', pos: 'Tính từ', topic: 'Học tập', meaning: 'cơ bản' },
+      { word: 'creative', ipa: '/kriˈeɪ.tɪv/', pos: 'Tính từ', topic: 'Học tập', meaning: 'sáng tạo' },
+      { word: 'logical', ipa: '/ˈlɒdʒ.ɪ.kəl/', pos: 'Tính từ', topic: 'Học tập', meaning: 'hợp lý, có logic' },
+      { word: 'curious', ipa: '/ˈkjʊə.ri.əs/', pos: 'Tính từ', topic: 'Học tập', meaning: 'tò mò, ham học hỏi' },
+      // Ẩm thực & Ăn uống
+      { word: 'delicious', ipa: '/dɪˈlɪʃ.əs/', pos: 'Tính từ', topic: 'Ẩm thực & Ăn uống', meaning: 'ngon miệng' },
+      { word: 'fresh', ipa: '/freʃ/', pos: 'Tính từ', topic: 'Ẩm thực & Ăn uống', meaning: 'tươi mới' },
+      { word: 'spicy', ipa: '/ˈspaɪ.si/', pos: 'Tính từ', topic: 'Ẩm thực & Ăn uống', meaning: 'cay' },
+      { word: 'sweet', ipa: '/swiːt/', pos: 'Tính từ', topic: 'Ẩm thực & Ăn uống', meaning: 'ngọt' },
+      { word: 'hungry', ipa: '/ˈhʌŋ.ɡri/', pos: 'Tính từ', topic: 'Ẩm thực & Ăn uống', meaning: 'đói bụng' },
+      // Sức khỏe & Thể thao
+      { word: 'healthy', ipa: '/ˈhel.θi/', pos: 'Tính từ', topic: 'Sức khỏe & Thể thao', meaning: 'khỏe mạnh, lành mạnh' },
+      { word: 'strong', ipa: '/strɒŋ/', pos: 'Tính từ', topic: 'Sức khỏe & Thể thao', meaning: 'mạnh mẽ' },
+      { word: 'active', ipa: '/ˈæk.tɪv/', pos: 'Tính từ', topic: 'Sức khỏe & Thể thao', meaning: 'năng động, tích cực' },
+      { word: 'weak', ipa: '/wiːk/', pos: 'Tính từ', topic: 'Sức khỏe & Thể thao', meaning: 'yếu ớt' },
+      { word: 'stressed', ipa: '/strest/', pos: 'Tính từ', topic: 'Sức khỏe & Thể thao', meaning: 'bị căng thẳng' },
+      // Mua sắm & Tài chính
+      { word: 'expensive', ipa: '/ɪkˈspen.sɪv/', pos: 'Tính từ', topic: 'Mua sắm & Tài chính', meaning: 'đắt tiền' },
+      { word: 'cheap', ipa: '/tʃiːp/', pos: 'Tính từ', topic: 'Mua sắm & Tài chính', meaning: 'rẻ tiền' },
+      { word: 'affordable', ipa: '/əˈfɔː.də.bəl/', pos: 'Tính từ', topic: 'Mua sắm & Tài chính', meaning: 'giá cả phải chăng' },
+      { word: 'valuable', ipa: '/ˈvæl.jə.bəl/', pos: 'Tính từ', topic: 'Mua sắm & Tài chính', meaning: 'có giá trị' },
+      { word: 'available', ipa: '/əˈveɪ.lə.bəl/', pos: 'Tính từ', topic: 'Mua sắm & Tài chính', meaning: 'có sẵn' },
+      // Gia đình & Xã hội
+      { word: 'close', ipa: '/kləʊs/', pos: 'Tính từ', topic: 'Gia đình & Xã hội', meaning: 'thân thiết, gần gũi' },
+      { word: 'generous', ipa: '/ˈdʒen.ər.əs/', pos: 'Tính từ', topic: 'Gia đình & Xã hội', meaning: 'hào phóng' },
+      { word: 'responsible', ipa: '/rɪˈspɒn.sə.bəl/', pos: 'Tính từ', topic: 'Gia đình & Xã hội', meaning: 'có trách nhiệm' },
+      { word: 'independent', ipa: '/ˌɪn.dɪˈpen.dənt/', pos: 'Tính từ', topic: 'Gia đình & Xã hội', meaning: 'độc lập' },
+      // Cảm xúc
+      { word: 'confident', ipa: '/ˈkɒn.fɪ.dənt/', pos: 'Tính từ', topic: 'Cảm xúc', meaning: 'tự tin' },
+      { word: 'excited', ipa: '/ɪkˈsaɪ.tɪd/', pos: 'Tính từ', topic: 'Cảm xúc', meaning: 'hào hứng' },
+      { word: 'tired', ipa: '/taɪəd/', pos: 'Tính từ', topic: 'Cảm xúc', meaning: 'mệt mỏi' },
+      { word: 'calm', ipa: '/kɑːm/', pos: 'Tính từ', topic: 'Cảm xúc', meaning: 'bình tĩnh' },
+      { word: 'nervous', ipa: '/ˈnɜː.vəs/', pos: 'Tính từ', topic: 'Cảm xúc', meaning: 'lo lắng, hồi hộp' },
+      { word: 'proud', ipa: '/praʊd/', pos: 'Tính từ', topic: 'Cảm xúc', meaning: 'tự hào' },
+      { word: 'grateful', ipa: '/ˈɡreɪt.fəl/', pos: 'Tính từ', topic: 'Cảm xúc', meaning: 'biết ơn' },
+      { word: 'surprised', ipa: '/səˈpraɪzd/', pos: 'Tính từ', topic: 'Cảm xúc', meaning: 'ngạc nhiên' },
+      // Thiên nhiên & Thời tiết
+      { word: 'sunny', ipa: '/ˈsʌn.i/', pos: 'Tính từ', topic: 'Thiên nhiên & Thời tiết', meaning: 'có nắng' },
+      { word: 'rainy', ipa: '/ˈreɪ.ni/', pos: 'Tính từ', topic: 'Thiên nhiên & Thời tiết', meaning: 'có mưa' },
+      { word: 'cool', ipa: '/kuːl/', pos: 'Tính từ', topic: 'Thiên nhiên & Thời tiết', meaning: 'mát mẻ' },
+      { word: 'humid', ipa: '/ˈhjuː.mɪd/', pos: 'Tính từ', topic: 'Thiên nhiên & Thời tiết', meaning: 'ẩm ướt' },
+      { word: 'natural', ipa: '/ˈnætʃ.ər.əl/', pos: 'Tính từ', topic: 'Thiên nhiên & Thời tiết', meaning: 'tự nhiên' },
+
+      // ==================== TRẠNG TỪ (38) ====================
+      { word: 'always', ipa: '/ˈɔːl.weɪz/', pos: 'Trạng từ', topic: 'Đời sống', meaning: 'luôn luôn' },
+      { word: 'usually', ipa: '/ˈjuː.ʒu.ə.li/', pos: 'Trạng từ', topic: 'Đời sống', meaning: 'thường xuyên' },
+      { word: 'often', ipa: '/ˈɒf.ən/', pos: 'Trạng từ', topic: 'Đời sống', meaning: 'hay, thường' },
+      { word: 'sometimes', ipa: '/ˈsʌm.taɪmz/', pos: 'Trạng từ', topic: 'Đời sống', meaning: 'thỉnh thoảng' },
+      { word: 'rarely', ipa: '/ˈreə.li/', pos: 'Trạng từ', topic: 'Đời sống', meaning: 'hiếm khi' },
+      { word: 'never', ipa: '/ˈnev.ər/', pos: 'Trạng từ', topic: 'Đời sống', meaning: 'không bao giờ' },
+      { word: 'already', ipa: '/ɔːlˈred.i/', pos: 'Trạng từ', topic: 'Đời sống', meaning: 'đã rồi' },
+      { word: 'recently', ipa: '/ˈriː.sənt.li/', pos: 'Trạng từ', topic: 'Đời sống', meaning: 'gần đây' },
+      { word: 'immediately', ipa: '/ɪˈmiː.di.ət.li/', pos: 'Trạng từ', topic: 'Công việc & IT', meaning: 'ngay lập tức' },
+      { word: 'finally', ipa: '/ˈfaɪ.nəl.i/', pos: 'Trạng từ', topic: 'Đời sống', meaning: 'cuối cùng' },
+      { word: 'suddenly', ipa: '/ˈsʌd.ən.li/', pos: 'Trạng từ', topic: 'Đời sống', meaning: 'đột nhiên' },
+      { word: 'early', ipa: '/ˈɜː.li/', pos: 'Trạng từ', topic: 'Du lịch', meaning: 'sớm' },
+      { word: 'late', ipa: '/leɪt/', pos: 'Trạng từ', topic: 'Đời sống', meaning: 'muộn, trễ' },
+      { word: 'quickly', ipa: '/ˈkwɪk.li/', pos: 'Trạng từ', topic: 'Công việc & IT', meaning: 'nhanh chóng' },
+      { word: 'slowly', ipa: '/ˈsləʊ.li/', pos: 'Trạng từ', topic: 'Đời sống', meaning: 'chậm rãi' },
+      { word: 'carefully', ipa: '/ˈkeə.fəl.i/', pos: 'Trạng từ', topic: 'Công việc & IT', meaning: 'cẩn thận' },
+      { word: 'clearly', ipa: '/ˈklɪə.li/', pos: 'Trạng từ', topic: 'Giao tiếp', meaning: 'một cách rõ ràng' },
+      { word: 'easily', ipa: '/ˈiː.zəl.i/', pos: 'Trạng từ', topic: 'Học tập', meaning: 'dễ dàng' },
+      { word: 'properly', ipa: '/ˈprɒp.ə.li/', pos: 'Trạng từ', topic: 'Công việc & IT', meaning: 'đúng cách' },
+      { word: 'efficiently', ipa: '/ɪˈfɪʃ.ənt.li/', pos: 'Trạng từ', topic: 'Công việc & IT', meaning: 'một cách hiệu quả' },
+      { word: 'politely', ipa: '/pəˈlaɪt.li/', pos: 'Trạng từ', topic: 'Giao tiếp', meaning: 'một cách lịch sự' },
+      { word: 'quietly', ipa: '/ˈkwaɪ.ət.li/', pos: 'Trạng từ', topic: 'Đời sống', meaning: 'lặng lẽ, yên tĩnh' },
+      { word: 'regularly', ipa: '/ˈreɡ.jə.lə.li/', pos: 'Trạng từ', topic: 'Sức khỏe & Thể thao', meaning: 'đều đặn' },
+      { word: 'really', ipa: '/ˈrɪə.li/', pos: 'Trạng từ', topic: 'Cảm xúc', meaning: 'thực sự' },
+      { word: 'very', ipa: '/ˈver.i/', pos: 'Trạng từ', topic: 'Giao tiếp', meaning: 'rất' },
+      { word: 'quite', ipa: '/kwaɪt/', pos: 'Trạng từ', topic: 'Giao tiếp', meaning: 'khá là' },
+      { word: 'extremely', ipa: '/ɪkˈstriːm.li/', pos: 'Trạng từ', topic: 'Cảm xúc', meaning: 'cực kỳ' },
+      { word: 'almost', ipa: '/ˈɔːl.məʊst/', pos: 'Trạng từ', topic: 'Đời sống', meaning: 'hầu như, gần như' },
+      { word: 'completely', ipa: '/kəmˈpliːt.li/', pos: 'Trạng từ', topic: 'Học tập', meaning: 'hoàn toàn' },
+      { word: 'especially', ipa: '/ɪˈspeʃ.əl.i/', pos: 'Trạng từ', topic: 'Giao tiếp', meaning: 'đặc biệt là' },
+      { word: 'probably', ipa: '/ˈprɒb.ə.bli/', pos: 'Trạng từ', topic: 'Giao tiếp', meaning: 'có lẽ, chắc là' },
+      { word: 'definitely', ipa: '/ˈdef.ɪ.nət.li/', pos: 'Trạng từ', topic: 'Giao tiếp', meaning: 'chắc chắn rồi' },
+      { word: 'actually', ipa: '/ˈæk.tʃu.ə.li/', pos: 'Trạng từ', topic: 'Giao tiếp', meaning: 'thực ra là' },
+      { word: 'together', ipa: '/təˈɡeð.ər/', pos: 'Trạng từ', topic: 'Gia đình & Xã hội', meaning: 'cùng nhau' },
+      { word: 'alone', ipa: '/əˈləʊn/', pos: 'Trạng từ', topic: 'Đời sống', meaning: 'một mình' },
+      { word: 'abroad', ipa: '/əˈbrɔːd/', pos: 'Trạng từ', topic: 'Du lịch', meaning: 'ở nước ngoài' },
+      { word: 'everywhere', ipa: '/ˈev.ri.weər/', pos: 'Trạng từ', topic: 'Du lịch', meaning: 'khắp mọi nơi' },
+      { word: 'outside', ipa: '/ˌaʊtˈsaɪd/', pos: 'Trạng từ', topic: 'Thiên nhiên & Thời tiết', meaning: 'bên ngoài' },
+
+      // ==================== GIỚI TỪ (28) ====================
+      { word: 'in', ipa: '/ɪn/', pos: 'Giới từ', topic: 'Đời sống', meaning: 'trong, vào (tháng/năm)' },
+      { word: 'on', ipa: '/ɒn/', pos: 'Giới từ', topic: 'Đời sống', meaning: 'trên, vào (ngày/thứ)' },
+      { word: 'at', ipa: '/æt/', pos: 'Giới từ', topic: 'Đời sống', meaning: 'tại, vào lúc (giờ)' },
+      { word: 'to', ipa: '/tuː/', pos: 'Giới từ', topic: 'Du lịch', meaning: 'đến, tới' },
+      { word: 'from', ipa: '/frɒm/', pos: 'Giới từ', topic: 'Du lịch', meaning: 'từ' },
+      { word: 'for', ipa: '/fɔːr/', pos: 'Giới từ', topic: 'Giao tiếp', meaning: 'cho, trong khoảng (thời gian)' },
+      { word: 'with', ipa: '/wɪð/', pos: 'Giới từ', topic: 'Giao tiếp', meaning: 'với, cùng với' },
+      { word: 'without', ipa: '/wɪˈðaʊt/', pos: 'Giới từ', topic: 'Công việc & IT', meaning: 'không có' },
+      { word: 'about', ipa: '/əˈbaʊt/', pos: 'Giới từ', topic: 'Giao tiếp', meaning: 'về, khoảng chừng' },
+      { word: 'by', ipa: '/baɪ/', pos: 'Giới từ', topic: 'Công việc & IT', meaning: 'bởi, bằng (phương tiện), trước (mốc giờ)' },
+      { word: 'before', ipa: '/bɪˈfɔːr/', pos: 'Giới từ', topic: 'Đời sống', meaning: 'trước khi' },
+      { word: 'after', ipa: '/ˈɑːf.tər/', pos: 'Giới từ', topic: 'Đời sống', meaning: 'sau khi' },
+      { word: 'during', ipa: '/ˈdʒʊə.rɪŋ/', pos: 'Giới từ', topic: 'Du lịch', meaning: 'trong suốt' },
+      { word: 'until', ipa: '/ənˈtɪl/', pos: 'Giới từ', topic: 'Đời sống', meaning: 'cho đến khi' },
+      { word: 'since', ipa: '/sɪns/', pos: 'Giới từ', topic: 'Đời sống', meaning: 'kể từ khi' },
+      { word: 'between', ipa: '/bɪˈtwiːn/', pos: 'Giới từ', topic: 'Đời sống', meaning: 'ở giữa (2 đối tượng)' },
+      { word: 'among', ipa: '/əˈmʌŋ/', pos: 'Giới từ', topic: 'Gia đình & Xã hội', meaning: 'trong số (nhiều đối tượng)' },
+      { word: 'near', ipa: '/nɪər/', pos: 'Giới từ', topic: 'Du lịch', meaning: 'gần' },
+      { word: 'behind', ipa: '/bɪˈhaɪnd/', pos: 'Giới từ', topic: 'Đời sống', meaning: 'đằng sau' },
+      { word: 'beside', ipa: '/bɪˈsaɪd/', pos: 'Giới từ', topic: 'Đời sống', meaning: 'bên cạnh' },
+      { word: 'under', ipa: '/ˈʌn.dər/', pos: 'Giới từ', topic: 'Đời sống', meaning: 'ở dưới' },
+      { word: 'over', ipa: '/ˈəʊ.vər/', pos: 'Giới từ', topic: 'Đời sống', meaning: 'bên trên, hơn (số lượng)' },
+      { word: 'above', ipa: '/əˈbʌv/', pos: 'Giới từ', topic: 'Thiên nhiên & Thời tiết', meaning: 'phía trên cao hơn' },
+      { word: 'below', ipa: '/bɪˈləʊ/', pos: 'Giới từ', topic: 'Thiên nhiên & Thời tiết', meaning: 'phía dưới thấp hơn' },
+      { word: 'through', ipa: '/θruː/', pos: 'Giới từ', topic: 'Du lịch', meaning: 'xuyên qua, thông qua' },
+      { word: 'across', ipa: '/əˈkrɒs/', pos: 'Giới từ', topic: 'Du lịch', meaning: 'băng qua, bên kia' },
+      { word: 'around', ipa: '/əˈraʊnd/', pos: 'Giới từ', topic: 'Du lịch', meaning: 'xung quanh, khoảng' },
+      { word: 'against', ipa: '/əˈɡenst/', pos: 'Giới từ', topic: 'Giao tiếp', meaning: 'chống lại, dựa vào' },
+
+      // ==================== LIÊN TỪ (18) ====================
+      { word: 'and', ipa: '/ænd/', pos: 'Liên từ', topic: 'Giao tiếp', meaning: 'và' },
+      { word: 'but', ipa: '/bʌt/', pos: 'Liên từ', topic: 'Giao tiếp', meaning: 'nhưng' },
+      { word: 'or', ipa: '/ɔːr/', pos: 'Liên từ', topic: 'Giao tiếp', meaning: 'hoặc' },
+      { word: 'so', ipa: '/səʊ/', pos: 'Liên từ', topic: 'Giao tiếp', meaning: 'vì vậy, nên' },
+      { word: 'because', ipa: '/bɪˈkɒz/', pos: 'Liên từ', topic: 'Giao tiếp', meaning: 'bởi vì' },
+      { word: 'although', ipa: '/ɔːlˈðəʊ/', pos: 'Liên từ', topic: 'Học tập', meaning: 'mặc dù' },
+      { word: 'even though', ipa: '/ˈiː.vən ðəʊ/', pos: 'Liên từ', topic: 'Học tập', meaning: 'mặc dù (nhấn mạnh)' },
+      { word: 'if', ipa: '/ɪf/', pos: 'Liên từ', topic: 'Học tập', meaning: 'nếu' },
+      { word: 'unless', ipa: '/ənˈles/', pos: 'Liên từ', topic: 'Học tập', meaning: 'trừ khi, nếu không' },
+      { word: 'when', ipa: '/wen/', pos: 'Liên từ', topic: 'Đời sống', meaning: 'khi mà' },
+      { word: 'while', ipa: '/waɪl/', pos: 'Liên từ', topic: 'Đời sống', meaning: 'trong khi' },
+      { word: 'as soon as', ipa: '/æz suːn æz/', pos: 'Liên từ', topic: 'Đời sống', meaning: 'ngay khi' },
+      { word: 'however', ipa: '/haʊˈev.ər/', pos: 'Liên từ', topic: 'Công việc & IT', meaning: 'tuy nhiên' },
+      { word: 'therefore', ipa: '/ˈðeə.fɔːr/', pos: 'Liên từ', topic: 'Học tập', meaning: 'do đó, vì vậy' },
+      { word: 'moreover', ipa: '/mɔːˈrəʊ.vər/', pos: 'Liên từ', topic: 'Học tập', meaning: 'hơn nữa' },
+      { word: 'otherwise', ipa: '/ˈʌð.ə.waɪz/', pos: 'Liên từ', topic: 'Công việc & IT', meaning: 'nếu không thì' },
+      { word: 'instead of', ipa: '/ɪnˈsted əv/', pos: 'Liên từ', topic: 'Đời sống', meaning: 'thay vì' },
+      { word: 'whether', ipa: '/ˈweð.ər/', pos: 'Liên từ', topic: 'Giao tiếp', meaning: 'liệu có ... hay không' }
+    ];
+
+    // =========================================================================
+    // 3. KHO CÔNG THỨC NGỮ PHÁP PHÂN LOẠI
+    // =========================================================================
+    const GRAMMAR_LIST = [
+      // Từ loại & Vị trí
+      { cat: 'Từ loại (S/V/Adj/Adv)', name: 'Trật tự câu cơ bản', formula: 'S + V + O + (Adv nơi chốn) + (Adv thời gian)', desc: 'Chủ từ đứng đầu, theo sau là động từ, tân ngữ và trạng từ.', ex: 'I practice English at home every morning.' },
+      { cat: 'Từ loại (S/V/Adj/Adv)', name: 'Vị trí Tính từ (Adj)', formula: 'Adj + Noun  |  be / feel / seem + Adj', desc: 'Đứng trước danh từ hoặc sau động từ to be / động từ nối.', ex: 'It is a simple solution. / I feel confident.' },
+      { cat: 'Từ loại (S/V/Adj/Adv)', name: 'Vị trí Trạng từ (Adv)', formula: 'V + Adv  |  Adv + Adj  |  S + Adv(tần suất) + V', desc: 'Bổ nghĩa cho động từ, tính từ hoặc cả câu.', ex: 'She speaks clearly. / I usually wake up early.' },
+      { cat: 'Từ loại (S/V/Adj/Adv)', name: 'Chủ từ & Tân ngữ', formula: 'I/You/We/They/He/She/It  →  me/you/us/them/him/her/it', desc: 'Chủ từ đứng trước động từ, tân ngữ đứng sau động từ hoặc giới từ.', ex: 'They asked me a clear question.' },
+
+      // Các thì (Tenses)
+      { cat: 'Các thì (Tenses)', name: 'Hiện tại đơn', formula: 'S + V(s/es)  |  S + do/does not + V', desc: 'Thói quen, sự thật hiển nhiên, lịch trình.', ex: 'I always drink coffee in the morning.' },
+      { cat: 'Các thì (Tenses)', name: 'Hiện tại tiếp diễn', formula: 'S + am/is/are + V-ing', desc: 'Hành động đang diễn ra ngay lúc nói hoặc kế hoạch gần.', ex: 'We are building a new project right now.' },
+      { cat: 'Các thì (Tenses)', name: 'Hiện tại hoàn thành', formula: 'S + have/has + V3/ed', desc: 'Hành động bắt đầu trong quá khứ kéo dài tới hiện tại, hoặc đã xong (already/yet).', ex: 'I have already finished the task.' },
+      { cat: 'Các thì (Tenses)', name: 'Quá khứ đơn', formula: 'S + V2/ed  |  S + did not + V', desc: 'Sự việc đã xảy ra và kết thúc hoàn toàn trong quá khứ.', ex: 'They arrived at the airport early yesterday.' },
+      { cat: 'Các thì (Tenses)', name: 'Quá khứ tiếp diễn', formula: 'S + was/were + V-ing', desc: 'Hành động đang xảy ra tại một thời điểm cụ thể trong quá khứ.', ex: 'I was preparing dinner when my friend called.' },
+      { cat: 'Các thì (Tenses)', name: 'Tương lai đơn', formula: 'S + will + V', desc: 'Quyết định ngay lúc nói, dự đoán không có căn cứ chắc chắn.', ex: 'I will share my opinion with you tomorrow.' },
+      { cat: 'Các thì (Tenses)', name: 'Tương lai gần', formula: 'S + am/is/are + going to + V', desc: 'Kế hoạch, dự định đã có từ trước.', ex: 'She is going to book the hotel tonight.' },
+
+      // Câu điều kiện & Bị động
+      { cat: 'Điều kiện & Bị động', name: 'Điều kiện loại 1', formula: 'If + S + V(hiện tại đơn), S + will + V', desc: 'Điều kiện có thể xảy ra ở hiện tại hoặc tương lai.', ex: 'If you practice daily, you will improve quickly.' },
+      { cat: 'Điều kiện & Bị động', name: 'Điều kiện loại 2', formula: 'If + S + V2/ed (were), S + would + V', desc: 'Giả định không có thật ở hiện tại.', ex: 'If I had more time, I would travel more.' },
+      { cat: 'Điều kiện & Bị động', name: 'Câu bị động (Passive)', formula: 'S + be (chia thì) + V3/ed (+ by O)', desc: 'Nhấn mạnh đối tượng chịu tác động của hành động.', ex: 'The mistake was fixed quickly by the team.' },
+
+      // Mệnh đề & So sánh
+      { cat: 'Mệnh đề & So sánh', name: 'So sánh hơn', formula: 'Adj ngắn + er + than  |  more + Adj dài + than', desc: 'So sánh giữa 2 đối tượng.', ex: 'This way is simpler and more effective than the old one.' },
+      { cat: 'Mệnh đề & So sánh', name: 'So sánh nhất', formula: 'the + Adj ngắn + est  |  the most + Adj dài', desc: 'So sánh 1 đối tượng nổi bật nhất trong nhóm.', ex: 'This is the most useful skill I have learned.' },
+      { cat: 'Mệnh đề & So sánh', name: 'Mệnh đề quan hệ', formula: 'Noun + who (người) / which (vật) / that + ...', desc: 'Bổ sung thông tin cho danh từ đứng ngay trước nó.', ex: 'The friend who helped me is very polite.' },
+      { cat: 'Mệnh đề & So sánh', name: 'Nhượng bộ (Mặc dù)', formula: 'Although + S + V, S + V  |  Despite + Noun/V-ing', desc: 'Diễn tả hai vế tương phản nhau.', ex: 'Although I was tired, I finished the meeting.' },
+
+      // Cấu trúc thông dụng
+      { cat: 'Cấu trúc thông dụng', name: 'Động từ khuyết thiếu', formula: 'S + can / should / must / might + V(nguyên mẫu)', desc: 'Khả năng, lời khuyên, bắt buộc hoặc phán đoán.', ex: 'You should check your luggage carefully.' },
+      { cat: 'Cấu trúc thông dụng', name: 'Đủ / Quá để làm gì', formula: 'Adj + enough + to V  |  too + Adj + to V', desc: 'Diễn tả mức độ đủ hoặc quá mức.', ex: 'The explanation is clear enough to understand.' },
+      { cat: 'Cấu trúc thông dụng', name: 'Thói quen trong quá khứ', formula: 'S + used to + V(nguyên mẫu)', desc: 'Từng làm gì trong quá khứ nhưng nay không còn nữa.', ex: 'I used to worry about speaking English.' }
+    ];
+
+    // =========================================================================
+    // 4. STATE & HELPERS
+    // =========================================================================
+    const $ = id => document.getElementById(id);
+
+    function loadJson(key, fallback) {
+      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+      catch { return fallback; }
+    }
+
+    let customWords = loadJson(STORE.customWords, []);
+    let customTopics = loadJson('englab_custom_topics_v1', []);
+    let learnedSet = new Set(loadJson(STORE.learned, []));
+    let currentQuiz = loadJson(STORE.quiz, []);
+    let activeTopic = 'Gia đình';
+    let activePos = 'Tất cả';
+    let activeGrammarCat = 'Tất cả';
+
+    function allTopicWords() {
+      return [...customTopics, ...TOPIC_VOCAB];
+    }
+
+    function allPosWords() {
+      return [...customWords, ...BASE_VOCAB];
+    }
+
+    function allVocab() {
+      const seen = new Set();
+      const out = [];
+      for (const item of [...allTopicWords(), ...allPosWords()]) {
+        const key = item.word.toLowerCase();
+        if (!seen.has(key)) { seen.add(key); out.push(item); }
+      }
+      return out;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORE.learned, JSON.stringify([...learnedSet]));
+      localStorage.setItem(STORE.customWords, JSON.stringify(customWords));
+      localStorage.setItem('englab_custom_topics_v1', JSON.stringify(customTopics));
+      localStorage.setItem(STORE.quiz, JSON.stringify(currentQuiz));
+    }
+
+    function getApiKey() {
+      return (localStorage.getItem(STORE.apiKey) || DEFAULT_API_KEY).trim();
+    }
+
+    function getModel() {
+      return (localStorage.getItem(STORE.model) || DEFAULT_MODEL).trim();
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function showBanner(msg, type = 'err') {
+      $('bannerText').textContent = msg;
+      $('banner').className = `banner show ${type}`;
+    }
+
+    function hideBanner() {
+      $('banner').className = 'banner';
+    }
+    $('bannerClose').addEventListener('click', hideBanner);
+
+    // =========================================================================
+    // 5. GEMINI API CLIENT (CÓ FALLBACK MODEL FREE)
+    // =========================================================================
+    async function callGemini(promptText) {
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        $('settingsModal').showModal();
+        throw new Error('Chưa có Gemini API Key. Hãy dán key vào mục ⚙ API.');
+      }
+
+      const primary = getModel() || DEFAULT_MODEL;
+      const candidates = [primary, ...FALLBACK_MODELS.filter(m => m !== primary)];
+      let lastErr = null;
+
+      const makeBody = (useJson) => JSON.stringify({
+        contents: [{ parts: [{ text: promptText }] }],
+        ...(useJson ? { generationConfig: { temperature: 0.7, responseMimeType: 'application/json' } } : {})
+      });
+
+      for (const model of candidates) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+        let res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-goog-api-key': apiKey },
+          body: makeBody(true)
+        });
+
+        if (!res.ok && res.status === 400) {
+          res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-goog-api-key': apiKey },
+            body: makeBody(false)
+          });
+        }
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          lastErr = new Error(`[${model}] ${data?.error?.message || res.statusText}`);
+          if (res.status === 429 || res.status === 503 || res.status === 404) continue;
+          throw lastErr;
+        }
+
+        const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+        if (!text.trim()) {
+          lastErr = new Error(`[${model}] AI không trả về nội dung.`);
+          continue;
+        }
+        return parseJson(text);
+      }
+
+      throw lastErr || new Error('Không thể kết nối Gemini API.');
+    }
+
+    function parseJson(raw) {
+      let s = raw.trim();
+      const fence = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      if (fence) s = fence[1].trim();
+      try { return JSON.parse(s); }
+      catch {
+        const a = s.indexOf('{'), b = s.lastIndexOf('}');
+        if (a !== -1 && b > a) return JSON.parse(s.slice(a, b + 1));
+        throw new Error('Dữ liệu AI trả về không đúng định dạng JSON. Hãy thử lại.');
+      }
+    }
+
+    // =========================================================================
+    // 6. TAB TỪ VỰNG
+    // =========================================================================
+    // =========================================================================
+    // 6A. TAB CHỦ ĐỀ (GIA ĐÌNH, CÔNG TY, MÁY BAY, TÀU LỬA... + AI TẠO CHỦ ĐỀ)
+    // =========================================================================
+    function getTopicNames() {
+      return [...new Set(allTopicWords().map(v => v.topic))];
+    }
+
+    function getActiveTopicWords() {
+      return allTopicWords().filter(v => v.topic === activeTopic);
+    }
+
+    function renderTopicPills() {
+      const topics = getTopicNames();
+      if (!topics.includes(activeTopic)) activeTopic = topics[0] || '';
+      $('topicPills').innerHTML = topics.map(t => {
+        const items = allTopicWords().filter(v => v.topic === t);
+        const done = items.filter(v => learnedSet.has(v.word)).length;
+        return `<button class="pill${t === activeTopic ? ' active' : ''}" data-topic="${esc(t)}">${esc(t)} (${done}/${items.length})</button>`;
+      }).join('');
+      $('topicPills').querySelectorAll('.pill').forEach(b => {
+        b.addEventListener('click', () => {
+          activeTopic = b.dataset.topic;
+          renderTopicPills();
+          renderTopicWords();
+        });
+      });
+    }
+
+    function renderTopicWords() {
+      const items = getActiveTopicWords();
+      const done = items.filter(v => learnedSet.has(v.word)).length;
+      $('topicStats').textContent = `Chủ đề "${activeTopic}": ${items.length} từ · Đã tích ${done}/${items.length}`;
+      $('btnSelectTopic').textContent = (items.length && done === items.length) ? 'Bỏ tích mục này' : 'Tích mục này';
+
+      const container = $('topicContainer');
+      if (!items.length) {
+        container.innerHTML = '<div class="empty-state">Chưa có từ nào trong chủ đề này.</div>';
+        return;
+      }
+
+      container.innerHTML = '';
+      const sec = document.createElement('div');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span>${esc(activeTopic)}</span><span>${done}/${items.length}</span></div>`;
+
+      items.forEach(v => {
+        const checked = learnedSet.has(v.word);
+        const row = document.createElement('div');
+        row.className = 'vocab-row' + (checked ? ' learned' : '');
+        row.innerHTML = `
+          <input type="checkbox" ${checked ? 'checked' : ''} aria-label="Đánh dấu đã học ${esc(v.word)}" />
+          <div class="word-main">${esc(v.word)}<span class="word-ipa">${esc(v.ipa || '')}</span></div>
+          <span class="pos-tag">${esc(POS_SHORT[v.pos] || v.pos)}</span>
+          <div class="meaning">${esc(v.meaning)}</div>
+          <span class="topic-tag">${esc(v.topic)}</span>
+        `;
+        const cb = row.querySelector('input');
+        const toggle = () => {
+          if (learnedSet.has(v.word)) learnedSet.delete(v.word);
+          else learnedSet.add(v.word);
+          saveState();
+          updateLearnedUI();
+          renderTopicPills();
+          renderTopicWords();
+          renderVocab();
+        };
+        cb.addEventListener('click', e => { e.stopPropagation(); toggle(); });
+        row.addEventListener('click', toggle);
+        sec.appendChild(row);
+      });
+      container.appendChild(sec);
+    }
+
+    async function generateTopicWithAI() {
+      const topicName = $('aiTopicInput').value.trim();
+      if (!topicName) {
+        alert('Hãy nhập tên chủ đề muốn AI tạo từ vựng (VD: Bóng đá, Ngân hàng, Khách sạn...).');
+        return;
+      }
+      const btn = $('btnGenTopic');
+      btn.disabled = true;
+      btn.textContent = 'Đang tạo...';
+
+      const prompt = `Bạn là giáo viên tiếng Anh. Hãy tạo danh sách 16 từ vựng tiếng Anh thông dụng, cụ thể, sát thực tế cho chủ đề: "${topicName}".
+Trả về DUY NHẤT JSON object hợp lệ:
+{
+  "topic": "Tên chủ đề ngắn gọn bằng tiếng Việt (viết hoa chữ đầu)",
+  "words": [
+    {
+      "word": "từ hoặc cụm từ tiếng Anh",
+      "ipa": "/phiên âm IPA/",
+      "pos": "Danh từ | Động từ | Tính từ | Trạng từ | Giới từ | Liên từ",
+      "meaning": "nghĩa tiếng Việt ngắn gọn"
+    }
+  ]
+}`;
+
+      try {
+        const res = await callGemini(prompt);
+        const tName = (res.topic || topicName).trim();
+        const words = Array.isArray(res.words) ? res.words : [];
+        if (!words.length) throw new Error('AI không trả về từ vựng nào.');
+
+        const normalized = words
+          .filter(w => w.word && w.meaning)
+          .map(w => ({
+            word: String(w.word).trim(),
+            ipa: String(w.ipa || '').trim(),
+            pos: POS_ORDER.includes(w.pos) ? w.pos : 'Danh từ',
+            topic: tName,
+            meaning: String(w.meaning).trim()
+          }));
+
+        customTopics = [...normalized, ...customTopics.filter(x => x.topic !== tName)];
+        activeTopic = tName;
+        $('aiTopicInput').value = '';
+        saveState();
+        renderTopicPills();
+        renderTopicWords();
+        updateLearnedUI();
+      } catch (err) {
+        alert('Lỗi tạo chủ đề AI: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ Tạo chủ đề AI';
+      }
+    }
+
+    // =========================================================================
+    // 6B. TAB TỪ LOẠI
+    // =========================================================================
+    function getFilteredVocab() {
+      const q = $('vocabSearch').value.trim().toLowerCase();
+      return allPosWords().filter(v =>
+        (activePos === 'Tất cả' || v.pos === activePos) &&
+        (!q || v.word.toLowerCase().includes(q) || v.meaning.toLowerCase().includes(q) || v.topic.toLowerCase().includes(q))
+      );
+    }
+
+    function renderPosPills() {
+      const cats = ['Tất cả', ...POS_ORDER];
+      $('posPills').innerHTML = cats.map(c =>
+        `<button class="pill${c === activePos ? ' active' : ''}" data-pos="${esc(c)}">${esc(c)}</button>`
+      ).join('');
+      $('posPills').querySelectorAll('.pill').forEach(b => {
+        b.addEventListener('click', () => { activePos = b.dataset.pos; renderPosPills(); renderVocab(); });
+      });
+    }
+
+    function updateLearnedUI() {
+      const count = learnedSet.size;
+      $('learnedCount').textContent = `Đã học: ${count}`;
+      const words = allVocab().filter(v => learnedSet.has(v.word));
+      $('practiceInfo').textContent = words.length
+        ? `Đang chọn ${words.length} từ đã học (từ Chủ đề & Từ loại) để AI tạo 10 câu luyện dịch:`
+        : 'Chưa đánh tích từ nào. Hãy qua tab Chủ đề hoặc Từ loại để chọn các từ bạn đã học.';
+      $('selectedWordsPreview').innerHTML = words.slice(0, 40)
+        .map(w => `<span class="word-chip">${esc(w.word)}</span>`).join('') +
+        (words.length > 40 ? `<span class="word-chip">+${words.length - 40} từ nữa</span>` : '');
+      if (typeof renderDrillSources === 'function') renderDrillSources();
+    }
+
+    function renderVocab() {
+      const list = getFilteredVocab();
+      $('vocabStats').textContent = `Hiển thị ${list.length} / ${allPosWords().length} từ loại · Tổng đã tích ${learnedSet.size} từ`;
+
+      const container = $('vocabContainer');
+      if (!list.length) {
+        container.innerHTML = '<div class="empty-state">Không tìm thấy từ vựng phù hợp.</div>';
+        return;
+      }
+
+      const groups = new Map();
+      POS_ORDER.forEach(k => groups.set(k, []));
+      list.forEach(v => {
+        if (!groups.has(v.pos)) groups.set(v.pos, []);
+        groups.get(v.pos).push(v);
+      });
+
+      container.innerHTML = '';
+      for (const [groupName, items] of groups) {
+        if (!items.length) continue;
+        const doneInGroup = items.filter(i => learnedSet.has(i.word)).length;
+        const sec = document.createElement('div');
+        sec.className = 'group';
+        sec.innerHTML = `<div class="group-head"><span>${esc(groupName)}</span><span>${doneInGroup}/${items.length}</span></div>`;
+
+        items.forEach(v => {
+          const checked = learnedSet.has(v.word);
+          const row = document.createElement('div');
+          row.className = 'vocab-row' + (checked ? ' learned' : '');
+          row.innerHTML = `
+            <input type="checkbox" ${checked ? 'checked' : ''} aria-label="Đánh dấu đã học ${esc(v.word)}" />
+            <div class="word-main">${esc(v.word)}<span class="word-ipa">${esc(v.ipa || '')}</span></div>
+            <span class="pos-tag">${esc(POS_SHORT[v.pos] || v.pos)}</span>
+            <div class="meaning">${esc(v.meaning)}</div>
+            <span class="topic-tag">${esc(v.topic)}</span>
+          `;
+          const cb = row.querySelector('input');
+          const toggle = () => {
+            if (learnedSet.has(v.word)) learnedSet.delete(v.word);
+            else learnedSet.add(v.word);
+            saveState();
+            updateLearnedUI();
+            renderTopicPills();
+            renderTopicWords();
+            renderVocab();
+          };
+          cb.addEventListener('click', e => { e.stopPropagation(); toggle(); });
+          row.addEventListener('click', toggle);
+          sec.appendChild(row);
+        });
+        container.appendChild(sec);
+      }
+    }
+
+    // =========================================================================
+    // 7. TAB NGỮ PHÁP
+    // =========================================================================
+    function renderGrammarPills() {
+      const cats = ['Tất cả', ...new Set(GRAMMAR_LIST.map(g => g.cat))];
+      $('grammarPills').innerHTML = cats.map(c =>
+        `<button class="pill${c === activeGrammarCat ? ' active' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`
+      ).join('');
+      $('grammarPills').querySelectorAll('.pill').forEach(b => {
+        b.addEventListener('click', () => { activeGrammarCat = b.dataset.cat; renderGrammarPills(); renderGrammar(); });
+      });
+    }
+
+    function renderGrammar() {
+      const q = $('grammarSearch').value.trim().toLowerCase();
+      const rows = GRAMMAR_LIST.filter(g =>
+        (activeGrammarCat === 'Tất cả' || g.cat === activeGrammarCat) &&
+        (!q || g.name.toLowerCase().includes(q) || g.formula.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q) || g.ex.toLowerCase().includes(q))
+      );
+      $('grammarBody').innerHTML = rows.map(g => `
+        <tr>
+          <td><strong>${esc(g.name)}</strong><div class="ex-text">${esc(g.cat)}</div></td>
+          <td><code>${esc(g.formula)}</code></td>
+          <td>${esc(g.desc)}<div class="ex-text">VD: ${esc(g.ex)}</div></td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 8. TAB LUYỆN DỊCH AI (10 CÂU + CHẤM % NGỮ NGHĨA)
+    // =========================================================================
+    function renderQuiz() {
+      const container = $('quizContainer');
+      const submitRow = $('submitRow');
+      const summaryBar = $('summaryBar');
+
+      if (!currentQuiz.length) {
+        container.innerHTML = `<div class="empty-state">Đánh tích các từ đã học ở tab <strong>Từ vựng</strong>, sau đó bấm <strong>Tạo 10 câu từ từ đã học</strong>.<br/>Bạn tự dịch từng câu rồi gửi lại để AI chấm <strong>% theo ngữ nghĩa</strong>.</div>`;
+        submitRow.style.display = 'none';
+        summaryBar.style.display = 'none';
+        return;
+      }
+
+      submitRow.style.display = 'flex';
+      const graded = currentQuiz.filter(q => typeof q.score === 'number');
+      if (graded.length) {
+        const avg = Math.round(graded.reduce((s, q) => s + q.score, 0) / graded.length);
+        $('summaryScore').textContent = `${avg}%`;
+        $('summaryScore').style.color = avg >= 80 ? 'var(--ok)' : avg >= 50 ? 'var(--warn)' : 'var(--err)';
+        $('summaryNote').textContent = `Đã chấm ${graded.length}/${currentQuiz.length} câu theo mức độ sát nghĩa.`;
+        summaryBar.style.display = 'flex';
+      } else {
+        summaryBar.style.display = 'none';
+      }
+
+      container.innerHTML = '';
+      const list = document.createElement('div');
+      list.className = 'q-list';
+
+      currentQuiz.forEach((q, idx) => {
+        const card = document.createElement('div');
+        card.className = 'q-item';
+
+        const hasScore = typeof q.score === 'number';
+        const scoreClass = q.score >= 80 ? 'score-high' : q.score >= 50 ? 'score-mid' : 'score-low';
+
+        card.innerHTML = `
+          <div class="q-top">
+            <div><span class="q-num">${String(idx + 1).padStart(2, '0')}</span><span class="q-sentence">${esc(q.sentence)}</span></div>
+            ${hasScore ? `<span class="score-pill ${scoreClass}">${q.score}%</span>` : ''}
+          </div>
+          ${Array.isArray(q.usedWords) && q.usedWords.length ? `<div class="q-used">${q.usedWords.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}
+          <input type="text" class="q-input" placeholder="Nhập bản dịch của bạn..." value="${esc(q.userAnswer || '')}" />
+          <div class="q-result" style="display:${hasScore ? 'block' : 'none'}">
+            <div>${esc(q.feedback || '')}</div>
+            ${q.reference ? `<div class="ref-trans"><strong>Tham khảo:</strong> ${esc(q.reference)}</div>` : ''}
+          </div>
+        `;
+
+        const inp = card.querySelector('.q-input');
+        inp.addEventListener('input', () => {
+          currentQuiz[idx].userAnswer = inp.value;
+          saveState();
+        });
+
+        list.appendChild(card);
+      });
+
+      container.appendChild(list);
+    }
+
+    async function generate10Sentences() {
+      const selected = allVocab().filter(v => learnedSet.has(v.word));
+      if (!selected.length) {
+        showBanner('Bạn cần đánh tích ít nhất 1 từ đã học ở tab Từ vựng trước khi tạo câu hỏi.', 'err');
+        return;
+      }
+
+      const dir = $('practiceDir').value;
+      const level = $('practiceLevel').value;
+      const btn = $('btnGen10');
+      hideBanner();
+      btn.disabled = true;
+      btn.textContent = 'Đang tạo 10 câu...';
+
+      const wordListText = selected.map(w => `${w.word} (${POS_SHORT[w.pos] || w.pos}: ${w.meaning})`).join(', ');
+      const dirPrompt = dir === 'en-vi'
+        ? 'Tạo 10 câu TIẾNG ANH tự nhiên (để học viên tự dịch sang tiếng Việt).'
+        : 'Tạo 10 câu TIẾNG VIỆT tự nhiên mà khi dịch sang tiếng Anh sẽ dùng các từ đã chọn (để học viên tự dịch sang tiếng Anh).';
+
+      const prompt = `Bạn là giáo viên tiếng Anh. Học viên đã học các từ vựng sau:
+[${wordListText}]
+
+Yêu cầu:
+- ${dirPrompt}
+- Mức độ câu: ${level}.
+- Gom và kết hợp linh hoạt các từ vựng học viên đã học vào ĐÚNG 10 câu đa dạng, tự nhiên, dùng đúng ngữ pháp (có thể chia thì/số nhiều phù hợp).
+- Trả về DUY NHẤT JSON object hợp lệ với cấu trúc:
+{
+  "questions": [
+    {
+      "sentence": "Câu hoàn chỉnh để học viên dịch",
+      "usedWords": ["từ_đã_học_1", "từ_đã_học_2"]
+    }
+  ]
+}`;
+
+      try {
+        const res = await callGemini(prompt);
+        const arr = Array.isArray(res.questions) ? res.questions : Array.isArray(res) ? res : [];
+        if (!arr.length) throw new Error('AI không trả về câu hỏi nào.');
+
+        currentQuiz = arr.slice(0, 10).map(item => ({
+          sentence: item.sentence || '',
+          usedWords: Array.isArray(item.usedWords) ? item.usedWords : [],
+          direction: dir,
+          userAnswer: '',
+          score: null,
+          feedback: '',
+          reference: ''
+        }));
+        saveState();
+        renderQuiz();
+        showBanner(`Đã tạo ${currentQuiz.length} câu từ ${selected.length} từ bạn đã học. Hãy dịch rồi bấm chấm điểm!`, 'info');
+      } catch (err) {
+        showBanner('Lỗi: ' + err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Tạo 10 câu từ từ đã học';
+      }
+    }
+
+    async function gradeTranslations() {
+      if (!currentQuiz.length) return;
+      const hasAny = currentQuiz.some(q => (q.userAnswer || '').trim().length > 0);
+      if (!hasAny) {
+        showBanner('Bạn chưa nhập bản dịch nào để chấm điểm.', 'err');
+        return;
+      }
+
+      const btn = $('btnGrade');
+      hideBanner();
+      btn.disabled = true;
+      btn.textContent = 'AI đang chấm %...';
+
+      const dir = currentQuiz[0].direction || $('practiceDir').value;
+      const itemsPayload = currentQuiz.map((q, i) => ({
+        index: i,
+        source: q.sentence,
+        userTranslation: (q.userAnswer || '').trim()
+      }));
+
+      const prompt = `Bạn là giáo viên tiếng Anh chấm bài dịch theo NGỮ NGHĨA (semantic accuracy).
+Chiều dịch: ${dir === 'en-vi' ? 'Tiếng Anh → Tiếng Việt' : 'Tiếng Việt → Tiếng Anh'}.
+
+Nguyên tắc chấm:
+- Chấm điểm phần trăm từ 0 đến 100 cho từng câu dựa trên mức độ truyền đạt đúng Ý NGHĨA gốc (không bắt bẻ cứng nhắc từng từ nếu diễn đạt tự nhiên và đúng nghĩa).
+- Nếu bỏ trống thì chấm 0%.
+- Nhận xét ngắn gọn (1 câu tiếng Việt) chỉ ra điểm đúng hoặc chỗ lệch nghĩa, kèm 1 câu dịch tham khảo tự nhiên.
+
+Danh sách câu cần chấm:
+${JSON.stringify(itemsPayload)}
+
+Trả về DUY NHẤT JSON object hợp lệ:
+{
+  "results": [
+    {
+      "index": 0,
+      "score": 90,
+      "feedback": "Dịch sát nghĩa, chỉ hơi thiếu sắc thái của từ ...",
+      "reference": "Câu dịch tham khảo tự nhiên"
+    }
+  ]
+}`;
+
+      try {
+        const res = await callGemini(prompt);
+        const results = Array.isArray(res.results) ? res.results : [];
+        results.forEach(r => {
+          const i = Number(r.index);
+          if (i >= 0 && i < currentQuiz.length) {
+            const sc = Math.max(0, Math.min(100, Math.round(Number(r.score) || 0)));
+            currentQuiz[i].score = sc;
+            currentQuiz[i].feedback = r.feedback || '';
+            currentQuiz[i].reference = r.reference || '';
+          }
+        });
+        saveState();
+        renderQuiz();
+        $('summaryBar').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (err) {
+        showBanner('Lỗi khi chấm bài: ' + err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Gửi AI chấm % ngữ nghĩa';
+      }
+    }
+
+    // =========================================================================
+    // 9. SỰ KIỆN UI
+    // =========================================================================
+    function switchTab(name) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+    }
+
+    document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+    $('btnGoPractice').addEventListener('click', () => switchTab('practice'));
+    $('btnTopicGoPractice').addEventListener('click', () => switchTab('practice'));
+    $('btnBackVocab').addEventListener('click', () => switchTab('topics'));
+
+    $('btnGenTopic').addEventListener('click', generateTopicWithAI);
+    $('aiTopicInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); generateTopicWithAI(); }
+    });
+
+    $('btnSelectTopic').addEventListener('click', () => {
+      const items = getActiveTopicWords();
+      const allDone = items.length > 0 && items.every(v => learnedSet.has(v.word));
+      items.forEach(v => allDone ? learnedSet.delete(v.word) : learnedSet.add(v.word));
+      saveState();
+      updateLearnedUI();
+      renderTopicPills();
+      renderTopicWords();
+      renderVocab();
+    });
+
+    $('btnSelectAllTopics').addEventListener('click', () => {
+      allTopicWords().forEach(v => learnedSet.add(v.word));
+      saveState();
+      updateLearnedUI();
+      renderTopicPills();
+      renderTopicWords();
+      renderVocab();
+    });
+
+    $('btnClearTopic').addEventListener('click', () => {
+      allTopicWords().forEach(v => learnedSet.delete(v.word));
+      saveState();
+      updateLearnedUI();
+      renderTopicPills();
+      renderTopicWords();
+      renderVocab();
+    });
+
+    $('vocabSearch').addEventListener('input', renderVocab);
+    $('grammarSearch').addEventListener('input', renderGrammar);
+
+    $('btnSelectVisible').addEventListener('click', () => {
+      getFilteredVocab().forEach(v => learnedSet.add(v.word));
+      saveState();
+      updateLearnedUI();
+      renderTopicPills();
+      renderTopicWords();
+      renderVocab();
+    });
+
+    $('btnClearVisible').addEventListener('click', () => {
+      getFilteredVocab().forEach(v => learnedSet.delete(v.word));
+      saveState();
+      updateLearnedUI();
+      renderTopicPills();
+      renderTopicWords();
+      renderVocab();
+    });
+
+    // Thêm từ mới
+    $('btnAddWord').addEventListener('click', () => $('addWordModal').showModal());
+    $('btnCancelAddWord').addEventListener('click', () => $('addWordModal').close());
+    $('addWordForm').addEventListener('submit', () => {
+      const word = $('newWord').value.trim();
+      const meaning = $('newMeaning').value.trim();
+      if (!word || !meaning) return;
+      customWords.unshift({
+        word,
+        ipa: $('newIpa').value.trim(),
+        pos: $('newPos').value,
+        topic: $('newTopic').value,
+        meaning
+      });
+      learnedSet.add(word);
+      saveState();
+      $('newWord').value = '';
+      $('newIpa').value = '';
+      $('newMeaning').value = '';
+      updateLearnedUI();
+      renderTopicPills();
+      renderTopicWords();
+      renderVocab();
+    });
+
+    // =========================================================================
+    // 8B. TRÌNH LUYỆN DỊCH TỪ VỰNG (CHỦ ĐỀ / TỪ ĐÃ TÍCH / TỪ LOẠI)
+    // =========================================================================
+    let drillQueue = [];
+    let drillIdx = 0;
+    let drillOk = 0;
+    let drillWrong = [];
+    let drillAnswered = false;
+
+    function renderDrillSources() {
+      const sel = $('drillSource');
+      const prev = sel.value;
+      const topics = getTopicNames();
+      const opts = [
+        `<option value="checked">Các từ đã tích chọn (${learnedSet.size} từ)</option>`,
+        ...topics.map(t => `<option value="topic:${esc(t)}">Chủ đề: ${esc(t)}</option>`),
+        ...POS_ORDER.map(p => `<option value="pos:${esc(p)}">Từ loại: ${esc(p)}</option>`)
+      ];
+      sel.innerHTML = opts.join('');
+      if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function getDrillPool(sourceVal) {
+      if (sourceVal === 'checked') return allVocab().filter(v => learnedSet.has(v.word));
+      if (sourceVal.startsWith('topic:')) {
+        const t = sourceVal.slice(6);
+        return allTopicWords().filter(v => v.topic === t);
+      }
+      if (sourceVal.startsWith('pos:')) {
+        const p = sourceVal.slice(4);
+        return allPosWords().filter(v => v.pos === p);
+      }
+      return [];
+    }
+
+    function shuffleArr(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function normText(s) {
+      return String(s || '')
+        .toLowerCase()
+        .replace(/\([^)]*\)/g, '')
+        .replace(/[.,!?;:'"“”]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function checkDrillAnswer(userRaw, item, dir) {
+      const user = normText(userRaw);
+      if (!user) return false;
+      if (dir === 'vi-en') {
+        const target = normText(item.word);
+        return user === target;
+      }
+      // Chiều Anh -> Việt: tách các nghĩa ngăn bởi dấu phẩy hoặc dấu /
+      const parts = String(item.meaning || '')
+        .replace(/\([^)]*\)/g, '')
+        .split(/[,/;]/)
+        .map(normText)
+        .filter(Boolean);
+      const full = normText(item.meaning);
+      if (user === full) return true;
+      return parts.some(p => user === p || (user.length >= 2 && p.includes(user)) || (p.length >= 2 && user.includes(p)));
+    }
+
+    function startDrill(customPool = null) {
+      const pool = customPool || getDrillPool($('drillSource').value);
+      const dirMode = $('drillDir').value;
+      drillIdx = 0;
+      drillOk = 0;
+      drillWrong = [];
+      drillAnswered = false;
+
+      drillQueue = shuffleArr(pool).map(item => ({
+        item,
+        dir: dirMode === 'mixed' ? (Math.random() < 0.5 ? 'en-vi' : 'vi-en') : dirMode
+      }));
+      renderDrill();
+    }
+
+    function launchDrillWithSource(sourceVal) {
+      renderDrillSources();
+      $('drillSource').value = sourceVal;
+      switchTab('drill');
+      startDrill();
+    }
+
+    function renderDrill() {
+      const box = $('drillContainer');
+      if (!drillQueue.length) {
+        const isChecked = $('drillSource').value === 'checked';
+        box.innerHTML = `<div class="empty-state">${
+          isChecked
+            ? 'Bạn chưa đánh tích từ nào. Hãy qua tab <strong>Chủ đề</strong> hoặc <strong>Từ loại</strong> để chọn từ, hoặc chọn trực tiếp một chủ đề ở ô phía trên.'
+            : 'Không có từ nào trong nguồn đã chọn.'
+        }</div>`;
+        return;
+      }
+
+      if (drillIdx >= drillQueue.length) {
+        const total = drillQueue.length;
+        const pct = Math.round((drillOk / total) * 100);
+        box.innerHTML = `
+          <div class="drill-card drill-done">
+            <div style="font-size:13px;color:var(--muted)">Hoàn thành phiên luyện tập</div>
+            <div class="drill-done-score" style="color:${pct >= 80 ? 'var(--ok)' : pct >= 50 ? 'var(--warn)' : 'var(--err)'}">${pct}%</div>
+            <div style="margin-bottom:18px;color:var(--muted)">Đúng <strong>${drillOk}</strong> / ${total} từ · Sai ${drillWrong.length} từ</div>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+              ${drillWrong.length ? '<button class="btn btn-primary" id="btnRetryWrong">Luyện lại ' + drillWrong.length + ' từ sai</button>' : ''}
+              <button class="btn" id="btnRestartDrill">Luyện lại toàn bộ</button>
+            </div>
+          </div>
+        `;
+        if ($('btnRetryWrong')) {
+          $('btnRetryWrong').addEventListener('click', () => startDrill(drillWrong));
+        }
+        $('btnRestartDrill').addEventListener('click', () => startDrill());
+        return;
+      }
+
+      const { item, dir } = drillQueue[drillIdx];
+      const isEnToVi = dir === 'en-vi';
+      const promptMain = isEnToVi ? item.word : item.meaning;
+      const expectedText = isEnToVi ? item.meaning : item.word;
+
+      box.innerHTML = `
+        <div class="drill-card">
+          <div class="drill-top">
+            <span>Câu <strong>${drillIdx + 1}</strong> / ${drillQueue.length} · Đúng ${drillOk} · Sai ${drillWrong.length}</span>
+            <span class="drill-dir-badge">${isEnToVi ? 'Anh → Việt' : 'Việt → Anh'}</span>
+          </div>
+          <div class="drill-prompt">
+            <div class="drill-word">${esc(promptMain)}</div>
+            <div class="drill-sub">
+              <span class="pos-tag">${esc(POS_SHORT[item.pos] || item.pos)}</span>
+              ${isEnToVi && item.ipa ? `<span style="font-family:var(--mono)">${esc(item.ipa)}</span>` : ''}
+              <span>${esc(item.topic)}</span>
+            </div>
+          </div>
+          <div class="drill-input-row">
+            <input type="text" id="drillInput" autocomplete="off" placeholder="${isEnToVi ? 'Gõ nghĩa tiếng Việt...' : 'Gõ từ tiếng Anh...'}" />
+            <button class="btn btn-primary" id="btnCheckDrill">Kiểm tra</button>
+          </div>
+          <div class="drill-feedback" id="drillFeedback"></div>
+          <div class="drill-actions">
+            <button class="btn btn-sm" id="btnRevealDrill">Xem đáp án</button>
+            <button class="btn btn-sm" id="btnNextDrill" style="display:none">Câu tiếp theo →</button>
+          </div>
+        </div>
+      `;
+
+      const inp = $('drillInput');
+      const fb = $('drillFeedback');
+      const btnCheck = $('btnCheckDrill');
+      const btnNext = $('btnNextDrill');
+      const btnReveal = $('btnRevealDrill');
+      drillAnswered = false;
+      inp.focus();
+
+      const finishStep = (isCorrect, skipped = false) => {
+        if (drillAnswered) return;
+        drillAnswered = true;
+        if (isCorrect) {
+          drillOk++;
+          fb.className = 'drill-feedback ok';
+          fb.innerHTML = `✓ Chính xác! <strong>${esc(item.word)}</strong> ${item.ipa ? `<span style="font-family:var(--mono)">${esc(item.ipa)}</span>` : ''} = ${esc(item.meaning)}`;
+        } else {
+          drillWrong.push(item);
+          fb.className = 'drill-feedback err';
+          fb.innerHTML = `${skipped ? 'Đáp án:' : '✗ Chưa đúng.'} <strong>${esc(item.word)}</strong> ${item.ipa ? `<span style="font-family:var(--mono)">${esc(item.ipa)}</span>` : ''} = ${esc(item.meaning)}`;
+        }
+        btnCheck.style.display = 'none';
+        btnReveal.style.display = 'none';
+        btnNext.style.display = 'inline-block';
+        btnNext.focus();
+      };
+
+      const goNext = () => {
+        drillIdx++;
+        renderDrill();
+      };
+
+      btnCheck.addEventListener('click', () => finishStep(checkDrillAnswer(inp.value, item, dir)));
+      btnReveal.addEventListener('click', () => finishStep(false, true));
+      btnNext.addEventListener('click', goNext);
+
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (!drillAnswered) finishStep(checkDrillAnswer(inp.value, item, dir));
+          else goNext();
+        }
+      });
+    }
+
+    // AI Practice buttons
+    $('btnDrillTopic').addEventListener('click', () => launchDrillWithSource('topic:' + activeTopic));
+    $('btnDrillChecked').addEventListener('click', () => launchDrillWithSource('checked'));
+    $('btnStartDrill').addEventListener('click', () => startDrill());
+    $('drillSource').addEventListener('change', () => startDrill());
+    $('drillDir').addEventListener('change', () => startDrill());
+
+    $('btnGen10').addEventListener('click', generate10Sentences);
+    $('btnGrade').addEventListener('click', gradeTranslations);
+    $('btnClearAnswers').addEventListener('click', () => {
+      currentQuiz.forEach(q => { q.userAnswer = ''; q.score = null; q.feedback = ''; q.reference = ''; });
+      saveState();
+      renderQuiz();
+    });
+
+    // Settings Modal
+    $('btnSettings').addEventListener('click', () => {
+      $('apiKeyInput').value = getApiKey();
+      $('modelInput').value = getModel();
+      $('settingsModal').showModal();
+    });
+    $('btnCancelSettings').addEventListener('click', () => $('settingsModal').close());
+    $('settingsForm').addEventListener('submit', () => {
+      const k = $('apiKeyInput').value.trim();
+      const m = $('modelInput').value.trim();
+      if (k) localStorage.setItem(STORE.apiKey, k);
+      else localStorage.removeItem(STORE.apiKey);
+      if (m) localStorage.setItem(STORE.model, m);
+      else localStorage.removeItem(STORE.model);
+      showBanner('Đã lưu cấu hình API.', 'info');
+    });
+
+    // Khởi tạo
+    renderTopicPills();
+    renderTopicWords();
+    renderPosPills();
+    renderVocab();
+    renderGrammarPills();
+    renderGrammar();
+    updateLearnedUI();
+    renderDrillSources();
+    startDrill();
+    renderQuiz();
+  </script>
+</body>
+</html>
