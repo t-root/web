@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code Lab AI — Học Lập Trình Theo Yêu Cầu</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --ai: #7c3aed;
+      --ai-soft: #f5f3ff;
+      --ok: #16a34a;
+      --ok-soft: #f0fdf4;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --err: #dc2626;
+      --err-soft: #fef2f2;
+      --code-bg: #f1f5f9;
+      --editor-bg: #0f172a;
+      --editor-text: #e2e8f0;
+      --radius: 10px;
+      --sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --mono: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: clip;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), var(--ai));
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .runtime-status {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--code-bg);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      flex-shrink: 0;
+    }
+    .dot.loading { background: var(--warn); animation: pulse 1.2s infinite; }
+    .dot.error { background: var(--err); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Generator Card */
+    .generator-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .gen-row {
+      display: grid;
+      grid-template-columns: 165px 135px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    select, input[type="text"], input[type="password"] {
+      font-family: var(--sans);
+      font-size: 13.5px;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      width: 100%;
+    }
+
+    select:focus, input[type="text"]:focus, input[type="password"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      background: var(--surface);
+    }
+
+    .quick-topics {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .quick-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+
+    .chip {
+      background: var(--code-bg);
+      border: 1px solid transparent;
+      color: var(--text);
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip:hover {
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+      color: var(--accent);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--code-bg); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    .btn-ai {
+      background: linear-gradient(135deg, var(--accent), var(--ai));
+      border-color: transparent;
+      color: #fff;
+    }
+    .btn-ai:hover:not(:disabled) { filter: brightness(1.07); }
+
+    .btn-ok {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #fff;
+    }
+    .btn-ok:hover:not(:disabled) { background: #15803d; }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+      padding: 6px 10px;
+    }
+    .btn-ghost:hover:not(:disabled) { background: var(--code-bg); color: var(--text); }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12.5px;
+    }
+
+    /* Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      position: sticky;
+      top: 70px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sidebar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .progress-pill {
+      background: var(--ok-soft);
+      color: var(--ok);
+      font-weight: 600;
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: calc(100vh - 220px);
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      transition: all 0.12s;
+    }
+
+    .history-item:hover { background: var(--code-bg); }
+    .history-item.active {
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+    }
+
+    .history-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .history-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+    }
+
+    .history-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .history-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .solved-mark {
+      color: var(--ok);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .del-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 13px;
+      opacity: 0.5;
+    }
+    .del-btn:hover { opacity: 1; background: var(--err-soft); color: var(--err); }
+
+    /* Content Column */
+    .content-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    /* Problem Box */
+    .prob-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .prob-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--code-bg);
+      color: var(--muted);
+    }
+
+    .tag.lang { background: var(--accent-soft); color: var(--accent); }
+    .tag.diff-easy { background: var(--ok-soft); color: var(--ok); }
+    .tag.diff-med { background: var(--warn-soft); color: var(--warn); }
+    .tag.diff-hard { background: var(--err-soft); color: var(--err); }
+
+    .prob-desc {
+      color: var(--text);
+      white-space: pre-wrap;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+
+    .prob-desc code, .example-card code, .hint-box code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .examples-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .example-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .example-card pre {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      margin: 4px 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text);
+    }
+
+    .ex-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+    }
+
+    .constraints {
+      font-size: 13px;
+      color: var(--muted);
+      padding-left: 18px;
+      margin-top: 6px;
+    }
+    .constraints li { margin-bottom: 3px; }
+
+    .hint-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: var(--warn-soft);
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      color: #92400e;
+      font-size: 13.5px;
+      white-space: pre-wrap;
+      display: none;
+    }
+
+    /* Editor Box */
+    .editor-box {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    textarea.editor {
+      width: 100%;
+      min-height: 280px;
+      padding: 14px 16px;
+      border: none;
+      outline: none;
+      resize: vertical;
+      font-family: var(--mono);
+      font-size: 13.5px;
+      line-height: 1.6;
+      background: var(--editor-bg);
+      color: var(--editor-text);
+      tab-size: 4;
+      display: block;
+    }
+
+    .output-section {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .output-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .output {
+      padding: 12px 16px;
+      font-family: var(--mono);
+      font-size: 13px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 74px;
+      max-height: 280px;
+      overflow-y: auto;
+      background: #fafafa;
+    }
+
+    .out-muted { color: var(--muted); font-family: var(--sans); }
+    .out-ok { color: var(--ok); font-weight: 600; }
+    .out-err { color: var(--err); }
+
+    /* AI Review Box */
+    .review-box {
+      display: none;
+      border-top: 1px solid var(--border);
+      padding: 16px 18px;
+      background: var(--ai-soft);
+    }
+
+    .review-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .review-verdict {
+      font-weight: 700;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .score-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .score-badge.pass { background: var(--ok); color: #fff; }
+    .score-badge.fail { background: var(--err); color: #fff; }
+
+    .review-summary {
+      font-size: 13.5px;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .review-lists {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .review-col {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .review-col h4 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+
+    .review-col ul {
+      padding-left: 16px;
+    }
+    .review-col li { margin-bottom: 4px; }
+
+    /* Toast / Error Banner */
+    .banner {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .banner.show { display: flex; }
+    .banner.error { background: var(--err-soft); color: var(--err); border: 1px solid #fecaca; }
+    .banner.info { background: var(--accent-soft); color: var(--accent); border: 1px solid #bfdbfe; }
+
+    /* Modal */
+    dialog {
+      margin: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0;
+      width: min(480px, calc(100% - 28px));
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+      background: var(--surface);
+      color: var(--text);
+    }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.5); }
+
+    .modal-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-body h2 { font-size: 16px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .gen-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .gen-row input { grid-column: 1 / -1; }
+      .gen-row button { grid-column: 1 / -1; }
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .sidebar {
+        position: static;
+      }
+      .history-list {
+        max-height: 190px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 10px 14px; }
+      main { padding: 12px; }
+      .box { padding: 14px; }
+      .toolbar .btn-group { width: 100%; }
+      .toolbar .btn-group .btn { flex: 1; }
+      textarea.editor { min-height: 230px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      Code Lab <span class="brand-badge">AI</span>
+    </div>
+    <div class="header-right">
+      <div class="runtime-status" id="runtimeStatus">
+        <span class="dot" id="runtimeDot"></span>
+        <span id="runtimeText">JS / Node sẵn sàng</span>
+      </div>
+      <button class="btn btn-sm" id="btnSettings" title="Cấu hình Gemini API">⚙ API</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- AI Generator Bar -->
+    <section class="generator-card">
+      <div class="gen-row">
+        <select id="langSelect" aria-label="Ngôn ngữ lập trình">
+          <option value="Python">Python (Chạy trực tiếp)</option>
+          <option value="JavaScript">JavaScript / Node.js</option>
+          <option value="C++">C++</option>
+          <option value="Java">Java</option>
+          <option value="TypeScript">TypeScript</option>
+          <option value="SQL">SQL</option>
+          <option value="Go">Go</option>
+          <option value="C#">C#</option>
+        </select>
+
+        <select id="diffSelect" aria-label="Độ khó">
+          <option value="Cơ bản">Cơ bản</option>
+          <option value="Trung bình" selected>Trung bình</option>
+          <option value="Nâng cao">Nâng cao</option>
+        </select>
+
+        <input
+          type="text"
+          id="topicInput"
+          placeholder="Nhập yêu cầu đề bài... VD: Xử lý chuỗi palindrome, OOP quản lý sinh viên, đệ quy..."
+          autocomplete="off"
+        />
+
+        <button class="btn btn-ai" id="btnGenerate">✨ Tạo đề bài</button>
+      </div>
+
+      <div class="quick-topics">
+        <span class="quick-label">Gợi ý nhanh:</span>
+        <button class="chip" data-topic="Vòng lặp và xử lý mảng số nguyên">Mảng & Vòng lặp</button>
+        <button class="chip" data-topic="Xử lý chuỗi, chuẩn hóa văn bản và đếm từ">Xử lý chuỗi</button>
+        <button class="chip" data-topic="Đệ quy và chia để trị">Đệ quy</button>
+        <button class="chip" data-topic="Dictionary / HashMap đếm tần suất và nhóm dữ liệu">HashMap / Dict</button>
+        <button class="chip" data-topic="Lập trình hướng đối tượng (OOP) quản lý giỏ hàng">OOP thực tế</button>
+        <button class="chip" data-topic="Đọc và thống kê dữ liệu JSON danh sách đơn hàng">Xử lý JSON</button>
+        <button class="chip" data-topic="Thuật toán tìm kiếm nhị phân hoặc hai con trỏ">Thuật toán</button>
+      </div>
+    </section>
+
+    <div class="banner" id="banner">
+      <span id="bannerText"></span>
+      <button class="btn btn-ghost btn-sm" id="bannerClose">✕</button>
+    </div>
+
+    <!-- Main Workspace -->
+    <section class="workspace">
+      <!-- Sidebar: Problem History -->
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <span>Đề bài của bạn</span>
+          <span class="progress-pill" id="progressText">0/0</span>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </aside>
+
+      <!-- Main Problem + Editor -->
+      <div class="content-col">
+        <!-- Problem Statement -->
+        <article class="box" id="problemCard">
+          <div class="prob-header">
+            <h1 class="prob-title" id="probTitle">Đang tải...</h1>
+            <div class="badges" id="probBadges"></div>
+          </div>
+          <div class="prob-desc" id="probDesc"></div>
+          <div class="examples-grid" id="probExamples"></div>
+          <ul class="constraints" id="probConstraints"></ul>
+          <div class="hint-box" id="probHint"></div>
+        </article>
+
+        <!-- Code Editor & Console -->
+        <section class="box editor-box">
+          <div class="toolbar">
+            <div class="btn-group">
+              <button class="btn btn-primary" id="btnRun" title="Chạy code (Ctrl + Enter)">▶ Chạy code</button>
+              <button class="btn btn-ok" id="btnTest" title="Chạy bộ kiểm thử tự động">✓ Kiểm tra Test</button>
+              <button class="btn btn-ai" id="btnReview" title="Gửi code lên AI chấm điểm và góp ý">🤖 AI Chấm bài</button>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-sm" id="btnHint">💡 Gợi ý</button>
+              <button class="btn btn-sm" id="btnSolution">👁 Lời giải</button>
+              <button class="btn btn-sm" id="btnReset">↺ Khôi phục</button>
+            </div>
+          </div>
+
+          <textarea
+            class="editor"
+            id="editor"
+            spellcheck="false"
+            placeholder="Viết code giải bài tại đây... (Nhấn Tab để thụt lề, Ctrl+Enter để chạy)"
+          ></textarea>
+
+          <div class="output-section">
+            <div class="output-head">
+              <span>Kết quả chạy (Console)</span>
+              <button class="btn btn-ghost btn-sm" id="btnClearOut">Xóa</button>
+            </div>
+            <div class="output" id="output"><span class="out-muted">Kết quả chạy code sẽ hiển thị ở đây.</span></div>
+          </div>
+
+          <!-- AI Code Review Section -->
+          <div class="review-box" id="reviewBox">
+            <div class="review-head">
+              <div class="review-verdict" id="reviewVerdict"></div>
+              <button class="btn btn-ghost btn-sm" id="btnCloseReview">✕ Đóng</button>
+            </div>
+            <div class="review-summary" id="reviewSummary"></div>
+            <div class="review-lists" id="reviewLists"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- API Settings Modal -->
+  <dialog id="settingsModal">
+    <form method="dialog" class="modal-body" id="settingsForm">
+      <h2>Cấu hình Gemini API</h2>
+      <div class="field">
+        <label for="apiKeyInput">API Key (X-goog-api-key)</label>
+        <input type="password" id="apiKeyInput" placeholder="Nhập Gemini API Key..." autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="modelInput">Model (chọn sẵn hoặc nhập tên model)</label>
+        <input type="text" id="modelInput" list="modelPresets" placeholder="gemini-4-helium" />
+        <datalist id="modelPresets">
+          <option value="gemini-4-helium">Gemini 4 Helium (Khuyên dùng — thông minh & ổn định)</option>
+          <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Thông minh cao — hay quá tải giờ cao điểm)</option>
+          <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+          <option value="gemini-3-flash-preview">Gemini 3 Flash (Nhanh & ổn định)</option>
+          <option value="gemma-4-31b-it">Gemma 4 31B (Mã nguồn mở)</option>
+        </datalist>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-sm" id="btnResetApi">Mặc định</button>
+        <button type="button" class="btn btn-sm" id="btnCancelSettings">Hủy</button>
+        <button type="submit" class="btn btn-primary btn-sm">Lưu cấu hình</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script> 
+    const api1 = 'AQ.Ab8RN6Lgc4qOcIvulpO';
+    const api2 = '_zPHn4f8Ws2j2sF5f1g5f7HJL6TLcxA';
+    const DEFAULT_API_KEY = api1 + api2;
+    const DEFAULT_MODEL = 'gemini-4-helium';
+    const FALLBACK_MODELS = [
+      'gemini-4-helium',
+      'gemini-3-flash-preview',
+      'gemini-4-hydrogen',
+      'gemini-3.8-flash',
+      'gemma-4-31b-it'
+    ];
+
+    const STORAGE_KEYS = {
+      problems: 'codelab_ai_problems_v1',
+      code: 'codelab_ai_code_v1',
+      solved: 'codelab_ai_solved_v1',
+      apiKey: 'codelab_ai_apikey_v1',
+      model: 'codelab_ai_model_v1'
+    };
+
+    const SAMPLE_PROBLEM = {
+      id: 'sample-1',
+      title: 'Tổng các số chẵn trong danh sách',
+      language: 'Python',
+      difficulty: 'Cơ bản',
+      tags: ['Python', 'List', 'Vòng lặp'],
+      description: 'Viết hàm `sum_even(numbers)` nhận vào một danh sách các số nguyên `numbers` và trả về tổng của tất cả các số chẵn trong danh sách đó.\n\nNếu danh sách rỗng hoặc không có số chẵn nào, hàm trả về `0`. Hãy thử chạy code hoặc nhập yêu cầu ở thanh phía trên để AI tạo đề bài mới bất kỳ cho bạn!',
+      examples: [
+        { input: 'sum_even([1, 2, 3, 4, 5, 6])', output: '12', explanation: 'Các số chẵn là 2, 4, 6 → tổng = 12.' },
+        { input: 'sum_even([1, 3, 5])', output: '0', explanation: 'Không có số chẵn nào.' }
+      ],
+      constraints: [
+        'Độ dài danh sách từ 0 đến 10^4 phần tử.',
+        'Hỗ trợ cả số nguyên âm (ví dụ -2, -4 là số chẵn).'
+      ],
+      starterCode: `def sum_even(numbers):\n    # Viết code của bạn tại đây\n    pass\n\n# Thử nghiệm nhanh\nprint(sum_even([1, 2, 3, 4, 5, 6]))`,
+      testCode: `assert sum_even([1, 2, 3, 4, 5, 6]) == 12, "Sai với [1, 2, 3, 4, 5, 6]"\nassert sum_even([1, 3, 5]) == 0, "Sai khi không có số chẵn"\nassert sum_even([]) == 0, "Sai với danh sách rỗng"\nassert sum_even([-4, -3, 0, 2]) == -2, "Sai với số âm và số 0"\nprint("Tất cả 4 test case đều chính xác!")`,
+      hint: 'Dùng vòng lặp duyệt qua từng phần tử `x` trong `numbers`, kiểm tra `x % 2 == 0` rồi cộng dồn, hoặc dùng `sum(x for x in numbers if x % 2 == 0)`.',
+      solution: `def sum_even(numbers):\n    return sum(x for x in numbers if x % 2 == 0)\n\nprint(sum_even([1, 2, 3, 4, 5, 6]))`
+    };
+
+    let problems = loadJson(STORAGE_KEYS.problems, [SAMPLE_PROBLEM]);
+    if (!Array.isArray(problems) || !problems.length) problems = [SAMPLE_PROBLEM];
+    let savedCode = loadJson(STORAGE_KEYS.code, {});
+    let solvedSet = new Set(loadJson(STORAGE_KEYS.solved, []));
+    let currentId = problems[0].id;
+    let lastOutputText = '';
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEYS.problems, JSON.stringify(problems));
+      localStorage.setItem(STORAGE_KEYS.code, JSON.stringify(savedCode));
+      localStorage.setItem(STORAGE_KEYS.solved, JSON.stringify([...solvedSet]));
+    }
+
+    function getApiKey() {
+      return localStorage.getItem(STORAGE_KEYS.apiKey) || DEFAULT_API_KEY;
+    }
+
+    function getModel() {
+      return localStorage.getItem(STORAGE_KEYS.model) || DEFAULT_MODEL;
+    }
+
+    // =========================================================================
+    // 2. DOM ELEMENTS & HELPERS
+    // =========================================================================
+    const $ = id => document.getElementById(id);
+    const editor = $('editor');
+    const output = $('output');
+    const banner = $('banner');
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function formatInlineCode(text) {
+      return escapeHtml(text).replace(/`([^`]+)`/g, '<code>$1</code>');
+    }
+
+    function showBanner(msg, type = 'error') {
+      $('bannerText').textContent = msg;
+      banner.className = `banner show ${type}`;
+    }
+
+    function hideBanner() {
+      banner.className = 'banner';
+    }
+
+    $('bannerClose').addEventListener('click', hideBanner);
+
+    function currentProblem() {
+      return problems.find(p => p.id === currentId) || problems[0];
+    }
+
+    function isRunnableLang(lang) {
+      const l = (lang || '').toLowerCase();
+      return l === 'python' || l === 'javascript' || l.includes('node');
+    }
+
+    function setRuntimeStatus(state, text) {
+      const dot = $('runtimeDot');
+      dot.className = 'dot' + (state === 'loading' ? ' loading' : state === 'error' ? ' error' : '');
+      $('runtimeText').textContent = text;
+    }
+
+    // =========================================================================
+    // 3. GEMINI API CLIENT
+    // =========================================================================
+    async function callGemini(promptText, expectJson = true) {
+      const apiKey = getApiKey().trim();
+      const primaryModel = getModel().trim() || DEFAULT_MODEL;
+      if (!apiKey) throw new Error('Chưa có Gemini API Key. Bấm "⚙ API" để nhập.');
+
+      const makeBody = (useJsonMime) => {
+        const payload = {
+          contents: [{ parts: [{ text: promptText }] }]
+        };
+        if (useJsonMime) {
+          payload.generationConfig = {
+            temperature: 0.7,
+            responseMimeType: 'application/json'
+          };
+        }
+        return JSON.stringify(payload);
+      };
+
+      const candidates = [primaryModel, ...FALLBACK_MODELS.filter(m => m !== primaryModel)];
+      let lastErr = null;
+
+      for (const model of candidates) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+        let res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-goog-api-key': apiKey
+          },
+          body: makeBody(expectJson)
+        });
+
+        // Fallback nếu endpoint/model không hỗ trợ responseMimeType
+        if (!res.ok && expectJson && res.status === 400) {
+          res = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-goog-api-key': apiKey
+            },
+            body: makeBody(false)
+          });
+        }
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const msg = data?.error?.message || `HTTP ${res.status} ${res.statusText}`;
+          lastErr = new Error(`[${model}] ${msg}`);
+          // Tự động chuyển sang model dự phòng nếu quá tải (503), hết quota (429) hoặc không tồn tại (404)
+          if (res.status === 429 || res.status === 503 || res.status === 404) continue;
+          throw lastErr;
+        }
+
+        const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+        if (!text.trim()) {
+          lastErr = new Error(`[${model}] AI không trả về nội dung.`);
+          continue;
+        }
+
+        if (!expectJson) return text;
+        return parseJsonFromText(text);
+      }
+
+      throw lastErr || new Error('Tất cả model dự phòng đều không phản hồi.');
+    }
+
+    function parseJsonFromText(raw) {
+      let cleaned = raw.trim();
+      const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      if (fenceMatch) cleaned = fenceMatch[1].trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch {
+        const start = cleaned.indexOf('{');
+        const end = cleaned.lastIndexOf('}');
+        if (start !== -1 && end > start) {
+          return JSON.parse(cleaned.slice(start, end + 1));
+        }
+        throw new Error('Không thể phân tích dữ liệu JSON từ AI. Vui lòng thử lại.');
+      }
+    }
+
+    // =========================================================================
+    // 4. TẠO ĐỀ BÀI & CHẤM BÀI BẰNG AI
+    // =========================================================================
+    async function generateProblem() {
+      const language = $('langSelect').value;
+      const difficulty = $('diffSelect').value;
+      const topic = $('topicInput').value.trim() || 'Một bài toán thực hành lập trình thú vị và thực tế';
+      const btn = $('btnGenerate');
+
+      hideBanner();
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang tạo đề...';
+
+      const testInstruction = language === 'Python'
+        ? 'Viết 4-5 câu lệnh `assert` bằng Python để kiểm tra các trường hợp bình thường và biên (edge cases), gọi đúng tên hàm trong `starterCode`, cuối cùng `print("Đạt tất cả test case!")`. Không dùng input().'
+        : language === 'JavaScript'
+          ? 'Viết 4-5 câu lệnh kiểm tra dùng hàm `assert(dieu_kien, "thông báo lỗi")` (đã có sẵn trong môi trường chạy) gọi đúng tên hàm trong `starterCode`, cuối cùng `console.log("Đạt tất cả test case!");`. Không dùng readline/prompt.'
+          : 'Để chuỗi rỗng `""` vì ngôn ngữ này sẽ được AI chấm bài trực tiếp.';
+
+      const prompt = `Bạn là giảng viên lập trình. Hãy tạo 1 đề bài lập trình chất lượng bằng tiếng Việt theo yêu cầu sau:
+- Ngôn ngữ: ${language}
+- Độ khó: ${difficulty}
+- Yêu cầu / Chủ đề: ${topic}
+
+Hãy trả về DUY NHẤT một JSON object hợp lệ (không thêm văn bản ngoài JSON) với đúng cấu trúc sau:
+{
+  "title": "Tiêu đề ngắn gọn, rõ ràng của đề bài",
+  "language": "${language}",
+  "difficulty": "${difficulty}",
+  "tags": ["tag1", "tag2", "tag3"],
+  "description": "Mô tả chi tiết đề bài, nêu rõ tên hàm/lớp cần viết, tham số đầu vào và giá trị trả về. Có thể dùng dấu backtick \`code\` cho tên biến/hàm.",
+  "examples": [
+    { "input": "Ví dụ đầu vào", "output": "Kết quả mong đợi", "explanation": "Giải thích ngắn gọn" },
+    { "input": "Ví dụ 2", "output": "Kết quả 2", "explanation": "Giải thích ngắn gọn" }
+  ],
+  "constraints": ["Ràng buộc 1", "Ràng buộc 2"],
+  "starterCode": "Đoạn code khung ban đầu bằng ${language} có sẵn chữ ký hàm và 1 dòng chạy thử (print/console.log) để học viên bắt đầu làm ngay",
+  "testCode": "${testInstruction}",
+  "hint": "Gợi ý tư duy từng bước (không lộ thẳng đáp án)",
+  "solution": "Lời giải mẫu hoàn chỉnh, sạch sẽ bằng ${language}"
+}`;
+
+      try {
+        const res = await callGemini(prompt, true);
+        const newProblem = {
+          id: 'ai-' + Date.now(),
+          title: res.title || `Bài tập ${language}: ${topic.slice(0, 40)}`,
+          language: res.language || language,
+          difficulty: res.difficulty || difficulty,
+          tags: Array.isArray(res.tags) && res.tags.length ? res.tags.slice(0, 4) : [language, difficulty],
+          description: res.description || 'Không có mô tả.',
+          examples: Array.isArray(res.examples) ? res.examples : [],
+          constraints: Array.isArray(res.constraints) ? res.constraints : [],
+          starterCode: typeof res.starterCode === 'string' ? res.starterCode : '',
+          testCode: typeof res.testCode === 'string' ? res.testCode : '',
+          hint: res.hint || 'Hãy chia nhỏ bài toán thành từng bước và kiểm tra kỹ các trường hợp biên.',
+          solution: res.solution || ''
+        };
+
+        problems.unshift(newProblem);
+        currentId = newProblem.id;
+        saveState();
+        renderAll();
+        showBanner('✓ Đã tạo đề bài mới thành công! Bắt đầu làm bài ngay bên dưới.', 'info');
+      } catch (err) {
+        showBanner('Lỗi khi gọi AI: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ Tạo đề bài';
+      }
+    }
+
+    async function reviewWithAI() {
+      const prob = currentProblem();
+      const userCode = editor.value.trim();
+      if (!userCode) {
+        showBanner('Bạn chưa viết code để AI chấm bài.', 'error');
+        return;
+      }
+
+      const btn = $('btnReview');
+      hideBanner();
+      btn.disabled = true;
+      btn.textContent = '⏳ AI đang chấm...';
+
+      const prompt = `Bạn là giáo viên chấm bài lập trình. Hãy đánh giá bài làm của học viên bằng tiếng Việt.
+
+ĐỀ BÀI: ${prob.title}
+NGÔN NGỮ: ${prob.language}
+MÔ TẢ:
+${prob.description}
+
+VÍ DỤ:
+${JSON.stringify(prob.examples || [])}
+
+CODE CỦA HỌC VIÊN:
+\`\`\`${prob.language}
+${userCode}
+\`\`\`
+
+KẾT QUẢ CHẠY GẦN NHẤT (nếu có):
+${lastOutputText || '(Chưa chạy hoặc không chạy trực tiếp trên trình duyệt)'}
+
+Hãy trả về DUY NHẤT một JSON object hợp lệ với cấu trúc:
+{
+  "passed": true hoặc false (true nếu giải đúng yêu cầu chính của đề bài),
+  "score": số nguyên từ 0 đến 10,
+  "summary": "Nhận xét tổng quan ngắn gọn 1-2 câu",
+  "strengths": ["Điểm tốt 1", "Điểm tốt 2"],
+  "issues": ["Lỗi sai hoặc thiếu sót (mảng rỗng nếu không có)"],
+  "suggestions": ["Gợi ý tối ưu hoặc cải thiện code"]
+}`;
+
+      try {
+        const res = await callGemini(prompt, true);
+        renderReview(res);
+        if (res.passed) {
+          solvedSet.add(prob.id);
+          saveState();
+          renderHistory();
+        }
+      } catch (err) {
+        showBanner('Lỗi khi chấm bài với AI: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🤖 AI Chấm bài';
+      }
+    }
+
+    function renderReview(r) {
+      const box = $('reviewBox');
+      const passed = Boolean(r.passed);
+      const score = Number.isFinite(Number(r.score)) ? Number(r.score) : (passed ? 9 : 4);
+
+      $('reviewVerdict').innerHTML = `
+        <span>🤖 Đánh giá từ AI:</span>
+        <span class="score-badge ${passed ? 'pass' : 'fail'}">${passed ? '✓ ĐẠT' : '✗ CẦN SỬA'} — ${score}/10</span>
+      `;
+      $('reviewSummary').innerHTML = formatInlineCode(r.summary || '');
+
+      const makeCol = (title, items) => {
+        if (!Array.isArray(items) || !items.length) return '';
+        return `<div class="review-col"><h4>${title}</h4><ul>${items.map(i => `<li>${formatInlineCode(i)}</li>`).join('')}</ul></div>`;
+      };
+
+      $('reviewLists').innerHTML =
+        makeCol('Điểm tốt', r.strengths) +
+        makeCol('Lỗi cần sửa', r.issues) +
+        makeCol('Gợi ý cải thiện', r.suggestions);
+
+      box.style.display = 'block';
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // =========================================================================
+    // 5. TRÌNH CHẠY CODE (PYTHON PYODIDE & JAVASCRIPT / NODE.JS)
+    // =========================================================================
+    let pyodide = null;
+    let pyodideLoadingPromise = null;
+
+    async function ensurePyodide() {
+      if (pyodide) return pyodide;
+      if (pyodideLoadingPromise) return pyodideLoadingPromise;
+
+      setRuntimeStatus('loading', 'Đang tải Python (Pyodide)...');
+      pyodideLoadingPromise = (async () => {
+        if (typeof loadPyodide === 'undefined') {
+          await new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+            s.onload = resolve;
+            s.onerror = () => reject(new Error('Không thể tải Pyodide CDN.'));
+            document.head.appendChild(s);
+          });
+        }
+        pyodide = await loadPyodide();
+        setRuntimeStatus('ready', 'Python & JS sẵn sàng');
+        return pyodide;
+      })().catch(err => {
+        pyodideLoadingPromise = null;
+        setRuntimeStatus('error', 'Lỗi tải Python');
+        throw err;
+      });
+
+      return pyodideLoadingPromise;
+    }
+
+    async function execPython(code, testCode = '') {
+      output.innerHTML = '<span class="out-muted">Đang chuẩn bị và chạy Python...</span>';
+      try {
+        const py = await ensurePyodide();
+        const payload = testCode ? `${code}\n\n# --- TEST ---\n${testCode}` : code;
+        py.globals.set('_USER_CODE', payload);
+        const res = await py.runPythonAsync(`
+import sys, io, traceback
+_buf = io.StringIO()
+_old_out, _old_err = sys.stdout, sys.stderr
+sys.stdout = sys.stderr = _buf
+_ns = {}
+_err = None
+try:
+    exec(_USER_CODE, _ns)
+except Exception:
+    _err = traceback.format_exc()
+finally:
+    sys.stdout, sys.stderr = _old_out, _old_err
+(_buf.getvalue(), _err)
+`);
+        const [stdout, err] = res.toJs();
+        res.destroy();
+
+        if (err) {
+          lastOutputText = (stdout ? stdout + '\n' : '') + err;
+          output.innerHTML = (stdout ? escapeHtml(stdout) + '\n' : '') + `<span class="out-err">${escapeHtml(err)}</span>`;
+          return false;
+        }
+        if (testCode) {
+          lastOutputText = 'Đạt tất cả kiểm tra!\n' + (stdout || '');
+          output.innerHTML = `<span class="out-ok">✓ Đạt tất cả kiểm tra!</span>` + (stdout ? '\n\n' + escapeHtml(stdout) : '');
+          return true;
+        }
+        lastOutputText = stdout || '(Không có output)';
+        output.textContent = stdout || '✓ Chạy xong (không có print).';
+        return true;
+      } catch (e) {
+        lastOutputText = e.message;
+        output.innerHTML = `<span class="out-err">❌ ${escapeHtml(e.message)}</span>`;
+        return false;
+      }
+    }
+
+    // Mini Node.js sandbox cho JavaScript
+    const virtualFS = {};
+    function fmtVal(v) {
+      if (typeof v === 'string') return v;
+      try { return JSON.stringify(v, null, 2); } catch { return String(v); }
+    }
+
+    function nodeRequire(mod) {
+      if (mod === 'assert') {
+        const a = (cond, msg) => { if (!cond) throw new Error(msg || 'Assertion failed'); };
+        a.strictEqual = (x, y, msg) => { if (x !== y) throw new Error(msg || `Expected ${fmtVal(x)} === ${fmtVal(y)}`); };
+        a.deepStrictEqual = (x, y, msg) => { if (JSON.stringify(x) !== JSON.stringify(y)) throw new Error(msg || `Expected ${fmtVal(x)} deepEqual ${fmtVal(y)}`); };
+        return a;
+      }
+      if (mod === 'fs') {
+        return {
+          readFileSync: (p) => { if (!(p in virtualFS)) throw new Error(`ENOENT: no such file '${p}'`); return virtualFS[p]; },
+          writeFileSync: (p, data) => { virtualFS[p] = String(data); },
+          existsSync: (p) => p in virtualFS,
+          readdirSync: () => Object.keys(virtualFS)
+        };
+      }
+      if (mod === 'path') {
+        return {
+          join: (...parts) => parts.join('/').replace(/\/+/g, '/'),
+          basename: p => String(p).split('/').pop(),
+          extname: p => { const b = String(p).split('/').pop(); const i = b.lastIndexOf('.'); return i > 0 ? b.slice(i) : ''; }
+        };
+      }
+      throw new Error(`Module '${mod}' chưa được hỗ trợ trong sandbox trình duyệt.`);
+    }
+
+    async function execJS(code, testCode = '') {
+      output.innerHTML = '<span class="out-muted">Đang chạy JavaScript...</span>';
+      const logs = [];
+      const fakeConsole = {
+        log: (...a) => logs.push(a.map(fmtVal).join(' ')),
+        warn: (...a) => logs.push('[WARN] ' + a.map(fmtVal).join(' ')),
+        error: (...a) => logs.push('[ERR] ' + a.map(fmtVal).join(' '))
+      };
+      const assertFn = nodeRequire('assert');
+
+      try {
+        const AsyncFn = Object.getPrototypeOf(async function(){}).constructor;
+        const fullCode = testCode ? `${code}\n\n// --- TEST ---\n${testCode}` : code;
+        const fn = new AsyncFn('require', 'console', 'assert', fullCode);
+        await fn(nodeRequire, fakeConsole, assertFn);
+
+        const textOut = logs.join('\n');
+        if (testCode) {
+          lastOutputText = 'Đạt tất cả kiểm tra!\n' + textOut;
+          output.innerHTML = `<span class="out-ok">✓ Đạt tất cả kiểm tra!</span>` + (textOut ? '\n\n' + escapeHtml(textOut) : '');
+          return true;
+        }
+        lastOutputText = textOut || '(Không có console.log)';
+        output.textContent = textOut || '✓ Chạy xong (không có console.log).';
+        return true;
+      } catch (err) {
+        lastOutputText = err.message;
+        const prev = logs.length ? escapeHtml(logs.join('\n')) + '\n' : '';
+        output.innerHTML = prev + `<span class="out-err">❌ ${escapeHtml(err.message)}</span>`;
+        return false;
+      }
+    }
+
+    async function runCurrentCode(withTests = false) {
+      const prob = currentProblem();
+      const lang = (prob.language || '').toLowerCase();
+      const code = editor.value;
+
+      if (withTests && !prob.testCode) {
+        showBanner('Đề bài này không có bộ test tự động. Hãy dùng nút "🤖 AI Chấm bài"!', 'info');
+        return;
+      }
+
+      if (lang === 'python') {
+        const ok = await execPython(code, withTests ? prob.testCode : '');
+        if (withTests && ok) {
+          solvedSet.add(prob.id);
+          saveState();
+          renderHistory();
+        }
+      } else if (lang === 'javascript' || lang.includes('node')) {
+        const ok = await execJS(code, withTests ? prob.testCode : '');
+        if (withTests && ok) {
+          solvedSet.add(prob.id);
+          saveState();
+          renderHistory();
+        }
+      } else {
+        output.innerHTML = `<span class="out-muted">Trình duyệt chỉ chạy trực tiếp Python và JavaScript/Node.js. Với ${escapeHtml(prob.language)}, hãy bấm nút <b>"🤖 AI Chấm bài"</b> để AI kiểm tra logic và chấm điểm nhé!</span>`;
+      }
+    }
+
+    // =========================================================================
+    // 6. RENDER UI
+    // =========================================================================
+    function renderHistory() {
+      const list = $('historyList');
+      list.innerHTML = '';
+      $('progressText').textContent = `${solvedSet.size}/${problems.length}`;
+
+      problems.forEach(p => {
+        const item = document.createElement('div');
+        item.className = 'history-item' + (p.id === currentId ? ' active' : '');
+        item.addEventListener('click', () => {
+          currentId = p.id;
+          renderAll();
+        });
+
+        const meta = document.createElement('div');
+        meta.className = 'history-meta';
+        meta.innerHTML = `
+          <span class="history-title">${escapeHtml(p.title)}</span>
+          <span class="history-sub">
+            <span>${escapeHtml(p.language)}</span>
+            <span>·</span>
+            <span>${escapeHtml(p.difficulty)}</span>
+          </span>
+        `;
+
+        const actions = document.createElement('div');
+        actions.className = 'history-actions';
+        if (solvedSet.has(p.id)) {
+          const chk = document.createElement('span');
+          chk.className = 'solved-mark';
+          chk.textContent = '✓';
+          chk.title = 'Đã hoàn thành';
+          actions.appendChild(chk);
+        }
+
+        if (problems.length > 1) {
+          const del = document.createElement('button');
+          del.className = 'del-btn';
+          del.textContent = '✕';
+          del.title = 'Xóa đề bài này';
+          del.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!confirm(`Xóa đề bài "${p.title}"?`)) return;
+            problems = problems.filter(x => x.id !== p.id);
+            delete savedCode[p.id];
+            solvedSet.delete(p.id);
+            if (currentId === p.id) currentId = problems[0].id;
+            saveState();
+            renderAll();
+          });
+          actions.appendChild(del);
+        }
+
+        item.append(meta, actions);
+        list.appendChild(item);
+      });
+    }
+
+    function renderProblem() {
+      const p = currentProblem();
+      $('probTitle').textContent = p.title;
+
+      const diffClass = p.difficulty === 'Cơ bản' ? 'diff-easy' : p.difficulty === 'Nâng cao' ? 'diff-hard' : 'diff-med';
+      const tagsHtml = (p.tags || []).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('');
+      $('probBadges').innerHTML = `
+        <span class="tag lang">${escapeHtml(p.language)}</span>
+        <span class="tag ${diffClass}">${escapeHtml(p.difficulty)}</span>
+        ${tagsHtml}
+      `;
+
+      $('probDesc').innerHTML = formatInlineCode(p.description || '');
+
+      const exEl = $('probExamples');
+      if (Array.isArray(p.examples) && p.examples.length) {
+        exEl.innerHTML = p.examples.map((ex, idx) => `
+          <div class="example-card">
+            <div class="ex-label">Ví dụ ${idx + 1}</div>
+            <pre><strong>Input:</strong> ${escapeHtml(ex.input)}</pre>
+            <pre><strong>Output:</strong> ${escapeHtml(ex.output)}</pre>
+            ${ex.explanation ? `<div style="color:var(--muted);font-size:12.5px;margin-top:4px">${formatInlineCode(ex.explanation)}</div>` : ''}
+          </div>
+        `).join('');
+        exEl.style.display = 'grid';
+      } else {
+        exEl.innerHTML = '';
+        exEl.style.display = 'none';
+      }
+
+      const conEl = $('probConstraints');
+      if (Array.isArray(p.constraints) && p.constraints.length) {
+        conEl.innerHTML = p.constraints.map(c => `<li>${formatInlineCode(c)}</li>`).join('');
+        conEl.style.display = 'block';
+      } else {
+        conEl.innerHTML = '';
+        conEl.style.display = 'none';
+      }
+
+      const hintEl = $('probHint');
+      hintEl.innerHTML = '<strong>💡 Gợi ý:</strong> ' + formatInlineCode(p.hint || 'Không có gợi ý.');
+      hintEl.style.display = 'none';
+
+      editor.value = savedCode[p.id] ?? p.starterCode ?? '';
+      $('reviewBox').style.display = 'none';
+      lastOutputText = '';
+
+      const runnable = isRunnableLang(p.language);
+      $('btnRun').disabled = !runnable;
+      $('btnTest').disabled = !runnable || !p.testCode;
+
+      output.innerHTML = runnable
+        ? '<span class="out-muted">Kết quả chạy code sẽ hiển thị ở đây.</span>'
+        : `<span class="out-muted">Ngôn ngữ ${escapeHtml(p.language)} không chạy trực tiếp trên trình duyệt — hãy viết code rồi bấm <b>"🤖 AI Chấm bài"</b>.</span>`;
+    }
+
+    function renderAll() {
+      renderHistory();
+      renderProblem();
+    }
+
+    // =========================================================================
+    // 7. SỰ KIỆN NGƯỜI DÙNG
+    // =========================================================================
+    $('btnGenerate').addEventListener('click', generateProblem);
+    $('topicInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        generateProblem();
+      }
+    });
+
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        $('topicInput').value = chip.dataset.topic;
+        generateProblem();
+      });
+    });
+
+    editor.addEventListener('input', () => {
+      const p = currentProblem();
+      savedCode[p.id] = editor.value;
+      saveState();
+    });
+
+    editor.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const p = currentProblem();
+        const indent = (p.language || '').toLowerCase() === 'python' ? '    ' : '  ';
+        const s = editor.selectionStart, end = editor.selectionEnd;
+        editor.value = editor.value.slice(0, s) + indent + editor.value.slice(end);
+        editor.selectionStart = editor.selectionEnd = s + indent.length;
+        savedCode[p.id] = editor.value;
+        saveState();
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        runCurrentCode(false);
+      }
+    });
+
+    $('btnRun').addEventListener('click', () => runCurrentCode(false));
+    $('btnTest').addEventListener('click', () => runCurrentCode(true));
+    $('btnReview').addEventListener('click', reviewWithAI);
+
+    $('btnHint').addEventListener('click', () => {
+      const h = $('probHint');
+      h.style.display = h.style.display === 'none' ? 'block' : 'none';
+    });
+
+    $('btnSolution').addEventListener('click', () => {
+      const p = currentProblem();
+      if (!p.solution) return showBanner('Đề bài này chưa có lời giải mẫu.', 'info');
+      if (!confirm('Hiện lời giải mẫu? Code bạn đang viết sẽ bị thay thế.')) return;
+      editor.value = p.solution;
+      savedCode[p.id] = p.solution;
+      saveState();
+    });
+
+    $('btnReset').addEventListener('click', () => {
+      const p = currentProblem();
+      editor.value = p.starterCode || '';
+      delete savedCode[p.id];
+      saveState();
+    });
+
+    $('btnClearOut').addEventListener('click', () => {
+      output.innerHTML = '<span class="out-muted">Đã xóa console.</span>';
+      lastOutputText = '';
+    });
+
+    $('btnCloseReview').addEventListener('click', () => {
+      $('reviewBox').style.display = 'none';
+    });
+
+    // Settings Modal
+    const modal = $('settingsModal');
+    $('btnSettings').addEventListener('click', () => {
+      $('apiKeyInput').value = getApiKey();
+      $('modelInput').value = getModel();
+      modal.showModal();
+    });
+    $('btnCancelSettings').addEventListener('click', () => modal.close());
+    $('btnResetApi').addEventListener('click', () => {
+      $('apiKeyInput').value = DEFAULT_API_KEY;
+      $('modelInput').value = DEFAULT_MODEL;
+    });
+    $('settingsForm').addEventListener('submit', () => {
+      const k = $('apiKeyInput').value.trim();
+      const m = $('modelInput').value.trim();
+      if (k) localStorage.setItem(STORAGE_KEYS.apiKey, k);
+      else localStorage.removeItem(STORAGE_KEYS.apiKey);
+      if (m) localStorage.setItem(STORAGE_KEYS.model, m);
+      else localStorage.removeItem(STORAGE_KEYS.model);
+      showBanner('✓ Đã lưu cấu hình Gemini API.', 'info');
+    });
+
+    // Khởi tạo
+    renderAll();
+  </script>
+</body>
+</html>
