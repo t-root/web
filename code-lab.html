@@ -128,7 +128,7 @@
 
     .gen-row {
       display: grid;
-      grid-template-columns: 165px 135px minmax(0, 1fr) auto;
+      grid-template-columns: 155px 125px 105px minmax(0, 1fr) auto;
       gap: 10px;
       align-items: center;
     }
@@ -377,6 +377,77 @@
     }
 
     /* Problem Box */
+    .series-group {
+      margin-bottom: 10px;
+    }
+
+    .series-group:last-child { margin-bottom: 0; }
+
+    .series-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 6px;
+      margin-bottom: 3px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .series-label span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .methods-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding: 8px 10px;
+      background: var(--accent-soft);
+      border: 1px solid #dbeafe;
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+
+    .methods-label {
+      font-weight: 700;
+      color: var(--accent);
+      margin-right: 2px;
+    }
+
+    .method-pill {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid #bfdbfe;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .prob-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .prob-nav-info {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
     .prob-header {
       display: flex;
       align-items: flex-start;
@@ -717,30 +788,37 @@
         </select>
 
         <select id="diffSelect" aria-label="Độ khó">
-          <option value="Cơ bản">Cơ bản</option>
-          <option value="Trung bình" selected>Trung bình</option>
+          <option value="Cơ bản" selected>Cơ bản</option>
+          <option value="Trung bình">Trung bình</option>
           <option value="Nâng cao">Nâng cao</option>
+        </select>
+
+        <select id="countSelect" aria-label="Số lượng bài tập">
+          <option value="1">1 bài</option>
+          <option value="3">3 bài</option>
+          <option value="5" selected>5 bài</option>
+          <option value="7">7 bài</option>
+          <option value="10">10 bài</option>
         </select>
 
         <input
           type="text"
           id="topicInput"
-          placeholder="Nhập yêu cầu đề bài... VD: Xử lý chuỗi palindrome, OOP quản lý sinh viên, đệ quy..."
+          placeholder="Nhập chủ đề... VD: Python xử lý string dùng các hàm str cơ bản"
           autocomplete="off"
         />
 
-        <button class="btn btn-ai" id="btnGenerate">✨ Tạo đề bài</button>
+        <button class="btn btn-ai" id="btnGenerate">✨ Tạo chuỗi bài</button>
       </div>
 
       <div class="quick-topics">
         <span class="quick-label">Gợi ý nhanh:</span>
-        <button class="chip" data-topic="Vòng lặp và xử lý mảng số nguyên">Mảng & Vòng lặp</button>
-        <button class="chip" data-topic="Xử lý chuỗi, chuẩn hóa văn bản và đếm từ">Xử lý chuỗi</button>
-        <button class="chip" data-topic="Đệ quy và chia để trị">Đệ quy</button>
-        <button class="chip" data-topic="Dictionary / HashMap đếm tần suất và nhóm dữ liệu">HashMap / Dict</button>
-        <button class="chip" data-topic="Lập trình hướng đối tượng (OOP) quản lý giỏ hàng">OOP thực tế</button>
-        <button class="chip" data-topic="Đọc và thống kê dữ liệu JSON danh sách đơn hàng">Xử lý JSON</button>
-        <button class="chip" data-topic="Thuật toán tìm kiếm nhị phân hoặc hai con trỏ">Thuật toán</button>
+        <button class="chip" data-topic="Xử lý chuỗi (string) dùng các hàm str cơ bản">String & hàm str cơ bản</button>
+        <button class="chip" data-topic="Xử lý danh sách (list/array) với các phương thức cơ bản">List / Array cơ bản</button>
+        <button class="chip" data-topic="Dictionary / Object: đếm tần suất, lọc và nhóm dữ liệu">Dict / Object</button>
+        <button class="chip" data-topic="Vòng lặp for, while và điều kiện if/else">Vòng lặp & Điều kiện</button>
+        <button class="chip" data-topic="Xử lý JSON và thống kê danh sách dữ liệu">Xử lý JSON</button>
+        <button class="chip" data-topic="Lập trình hướng đối tượng (OOP) cơ bản">OOP cơ bản</button>
       </div>
     </section>
 
@@ -768,10 +846,16 @@
             <h1 class="prob-title" id="probTitle">Đang tải...</h1>
             <div class="badges" id="probBadges"></div>
           </div>
+          <div class="methods-strip" id="probMethods" style="display:none"></div>
           <div class="prob-desc" id="probDesc"></div>
           <div class="examples-grid" id="probExamples"></div>
           <ul class="constraints" id="probConstraints"></ul>
           <div class="hint-box" id="probHint"></div>
+          <div class="prob-nav" id="probNav" style="display:none">
+            <button class="btn btn-sm" id="btnPrev">← Bài trước</button>
+            <span class="prob-nav-info" id="probNavInfo"></span>
+            <button class="btn btn-sm" id="btnNext">Bài tiếp →</button>
+          </div>
         </article>
 
         <!-- Code Editor & Console -->
@@ -779,13 +863,12 @@
           <div class="toolbar">
             <div class="btn-group">
               <button class="btn btn-primary" id="btnRun" title="Chạy code (Ctrl + Enter)">▶ Chạy code</button>
-              <button class="btn btn-ok" id="btnTest" title="Chạy bộ kiểm thử tự động">✓ Kiểm tra Test</button>
-              <button class="btn btn-ai" id="btnReview" title="Gửi code lên AI chấm điểm và góp ý">🤖 AI Chấm bài</button>
+              <button class="btn btn-ai" id="btnReview" title="Gửi code và kết quả lên AI chấm điểm">🤖 AI Chấm bài</button>
             </div>
             <div class="btn-group">
               <button class="btn btn-sm" id="btnHint">💡 Gợi ý</button>
               <button class="btn btn-sm" id="btnSolution">👁 Lời giải</button>
-              <button class="btn btn-sm" id="btnReset">↺ Khôi phục</button>
+              <button class="btn btn-sm" id="btnReset">🗑 Xóa trắng</button>
             </div>
           </div>
 
@@ -793,7 +876,7 @@
             class="editor"
             id="editor"
             spellcheck="false"
-            placeholder="Viết code giải bài tại đây... (Nhấn Tab để thụt lề, Ctrl+Enter để chạy)"
+            placeholder="Tự viết code từ đầu tại đây... Miễn ra kết quả đúng là được (Tab để thụt lề, Ctrl+Enter để chạy)"
           ></textarea>
 
           <div class="output-section">
@@ -868,23 +951,22 @@
 
     const SAMPLE_PROBLEM = {
       id: 'sample-1',
-      title: 'Tổng các số chẵn trong danh sách',
+      seriesId: 'series-sample',
+      seriesTitle: 'Mẫu: Python String cơ bản',
+      title: 'Bài 1: Chuẩn hóa tên người dùng',
       language: 'Python',
       difficulty: 'Cơ bản',
-      tags: ['Python', 'List', 'Vòng lặp'],
-      description: 'Viết hàm `sum_even(numbers)` nhận vào một danh sách các số nguyên `numbers` và trả về tổng của tất cả các số chẵn trong danh sách đó.\n\nNếu danh sách rỗng hoặc không có số chẵn nào, hàm trả về `0`. Hãy thử chạy code hoặc nhập yêu cầu ở thanh phía trên để AI tạo đề bài mới bất kỳ cho bạn!',
+      methods: ['str.strip()', 'str.lower()', 'str.title()'],
+      tags: ['Python', 'String'],
+      description: 'Cho chuỗi `raw_name = "   nGuYeN vAn   aN   "`.\n\nHãy viết code từ đầu để loại bỏ khoảng trắng thừa ở hai đầu, đưa về định dạng viết hoa chữ cái đầu mỗi từ (Title Case) và in kết quả ra màn hình.\n\nBạn có thể viết trực tiếp hoặc viết hàm tùy ý — miễn chạy ra kết quả đúng là được. Chọn số lượng bài và nhập chủ đề ở thanh trên để AI tạo cả chuỗi bài tập mới!',
       examples: [
-        { input: 'sum_even([1, 2, 3, 4, 5, 6])', output: '12', explanation: 'Các số chẵn là 2, 4, 6 → tổng = 12.' },
-        { input: 'sum_even([1, 3, 5])', output: '0', explanation: 'Không có số chẵn nào.' }
+        { input: '"   nGuYeN vAn   aN   "', output: 'Nguyen Van An', explanation: 'Xóa khoảng trắng thừa và viết hoa chữ cái đầu mỗi từ.' }
       ],
       constraints: [
-        'Độ dài danh sách từ 0 đến 10^4 phần tử.',
-        'Hỗ trợ cả số nguyên âm (ví dụ -2, -4 là số chẵn).'
+        'Tự viết toàn bộ code từ đầu, không có khung gợi ý sẵn.'
       ],
-      starterCode: `def sum_even(numbers):\n    # Viết code của bạn tại đây\n    pass\n\n# Thử nghiệm nhanh\nprint(sum_even([1, 2, 3, 4, 5, 6]))`,
-      testCode: `assert sum_even([1, 2, 3, 4, 5, 6]) == 12, "Sai với [1, 2, 3, 4, 5, 6]"\nassert sum_even([1, 3, 5]) == 0, "Sai khi không có số chẵn"\nassert sum_even([]) == 0, "Sai với danh sách rỗng"\nassert sum_even([-4, -3, 0, 2]) == -2, "Sai với số âm và số 0"\nprint("Tất cả 4 test case đều chính xác!")`,
-      hint: 'Dùng vòng lặp duyệt qua từng phần tử `x` trong `numbers`, kiểm tra `x % 2 == 0` rồi cộng dồn, hoặc dùng `sum(x for x in numbers if x % 2 == 0)`.',
-      solution: `def sum_even(numbers):\n    return sum(x for x in numbers if x % 2 == 0)\n\nprint(sum_even([1, 2, 3, 4, 5, 6]))`
+      hint: 'Dùng `.strip()` để bỏ khoảng trắng 2 đầu, `.split()` rồi `" ".join(...)` để gộp nhiều khoảng trắng ở giữa, và `.title()` để viết hoa chữ cái đầu.',
+      solution: `raw_name = "   nGuYeN vAn   aN   "\nresult = " ".join(raw_name.strip().split()).title()\nprint(result)`
     };
 
     let problems = loadJson(STORAGE_KEYS.problems, [SAMPLE_PROBLEM]);
@@ -1045,74 +1127,96 @@
     }
 
     // =========================================================================
-    // 4. TẠO ĐỀ BÀI & CHẤM BÀI BẰNG AI
+    // 4. TẠO CHUỖI ĐỀ BÀI & CHẤM BÀI BẰNG AI
     // =========================================================================
     async function generateProblem() {
       const language = $('langSelect').value;
       const difficulty = $('diffSelect').value;
-      const topic = $('topicInput').value.trim() || 'Một bài toán thực hành lập trình thú vị và thực tế';
-      const btn = $('btnGenerate');
+      let count = parseInt($('countSelect').value, 10) || 5;
+      const topic = $('topicInput').value.trim() || `${language} xử lý chuỗi dùng các hàm cơ bản`;
 
+      // Nếu người dùng có ghi rõ số lượng trong ô yêu cầu (VD: "6 bài", "8 câu") thì ưu tiên theo đó (giới hạn 1..15)
+      const countMatch = topic.match(/\b(\d{1,2})\s*(bài|câu)\b/i);
+      if (countMatch) {
+        const parsed = parseInt(countMatch[1], 10);
+        if (parsed >= 1 && parsed <= 15) count = parsed;
+      }
+
+      const btn = $('btnGenerate');
       hideBanner();
       btn.disabled = true;
-      btn.textContent = '⏳ Đang tạo đề...';
+      btn.textContent = `⏳ Đang tạo ${count} bài...`;
 
-      const testInstruction = language === 'Python'
-        ? 'Viết 4-5 câu lệnh `assert` bằng Python để kiểm tra các trường hợp bình thường và biên (edge cases), gọi đúng tên hàm trong `starterCode`, cuối cùng `print("Đạt tất cả test case!")`. Không dùng input().'
-        : language === 'JavaScript'
-          ? 'Viết 4-5 câu lệnh kiểm tra dùng hàm `assert(dieu_kien, "thông báo lỗi")` (đã có sẵn trong môi trường chạy) gọi đúng tên hàm trong `starterCode`, cuối cùng `console.log("Đạt tất cả test case!");`. Không dùng readline/prompt.'
-          : 'Để chuỗi rỗng `""` vì ngôn ngữ này sẽ được AI chấm bài trực tiếp.';
-
-      const prompt = `Bạn là giảng viên lập trình. Hãy tạo 1 đề bài lập trình chất lượng bằng tiếng Việt theo yêu cầu sau:
+      const prompt = `Bạn là giảng viên lập trình thực chiến. Hãy tạo một CHUỖI gồm ĐÚNG ${count} bài tập lập trình bằng tiếng Việt theo yêu cầu sau:
 - Ngôn ngữ: ${language}
-- Độ khó: ${difficulty}
-- Yêu cầu / Chủ đề: ${topic}
+- Độ khó khởi điểm: ${difficulty} (tăng dần nhẹ từ bài 1 đến bài ${count})
+- Chủ đề / Yêu cầu: ${topic}
 
-Hãy trả về DUY NHẤT một JSON object hợp lệ (không thêm văn bản ngoài JSON) với đúng cấu trúc sau:
+QUY TẮC QUAN TRỌNG:
+1. Tạo ĐÚNG ${count} bài tập khác nhau theo lộ trình logic: mỗi bài tập trung luyện một nhóm hàm / phương thức / kỹ thuật cơ bản cụ thể liên quan đến chủ đề (VD nếu là Python string: bài 1 luyện .strip/.lower/.upper, bài 2 luyện .split/.join, bài 3 luyện .replace/.count/.find, bài 4 luyện .startswith/.endswith/slicing, bài 5 tổng hợp...).
+2. Học viên sẽ TỰ VIẾT CODE TỪ ĐẦU (ô code trống hoàn toàn), KHÔNG ép tên hàm cố định và KHÔNG có code khung gợi ý print sẵn. Trong mô tả mỗi bài, hãy cho sẵn dữ liệu đầu vào mẫu rõ ràng (VD: cho chuỗi s = "...", hoặc danh sách nums = [...]) và nêu rõ kết quả cần in ra / đạt được.
+3. Mỗi bài PHẢI có mảng "methods" liệt kê các hàm/phương thức/cú pháp cơ bản cần dùng cho bài đó (VD: ["str.strip()", "str.split()", "str.join()"]).
+
+Trả về DUY NHẤT một JSON object hợp lệ (không thêm văn bản ngoài JSON) với đúng cấu trúc:
 {
-  "title": "Tiêu đề ngắn gọn, rõ ràng của đề bài",
-  "language": "${language}",
-  "difficulty": "${difficulty}",
-  "tags": ["tag1", "tag2", "tag3"],
-  "description": "Mô tả chi tiết đề bài, nêu rõ tên hàm/lớp cần viết, tham số đầu vào và giá trị trả về. Có thể dùng dấu backtick \`code\` cho tên biến/hàm.",
-  "examples": [
-    { "input": "Ví dụ đầu vào", "output": "Kết quả mong đợi", "explanation": "Giải thích ngắn gọn" },
-    { "input": "Ví dụ 2", "output": "Kết quả 2", "explanation": "Giải thích ngắn gọn" }
-  ],
-  "constraints": ["Ràng buộc 1", "Ràng buộc 2"],
-  "starterCode": "Đoạn code khung ban đầu bằng ${language} có sẵn chữ ký hàm và 1 dòng chạy thử (print/console.log) để học viên bắt đầu làm ngay",
-  "testCode": "${testInstruction}",
-  "hint": "Gợi ý tư duy từng bước (không lộ thẳng đáp án)",
-  "solution": "Lời giải mẫu hoàn chỉnh, sạch sẽ bằng ${language}"
+  "seriesTitle": "Tên ngắn gọn của chuỗi bài tập (VD: Python String cơ bản)",
+  "exercises": [
+    {
+      "title": "Bài 1: Tiêu đề ngắn gọn",
+      "difficulty": "Cơ bản | Trung bình | Nâng cao",
+      "methods": ["hàm_1()", "hàm_2()"],
+      "tags": ["tag1", "tag2"],
+      "description": "Mô tả đề bài rõ ràng, cho dữ liệu mẫu cụ thể và yêu cầu kết quả đầu ra. Học viên tự chọn cách viết miễn ra kết quả đúng.",
+      "examples": [
+        { "input": "Dữ liệu đầu vào mẫu", "output": "Kết quả mong đợi", "explanation": "Giải thích ngắn gọn" }
+      ],
+      "constraints": ["Lưu ý hoặc yêu cầu nhỏ (nếu có)"],
+      "hint": "Gợi ý hướng giải và cách kết hợp các hàm (không lộ toàn bộ code)",
+      "solution": "Lời giải mẫu hoàn chỉnh bằng ${language}"
+    }
+  ]
 }`;
 
       try {
         const res = await callGemini(prompt, true);
-        const newProblem = {
-          id: 'ai-' + Date.now(),
-          title: res.title || `Bài tập ${language}: ${topic.slice(0, 40)}`,
-          language: res.language || language,
-          difficulty: res.difficulty || difficulty,
-          tags: Array.isArray(res.tags) && res.tags.length ? res.tags.slice(0, 4) : [language, difficulty],
-          description: res.description || 'Không có mô tả.',
-          examples: Array.isArray(res.examples) ? res.examples : [],
-          constraints: Array.isArray(res.constraints) ? res.constraints : [],
-          starterCode: typeof res.starterCode === 'string' ? res.starterCode : '',
-          testCode: typeof res.testCode === 'string' ? res.testCode : '',
-          hint: res.hint || 'Hãy chia nhỏ bài toán thành từng bước và kiểm tra kỹ các trường hợp biên.',
-          solution: res.solution || ''
-        };
+        const rawList = Array.isArray(res.exercises)
+          ? res.exercises
+          : Array.isArray(res)
+            ? res
+            : [res];
 
-        problems.unshift(newProblem);
-        currentId = newProblem.id;
+        if (!rawList.length) throw new Error('AI không trả về danh sách bài tập nào.');
+
+        const seriesId = 'series-' + Date.now();
+        const seriesTitle = res.seriesTitle || `${language}: ${topic.slice(0, 36)}`;
+
+        const created = rawList.map((item, idx) => ({
+          id: `${seriesId}-${idx + 1}`,
+          seriesId,
+          seriesTitle,
+          title: item.title || `Bài ${idx + 1}: ${topic.slice(0, 36)}`,
+          language: item.language || language,
+          difficulty: item.difficulty || difficulty,
+          methods: Array.isArray(item.methods) ? item.methods : [],
+          tags: Array.isArray(item.tags) && item.tags.length ? item.tags.slice(0, 4) : [language],
+          description: item.description || 'Không có mô tả.',
+          examples: Array.isArray(item.examples) ? item.examples : [],
+          constraints: Array.isArray(item.constraints) ? item.constraints : [],
+          hint: item.hint || 'Hãy thử áp dụng các hàm trong mục "Hàm / Kiến thức cần dùng" ở trên.',
+          solution: item.solution || ''
+        }));
+
+        // Thêm cả chuỗi mới lên đầu danh sách (giữ đúng thứ tự Bài 1 -> Bài N)
+        problems = [...created, ...problems];
+        currentId = created[0].id;
         saveState();
         renderAll();
-        showBanner('✓ Đã tạo đề bài mới thành công! Bắt đầu làm bài ngay bên dưới.', 'info');
+        showBanner(`✓ Đã tạo chuỗi ${created.length} bài tập "${seriesTitle}"! Ô code để trống để bạn tự viết từ đầu.`, 'info');
       } catch (err) {
         showBanner('Lỗi khi gọi AI: ' + err.message, 'error');
       } finally {
         btn.disabled = false;
-        btn.textContent = '✨ Tạo đề bài';
+        btn.textContent = '✨ Tạo chuỗi bài';
       }
     }
 
@@ -1131,8 +1235,13 @@ Hãy trả về DUY NHẤT một JSON object hợp lệ (không thêm văn bản
 
       const prompt = `Bạn là giáo viên chấm bài lập trình. Hãy đánh giá bài làm của học viên bằng tiếng Việt.
 
+NGUYÊN TẮC CHẤM BÀI:
+- Học viên tự viết code từ đầu theo cách tự do (có thể viết code trực tiếp hoặc viết hàm, đặt tên biến tùy ý).
+- KHÔNG bắt bẻ khuôn mẫu hay tên hàm; miễn logic đúng yêu cầu đề bài và cho ra kết quả đúng (khớp với đề bài & ví dụ) thì chấm passed = true.
+
 ĐỀ BÀI: ${prob.title}
 NGÔN NGỮ: ${prob.language}
+HÀM / KIẾN THỨC MỤC TIÊU: ${(prob.methods || []).join(', ') || 'Tự do'}
 MÔ TẢ:
 ${prob.description}
 
@@ -1144,17 +1253,17 @@ CODE CỦA HỌC VIÊN:
 ${userCode}
 \`\`\`
 
-KẾT QUẢ CHẠY GẦN NHẤT (nếu có):
-${lastOutputText || '(Chưa chạy hoặc không chạy trực tiếp trên trình duyệt)'}
+KẾT QUẢ CHẠY GẦN NHẤT TRÊN CONSOLE (nếu có):
+${lastOutputText || '(Chưa chạy hoặc ngôn ngữ không chạy trực tiếp trên trình duyệt)'}
 
 Hãy trả về DUY NHẤT một JSON object hợp lệ với cấu trúc:
 {
-  "passed": true hoặc false (true nếu giải đúng yêu cầu chính của đề bài),
+  "passed": true hoặc false,
   "score": số nguyên từ 0 đến 10,
   "summary": "Nhận xét tổng quan ngắn gọn 1-2 câu",
   "strengths": ["Điểm tốt 1", "Điểm tốt 2"],
   "issues": ["Lỗi sai hoặc thiếu sót (mảng rỗng nếu không có)"],
-  "suggestions": ["Gợi ý tối ưu hoặc cải thiện code"]
+  "suggestions": ["Gợi ý cách viết gọn hơn hoặc hàm chuẩn nên biết"]
 }`;
 
       try {
@@ -1377,55 +1486,101 @@ finally:
       list.innerHTML = '';
       $('progressText').textContent = `${solvedSet.size}/${problems.length}`;
 
+      // Gom bài theo từng chuỗi (seriesId) giữ đúng thứ tự xuất hiện
+      const groups = [];
+      const groupMap = new Map();
       problems.forEach(p => {
-        const item = document.createElement('div');
-        item.className = 'history-item' + (p.id === currentId ? ' active' : '');
-        item.addEventListener('click', () => {
-          currentId = p.id;
-          renderAll();
-        });
-
-        const meta = document.createElement('div');
-        meta.className = 'history-meta';
-        meta.innerHTML = `
-          <span class="history-title">${escapeHtml(p.title)}</span>
-          <span class="history-sub">
-            <span>${escapeHtml(p.language)}</span>
-            <span>·</span>
-            <span>${escapeHtml(p.difficulty)}</span>
-          </span>
-        `;
-
-        const actions = document.createElement('div');
-        actions.className = 'history-actions';
-        if (solvedSet.has(p.id)) {
-          const chk = document.createElement('span');
-          chk.className = 'solved-mark';
-          chk.textContent = '✓';
-          chk.title = 'Đã hoàn thành';
-          actions.appendChild(chk);
+        const sid = p.seriesId || 'single-' + p.id;
+        let g = groupMap.get(sid);
+        if (!g) {
+          g = { sid, title: p.seriesTitle || p.language || 'Bài lẻ', items: [] };
+          groupMap.set(sid, g);
+          groups.push(g);
         }
+        g.items.push(p);
+      });
 
-        if (problems.length > 1) {
-          const del = document.createElement('button');
-          del.className = 'del-btn';
-          del.textContent = '✕';
-          del.title = 'Xóa đề bài này';
-          del.addEventListener('click', (e) => {
+      groups.forEach(g => {
+        const wrap = document.createElement('div');
+        wrap.className = 'series-group';
+
+        const head = document.createElement('div');
+        head.className = 'series-label';
+        const doneInGroup = g.items.filter(x => solvedSet.has(x.id)).length;
+        head.innerHTML = `<span title="${escapeHtml(g.title)}">${escapeHtml(g.title)} (${doneInGroup}/${g.items.length})</span>`;
+
+        if (groups.length > 1) {
+          const delSeries = document.createElement('button');
+          delSeries.className = 'del-btn';
+          delSeries.textContent = '✕';
+          delSeries.title = 'Xóa cả chuỗi bài này';
+          delSeries.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (!confirm(`Xóa đề bài "${p.title}"?`)) return;
-            problems = problems.filter(x => x.id !== p.id);
-            delete savedCode[p.id];
-            solvedSet.delete(p.id);
-            if (currentId === p.id) currentId = problems[0].id;
+            if (!confirm(`Xóa cả chuỗi "${g.title}" (${g.items.length} bài)?`)) return;
+            const ids = new Set(g.items.map(x => x.id));
+            problems = problems.filter(x => !ids.has(x.id));
+            ids.forEach(id => { delete savedCode[id]; solvedSet.delete(id); });
+            if (!problems.length) problems = [SAMPLE_PROBLEM];
+            if (!problems.some(x => x.id === currentId)) currentId = problems[0].id;
             saveState();
             renderAll();
           });
-          actions.appendChild(del);
+          head.appendChild(delSeries);
         }
+        wrap.appendChild(head);
 
-        item.append(meta, actions);
-        list.appendChild(item);
+        g.items.forEach(p => {
+          const item = document.createElement('div');
+          item.className = 'history-item' + (p.id === currentId ? ' active' : '');
+          item.addEventListener('click', () => {
+            currentId = p.id;
+            renderAll();
+          });
+
+          const meta = document.createElement('div');
+          meta.className = 'history-meta';
+          meta.innerHTML = `
+            <span class="history-title">${escapeHtml(p.title)}</span>
+            <span class="history-sub">
+              <span>${escapeHtml(p.language)}</span>
+              <span>·</span>
+              <span>${escapeHtml(p.difficulty)}</span>
+            </span>
+          `;
+
+          const actions = document.createElement('div');
+          actions.className = 'history-actions';
+          if (solvedSet.has(p.id)) {
+            const chk = document.createElement('span');
+            chk.className = 'solved-mark';
+            chk.textContent = '✓';
+            chk.title = 'Đã hoàn thành';
+            actions.appendChild(chk);
+          }
+
+          if (problems.length > 1) {
+            const del = document.createElement('button');
+            del.className = 'del-btn';
+            del.textContent = '✕';
+            del.title = 'Xóa bài này';
+            del.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (!confirm(`Xóa "${p.title}"?`)) return;
+              problems = problems.filter(x => x.id !== p.id);
+              delete savedCode[p.id];
+              solvedSet.delete(p.id);
+              if (currentId === p.id) currentId = problems[0].id;
+              saveState();
+              renderAll();
+            });
+            actions.appendChild(del);
+          }
+
+          item.append(meta, actions);
+          wrap.appendChild(item);
+        });
+
+        list.appendChild(wrap);
       });
     }
 
@@ -1440,6 +1595,17 @@ finally:
         <span class="tag ${diffClass}">${escapeHtml(p.difficulty)}</span>
         ${tagsHtml}
       `;
+
+      // Hiển thị các hàm / kiến thức cơ bản cần dùng
+      const methodsEl = $('probMethods');
+      if (Array.isArray(p.methods) && p.methods.length) {
+        methodsEl.innerHTML = `<span class="methods-label">Hàm / kiến thức cần dùng:</span>` +
+          p.methods.map(m => `<span class="method-pill">${escapeHtml(m)}</span>`).join('');
+        methodsEl.style.display = 'flex';
+      } else {
+        methodsEl.innerHTML = '';
+        methodsEl.style.display = 'none';
+      }
 
       $('probDesc').innerHTML = formatInlineCode(p.description || '');
 
@@ -1472,17 +1638,29 @@ finally:
       hintEl.innerHTML = '<strong>💡 Gợi ý:</strong> ' + formatInlineCode(p.hint || 'Không có gợi ý.');
       hintEl.style.display = 'none';
 
-      editor.value = savedCode[p.id] ?? p.starterCode ?? '';
+      // Điều hướng Bài trước / Bài tiếp theo trong danh sách
+      const idx = problems.findIndex(x => x.id === p.id);
+      const navEl = $('probNav');
+      if (problems.length > 1) {
+        navEl.style.display = 'flex';
+        $('probNavInfo').textContent = `Bài ${idx + 1} / ${problems.length}`;
+        $('btnPrev').disabled = idx <= 0;
+        $('btnNext').disabled = idx >= problems.length - 1;
+      } else {
+        navEl.style.display = 'none';
+      }
+
+      // Ô code luôn trống nếu người dùng chưa viết gì (tự viết từ đầu)
+      editor.value = savedCode[p.id] ?? '';
       $('reviewBox').style.display = 'none';
       lastOutputText = '';
 
       const runnable = isRunnableLang(p.language);
       $('btnRun').disabled = !runnable;
-      $('btnTest').disabled = !runnable || !p.testCode;
 
       output.innerHTML = runnable
-        ? '<span class="out-muted">Kết quả chạy code sẽ hiển thị ở đây.</span>'
-        : `<span class="out-muted">Ngôn ngữ ${escapeHtml(p.language)} không chạy trực tiếp trên trình duyệt — hãy viết code rồi bấm <b>"🤖 AI Chấm bài"</b>.</span>`;
+        ? '<span class="out-muted">Viết code từ đầu rồi bấm "▶ Chạy code" để xem kết quả, sau đó bấm "🤖 AI Chấm bài".</span>'
+        : `<span class="out-muted">Ngôn ngữ ${escapeHtml(p.language)} không chạy trực tiếp trên trình duyệt — hãy tự viết code rồi bấm <b>"🤖 AI Chấm bài"</b>.</span>`;
     }
 
     function renderAll() {
@@ -1532,8 +1710,16 @@ finally:
     });
 
     $('btnRun').addEventListener('click', () => runCurrentCode(false));
-    $('btnTest').addEventListener('click', () => runCurrentCode(true));
     $('btnReview').addEventListener('click', reviewWithAI);
+
+    $('btnPrev').addEventListener('click', () => {
+      const idx = problems.findIndex(x => x.id === currentId);
+      if (idx > 0) { currentId = problems[idx - 1].id; renderAll(); }
+    });
+    $('btnNext').addEventListener('click', () => {
+      const idx = problems.findIndex(x => x.id === currentId);
+      if (idx >= 0 && idx < problems.length - 1) { currentId = problems[idx + 1].id; renderAll(); }
+    });
 
     $('btnHint').addEventListener('click', () => {
       const h = $('probHint');
@@ -1551,7 +1737,7 @@ finally:
 
     $('btnReset').addEventListener('click', () => {
       const p = currentProblem();
-      editor.value = p.starterCode || '';
+      editor.value = '';
       delete savedCode[p.id];
       saveState();
     });
