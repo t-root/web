@@ -100,6 +100,24 @@
       padding: 24px;
     }
 
+    @media (max-width: 768px) {
+      header {
+        padding: 10px 14px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .tabs {
+        overflow-x: auto;
+        max-width: 100%;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+      }
+      .tabs::-webkit-scrollbar { display: none; }
+      main {
+        padding: 12px;
+      }
+    }
+
     .panel { display: none; }
     .panel.active { display: block; }
 
@@ -111,7 +129,14 @@
     }
 
     @media (max-width: 800px) {
-      .lab-layout { grid-template-columns: 1fr; }
+      .lab-layout { grid-template-columns: 1fr; gap: 16px; }
+      .sidebar {
+        position: static !important;
+        max-height: 220px;
+      }
+      .ex-list {
+        max-height: 200px;
+      }
     }
 
     .sidebar {
