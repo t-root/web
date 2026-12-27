@@ -3,6 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    // Trình tải trang: ?p=ten-trang.html → lấy HTML mới nhất trực tiếp từ repo (raw.githubusercontent)
+    // rồi hiển thị tại URL này, nên sửa các trang con KHÔNG cần deploy lại GitHub Pages.
+    // URL vẫn nằm dưới /web/ nên đường dẫn tương đối (./data/...), localStorage, cookie giữ nguyên như cũ.
+    (function () {
+      var params = new URLSearchParams(location.search), page = params.get('p');
+      if (!page || !/^[\w.-]+\.html$/i.test(page) || page.toLowerCase() === 'index.html') return;
+      // Không cho phần còn lại của index hiển thị / chạy script.
+      document.write('<plaintext style="display:none">');
+      var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+      var src = local ? './' + page : 'https://raw.githubusercontent.com/t-root/web/refs/heads/main/' + page + '?t=' + Date.now();
+      // Link tương đối giữa các trang (vd login.html ↔ register.html) cũng đi qua trình tải.
+      var nav = '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");' +
+        'if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||(a.target&&a.target!=="_self"))return;' +
+        'var m=/^(?:\\.\\/)?([\\w.-]+\\.html)(?:\\?([^#]*))?(#.*)?$/i.exec(a.getAttribute("href")||"");if(!m)return;e.preventDefault();' +
+        'location.href=m[1].toLowerCase()==="index.html"?"./"+(m[3]||""):"?p="+encodeURIComponent(m[1])+(m[2]?"&"+m[2]:"")+(m[3]||"");});<\/script>';
+      function render(html) {
+        var at = html.search(/<head[^>]*>/i), end;
+        if (at >= 0) end = at + html.slice(at).indexOf('>') + 1;
+        else { var dt = /^\s*<!doctype[^>]*>/i.exec(html); end = dt ? dt[0].length : 0; }
+        html = html.slice(0, end) + nav + html.slice(end);
+        document.open();
+        document.write(html);
+        document.close();
+      }
+      function start() {
+        fetch(src, { cache: 'no-store' })
+          .then(function (r) { if (!r.ok) throw new Error(r.status + ' ' + r.statusText); return r.text(); })
+          .then(render)
+          .catch(function (e) {
+            document.open();
+            document.write('<!doctype html><meta charset="utf-8"><title>' + page + '</title><body style="font-family:system-ui;padding:24px">' +
+              '<p>Không tải được <b>' + page + '</b> (' + String(e.message || e).replace(/</g, '&lt;') + ').</p><p><a href="./">← Trang chủ</a></p>');
+            document.close();
+          });
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+    })();
+  </script>
   <title>web</title>
   <style>
     :root { color-scheme: dark; font: 15px/1.45 Arial, sans-serif; }
@@ -298,7 +337,7 @@
         const pages = d.filter(f => f.type === 'file' && /\.html$/i.test(f.name) && !HIDDEN_PAGES.has(f.name)).sort((a, b) => a.name.localeCompare(b.name));
         box.innerHTML = '';
         if (!pages.length) { box.innerHTML = '<span class="muted">No pages yet.</span>'; return; }
-        for (const f of pages) { const a = document.createElement('a'); a.href = encodeURIComponent(f.name); a.textContent = f.name.replace(/\.html$/i, ''); box.appendChild(a); }
+        for (const f of pages) { const a = document.createElement('a'); a.href = '?p=' + encodeURIComponent(f.name); a.textContent = f.name.replace(/\.html$/i, ''); box.appendChild(a); }
         listLoaded = true;
       } catch (e) { box.innerHTML = ''; const s = document.createElement('span'); s.className = 'error'; s.textContent = `Could not load list: ${e.message}`; box.appendChild(s); }
     }

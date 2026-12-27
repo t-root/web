@@ -1,11 +1,14 @@
 name: Deploy Pages
 
-# Chỉ deploy khi có file .html hoặc thư mục data/ thay đổi (bỏ qua README.md, v.v.)
+# Chỉ deploy khi index.html hoặc thư mục data/ thay đổi.
+# Các trang con (*.html khác) được index.html tải trực tiếp từ repo qua ?p=ten-trang.html,
+# nên sửa / thêm trang KHÔNG cần build lại Pages. data/ vẫn deploy vì file JS/WASM trong đó
+# cần đúng MIME type (raw.githubusercontent trả text/plain nên trình duyệt không chạy được).
 on:
   push:
     branches: [main]
     paths:
-      - "**.html"
+      - "index.html"
       - "data/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
