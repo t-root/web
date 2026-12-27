@@ -742,51 +742,65 @@ html, body, #app {
   flex-direction: column;
   gap: 6px;
   transform-origin: 50% 50%;
-  /* Khối 3D có độ dày: mặt trước = .vkb, mặt sau + 4 cạnh = .vkb-side.
+  /* Khối 3D có độ dày: mặt trước + mặt sau + 4 cạnh = .vkb-side.
+     --p (0→1): phần đã mở từ trái sang phải, các mặt giãn theo --p, phím hiện dần.
      Không dùng opacity / clip-path / filter / overflow trên .vkb vì chúng làm phẳng preserve-3d. */
   --vkb-depth: 18px;
+  --vkb-w: 860px;
+  --p: 1;
   transform-style: preserve-3d;
   pointer-events: auto;
-  border: 1.5px solid var(--line);
-  background: rgba(0, 12, 22, 0.86);
-  box-shadow: 0 0 18px rgba(169, 231, 255, 0.5), inset 0 0 18px rgba(169, 231, 255, 0.12);
   will-change: transform;
 }
 .vkb-side {
   position: absolute;
   pointer-events: none;
-  background: linear-gradient(rgba(169, 231, 255, 0.28), rgba(20, 70, 92, 0.85));
+  background: rgba(169, 231, 255, 0.07);
   border: 1px solid rgba(169, 231, 255, 0.7);
-  box-shadow: inset 0 0 10px rgba(169, 231, 255, 0.3);
+  box-shadow: inset 0 0 8px rgba(169, 231, 255, 0.18);
+}
+.vkb-side--front {
+  inset: 0;
+  border: 1.5px solid var(--line);
+  background: rgba(0, 8, 16, 0.16);
+  box-shadow: 0 0 18px rgba(169, 231, 255, 0.5), inset 0 0 18px rgba(169, 231, 255, 0.12);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p));
 }
 .vkb-side--back {
-  inset: -1.5px;
-  background: rgba(0, 8, 16, 0.95);
-  transform: translateZ(calc(-1 * var(--vkb-depth)));
+  inset: 0;
+  background: transparent;
+  border-color: rgba(169, 231, 255, 0.3);
+  box-shadow: none;
+  transform-origin: 0 50%;
+  transform: translateZ(calc(-1 * var(--vkb-depth))) scaleX(var(--p));
 }
 .vkb-side--top {
-  left: -1.5px; right: -1.5px; top: -1.5px;
+  left: 0; right: 0; top: 0;
   height: var(--vkb-depth);
-  transform-origin: 50% 0;
-  transform: rotateX(-90deg);
+  transform-origin: 0 0;
+  transform: scaleX(var(--p)) rotateX(-90deg);
 }
 .vkb-side--bottom {
-  left: -1.5px; right: -1.5px; bottom: -1.5px;
+  left: 0; right: 0; bottom: 0;
   height: var(--vkb-depth);
-  transform-origin: 50% 100%;
-  transform: rotateX(90deg);
+  transform-origin: 0 100%;
+  transform: scaleX(var(--p)) rotateX(90deg);
 }
-.vkb-side--left {
-  top: -1.5px; bottom: -1.5px; left: -1.5px;
+.vkb-side--left,
+.vkb-side--right {
+  top: 0; bottom: 0; left: 0;
   width: var(--vkb-depth);
   transform-origin: 0 50%;
   transform: rotateY(90deg);
 }
-.vkb-side--right {
-  top: -1.5px; bottom: -1.5px; right: -1.5px;
-  width: var(--vkb-depth);
-  transform-origin: 100% 50%;
-  transform: rotateY(-90deg);
+/* cạnh phải chạy theo mép đang mở */
+.vkb-side--right { transform: translateX(calc(var(--p) * var(--vkb-w))) rotateY(90deg); }
+/* phím / ô chữ chưa tới lượt hiện (mép mở chưa đi qua) */
+.vkb .vkb-off {
+  opacity: 0;
+  transform: translateZ(0) scale(0.55) !important;
+  pointer-events: none;
 }
 .vkb-display {
   min-height: 36px;
@@ -811,7 +825,7 @@ html, body, #app {
   opacity: 0.45;
 }
 @keyframes vkb-blink { 50% { opacity: 0; } }
-.vkb-display { transform: translateZ(2px); }
+.vkb-display { transform: translateZ(2px); transition: opacity 0.18s ease, transform 0.18s ease; }
 .vkb-row {
   display: flex;
   gap: 6px;
@@ -823,8 +837,8 @@ html, body, #app {
   height: clamp(34px, 6.4vh, 54px);
   /* phím nổi lên khỏi mặt bàn phím, có gờ dưới tạo độ dày */
   transform: translateZ(7px);
-  background: rgba(0, 16, 28, 0.92);
-  box-shadow: 0 4px 0 rgba(169, 231, 255, 0.35);
+  background: rgba(0, 8, 16, 0.3);
+  box-shadow: 0 3px 0 rgba(169, 231, 255, 0.28);
   color: var(--neon);
   border: 1px solid var(--line);
   font: inherit;
@@ -833,7 +847,7 @@ html, body, #app {
   letter-spacing: 0.04em;
   text-shadow: var(--text-glow);
   cursor: pointer;
-  transition: background 0.1s ease, box-shadow 0.1s ease, transform 0.1s ease;
+  transition: background 0.1s ease, box-shadow 0.1s ease, transform 0.16s ease, opacity 0.16s ease;
 }
 .vkb-key:hover,
 .vkb-key.is-hovered {
@@ -924,7 +938,7 @@ var Nt="https://cdn.jsdelivr.net/npm/three@0.172.0/+esm",Rt="https://cdn.jsdeliv
           <button class="m3d-btn" data-interactive id="m3d-close">CLOSE</button>
         </div>
       </div>
-    `,document.getElementById("app").appendChild(m),S=m.querySelector("#m3d-status"),dt=m.querySelector("#m3d-2d"),j=m.querySelector("#m3d-leaflet"),C=m.querySelector("#m3d-3d"),V=m.querySelector("#m3d-next"),V.addEventListener("click",()=>{kt()}),m.querySelector("#m3d-back").addEventListener("click",()=>{y=0,mt()}),m.querySelector("#m3d-spin").addEventListener("click",()=>{ht=!ht}),m.querySelector("#m3d-grid").addEventListener("click",()=>{st=!st,G&&(G.visible=st)}),m.querySelector("#m3d-in").addEventListener("click",()=>{A=Math.max(45,A-45)}),m.querySelector("#m3d-out").addEventListener("click",()=>{A=Math.min(720,A+45)}),m.querySelector("#m3d-close").addEventListener("click",()=>{window.__HINO_CLOSE_MAP3D__?.()}),mt();try{let i=await Gt();_=i.map(j,{zoomControl:!1,attributionControl:!1,boxZoom:!1,zoomSnap:0}).setView([F,W],16),i.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18}).addTo(_);let e=null;j.addEventListener("mousedown",t=>{t.shiftKey&&(t.preventDefault(),t.stopPropagation(),_.dragging.disable(),e=J(t.clientX,t.clientY))},!0),window.addEventListener("mousemove",t=>{if(!e)return;let s=J(t.clientX,t.clientY);s&&Ct(e,s)}),window.addEventListener("mouseup",()=>{e&&(e=null,_?.dragging?.enable())}),qt()}catch{S&&(S.textContent="KHONG TAI DUOC BAN DO 2D (KIEM TRA MANG)")}}},async process(){return{boxes:[]}},dispose(){cancelAnimationFrame(ut),ut=0,wt(),v?.dispose?.(),v=null,X=null,L=null,D=null,_?.remove?.(),_=null,K=null,Z=null,Q=null,m?.remove(),m=null}};window.__HINO_MAP3D__=Ut;var __hg=()=>window.__HINO_OBJ3D_GESTURE__?.isOpen?.()?window.__HINO_OBJ3D_GESTURE__:window.__HINO_MAP3D_GESTURE__,St=.34,ct=.48,bt=.1,Ft=35,Wt=30,jt=10,Vt=350,Kt=75,Zt=220,nt=(i,e)=>Math.hypot(i.x-e.x,i.y-e.y,(i.z||0)-(e.z||0)),Jt=i=>{for(;i>Math.PI;)i-=2*Math.PI;for(;i<-Math.PI;)i+=2*Math.PI;return i};function Qt(i,e){let t=document.getElementById("camera"),s=t?.videoWidth||window.innerWidth,a=t?.videoHeight||window.innerHeight,o=window.innerWidth,l=window.innerHeight,d=Math.max(o/s,l/a),g=s*d,u=a*d;return[(o-g)*.5+i*g,(l-u)*.5+e*u]}function te(i){let e=document.querySelector(".cursor-layer"),t=document.createElement("div");return t.className="cursor hidden",t.dataset.hand=i,t.innerHTML='<div class="cursor__frame"><i class="cursor__corner cursor__corner--tl"></i><i class="cursor__corner cursor__corner--tr"></i><i class="cursor__corner cursor__corner--bl"></i><i class="cursor__corner cursor__corner--br"></i></div><div class="cursor__pip"></div><div class="cursor__ring cursor__flash" hidden></div>',e.appendChild(t),{root:t,frame:t.querySelector(".cursor__frame"),pip:t.querySelector(".cursor__pip"),flash:t.querySelector(".cursor__flash")}}function Lt(i){if(!i)return;let e=performance.now(),t=Math.max(14,.022*window.innerHeight);i.hidden=!1;let s=()=>{let a=performance.now()-e;if(a>=240){i.hidden=!0;return}let o=a/240,l=t*2*(1+o*1.35);i.style.width=`${l}px`,i.style.height=`${l}px`,i.style.opacity=String((1-o)*.9),requestAnimationFrame(s)};s()}function At(i){return{side:i,dom:null,state:"idle",sx:null,sy:null,prevX:0,prevY:0,originX:0,originY:0,lastSeenMs:0,pinchCandSince:null,releaseCandSince:null,tightest:1,ratio:1,hoveredEl:null,capturedEl:null,visible:!1}}var gt=class{constructor(){this.hands={left:At("left"),right:At("right")},this.twoActive=!1,this.twoSince=null,this.twoReleaseSince=null,this.twoLast=null}_ensureDom(e){return e.dom||(e.dom=te(e.side)),e.dom}_hitTest(e,t){let s=document.elementFromPoint(e,t);return s?s.closest("button, [data-interactive], a, input, label"):null}_setHover(e,t){e.hoveredEl!==t&&(e.hoveredEl&&e.hoveredEl.classList.remove("is-hovered"),e.hoveredEl=t,e.hoveredEl&&e.hoveredEl.classList.add("is-hovered"))}_paintCursor(e,t){let s=this._ensureDom(e);if(s.root.classList.toggle("hidden",!e.visible),!e.visible)return;let a=Math.max(14,.022*window.innerHeight);s.root.style.left=`${e.sx}px`,s.root.style.top=`${e.sy}px`,s.root.style.setProperty("--thick",`${Math.max(1.8,a*.09)}px`);let o=e.state==="pinching"||e.state==="dragging"||t,l=o?.72:e.hoveredEl?1.18:1,d=a*2*l;s.frame.style.width=`${d}px`,s.frame.style.height=`${d}px`,s.frame.style.opacity=String(o?.98:e.hoveredEl?.92:.72);let g=o?1:Math.max(0,Math.min(1,(.55-e.ratio)/.25)),u=a*2*(.12+g*.26);s.pip.style.width=`${u}px`,s.pip.style.height=`${u}px`,s.pip.style.opacity=String(o?1:.65)}isAnyBusy(){return this.twoActive||this.hands.left.state==="pinching"||this.hands.left.state==="dragging"||this.hands.right.state==="pinching"||this.hands.right.state==="dragging"}update(e,t,s){let a=document.getElementById("hand-cursor");a&&a.classList.add("hidden");let o={left:null,right:null};for(let n of e){let r=n.hand==="left"?"left":"right";o[r]||(o[r]=n)}for(let n of["left","right"]){let r=this.hands[n],h=o[n];if(!h||!h.landmarks||h.landmarks.length<21){r.state!=="idle"&&t-r.lastSeenMs>Vt&&(this._setHover(r,null),r.capturedEl&&r.capturedEl.classList.remove("is-pressed"),r.capturedEl=null,r.state="idle",r.sx=null,r.sy=null,r.visible=!1);continue}r.lastSeenMs=t;let f=h.landmarks,p=f[0],x=(nt(p,f[5])+nt(p,f[9])+nt(p,f[17]))/3||1e-4,b=f[4],E=f[8];r.ratio=nt(b,E)/x;let P=s?1-(E.x+b.x)*.5:(E.x+b.x)*.5,w=(E.y+b.y)*.5,[I,R]=Qt(P,w);r.prevX=r.sx===null?I:r.sx,r.prevY=r.sy===null?R:r.sy,r.sx===null?(r.sx=I,r.sy=R):(r.sx+=.55*(I-r.sx),r.sy+=.55*(R-r.sy)),r.visible=!0}let l=this.hands.left,d=this.hands.right,g=this.twoActive?ct*1.15:St;if(l.visible&&d.visible&&l.ratio<g&&d.ratio<g){this.twoReleaseSince=null;let n=d.sx-l.sx,r=d.sy-l.sy,h=Math.hypot(n,r),f=Math.atan2(r,n),p=(l.sx+d.sx)*.5,x=(l.sy+d.sy)*.5,b={x:l.sx,y:l.sy},E={x:d.sx,y:d.sy},P={x:p,y:x};if(this.twoActive){if(this.twoLast){let w=this.twoLast.dist>1?Math.min(1.5,Math.max(.6666666666666666,h/this.twoLast.dist)):1,I=Jt(f-this.twoLast.angle),R=p-this.twoLast.cx,$=x-this.twoLast.cy;this.twoLast={dist:h,angle:f,cx:p,cy:x,left:b,right:E,center:P},__hg()?.onTwoHand({phase:"move",left:b,right:E,center:P,dist:h,scale:w,rotation:I,panX:R,panY:$})}}else if(this.twoSince===null&&(this.twoSince=t),t-this.twoSince>=Kt&&h>14){this.twoActive=!0,this.twoLast={dist:h,angle:f,cx:p,cy:x,left:b,right:E,center:P};for(let w of[l,d])w.capturedEl&&w.capturedEl.classList.remove("is-pressed"),w.capturedEl=null,w.state="dragging";__hg()?.onTwoHand({phase:"start",left:b,right:E,center:P,dist:h,scale:1,rotation:0,panX:0,panY:0})}}else if(this.twoActive){if(this.twoReleaseSince===null&&(this.twoReleaseSince=t),t-this.twoReleaseSince>=Zt){this.twoLast&&__hg()?.onTwoHand({phase:"end",left:this.twoLast.left,right:this.twoLast.right,center:this.twoLast.center,dist:this.twoLast.dist,scale:1,rotation:0,panX:0,panY:0}),this.twoActive=!1,this.twoSince=null,this.twoReleaseSince=null,this.twoLast=null;for(let n of[l,d])n.state=n.visible?"hover":"idle",n.pinchCandSince=null,n.releaseCandSince=null}}else this.twoSince=null,this.twoLast=null;if(this.twoActive)this._paintCursor(l,!0),this._paintCursor(d,!0);else for(let n of[l,d]){if(!n.visible){this._paintCursor(n,!1);continue}let r=this._hitTest(n.sx,n.sy);if(this._setHover(n,r),n.state==="idle"&&(n.state="hover"),n.state==="hover")n.ratio<St?(n.pinchCandSince===null&&(n.pinchCandSince=t),t-n.pinchCandSince>=Ft&&(n.state="pinching",n.tightest=n.ratio,n.originX=n.sx,n.originY=n.sy,n.capturedEl=r,n.releaseCandSince=null,n.capturedEl?n.capturedEl.classList.add("is-pressed"):__hg()?.onSingleStart(n.sx,n.sy))):n.pinchCandSince=null;else if(n.state==="pinching"||n.state==="dragging"){n.tightest=Math.min(n.tightest,n.ratio);let h=Math.hypot(n.sx-n.originX,n.sy-n.originY);if(n.state==="pinching"&&h>jt&&!n.capturedEl&&(n.state="dragging"),n.state==="dragging"){let p=n.sx-n.prevX,x=n.sy-n.prevY;(Math.abs(p)>.1||Math.abs(x)>.1)&&__hg()?.onSingleDrag(p,x,n.sx,n.sy)}let f=Math.max(bt,Math.min(ct,n.tightest+bt));if(n.ratio>f||n.ratio>ct){if(n.releaseCandSince===null&&(n.releaseCandSince=t),t-n.releaseCandSince>=Wt){let p=n.state==="dragging",x=n.capturedEl||r;n.capturedEl&&n.capturedEl.classList.remove("is-pressed"),n.capturedEl=null,n.state="hover",n.pinchCandSince=null,n.releaseCandSince=null,__hg()?.onSingleEnd(),p||(x&&!x.disabled?(x.click(),Lt(this._ensureDom(n).flash)):__hg()?.onTap(n.sx,n.sy)&&Lt(this._ensureDom(n).flash))}}else n.releaseCandSince=null}this._paintCursor(n,!1)}}};window.__HINO_DUAL_HAND__=new gt;export{Ut as map3dPlugin};
+    `,document.getElementById("app").appendChild(m),S=m.querySelector("#m3d-status"),dt=m.querySelector("#m3d-2d"),j=m.querySelector("#m3d-leaflet"),C=m.querySelector("#m3d-3d"),V=m.querySelector("#m3d-next"),V.addEventListener("click",()=>{kt()}),m.querySelector("#m3d-back").addEventListener("click",()=>{y=0,mt()}),m.querySelector("#m3d-spin").addEventListener("click",()=>{ht=!ht}),m.querySelector("#m3d-grid").addEventListener("click",()=>{st=!st,G&&(G.visible=st)}),m.querySelector("#m3d-in").addEventListener("click",()=>{A=Math.max(45,A-45)}),m.querySelector("#m3d-out").addEventListener("click",()=>{A=Math.min(720,A+45)}),m.querySelector("#m3d-close").addEventListener("click",()=>{window.__HINO_CLOSE_MAP3D__?.()}),mt();try{let i=await Gt();_=i.map(j,{zoomControl:!1,attributionControl:!1,boxZoom:!1,zoomSnap:0}).setView([F,W],16),i.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18}).addTo(_);let e=null;j.addEventListener("mousedown",t=>{t.shiftKey&&(t.preventDefault(),t.stopPropagation(),_.dragging.disable(),e=J(t.clientX,t.clientY))},!0),window.addEventListener("mousemove",t=>{if(!e)return;let s=J(t.clientX,t.clientY);s&&Ct(e,s)}),window.addEventListener("mouseup",()=>{e&&(e=null,_?.dragging?.enable())}),qt()}catch{S&&(S.textContent="KHONG TAI DUOC BAN DO 2D (KIEM TRA MANG)")}}},async process(){return{boxes:[]}},dispose(){cancelAnimationFrame(ut),ut=0,wt(),v?.dispose?.(),v=null,X=null,L=null,D=null,_?.remove?.(),_=null,K=null,Z=null,Q=null,m?.remove(),m=null}};window.__HINO_MAP3D__=Ut;var __hg=()=>window.__HINO_KEYBOARD3D_GESTURE__?.isOpen?.()?window.__HINO_KEYBOARD3D_GESTURE__:window.__HINO_OBJ3D_GESTURE__?.isOpen?.()?window.__HINO_OBJ3D_GESTURE__:window.__HINO_MAP3D_GESTURE__,St=.34,ct=.48,bt=.1,Ft=35,Wt=30,jt=10,Vt=350,Kt=75,Zt=220,nt=(i,e)=>Math.hypot(i.x-e.x,i.y-e.y,(i.z||0)-(e.z||0)),Jt=i=>{for(;i>Math.PI;)i-=2*Math.PI;for(;i<-Math.PI;)i+=2*Math.PI;return i};function Qt(i,e){let t=document.getElementById("camera"),s=t?.videoWidth||window.innerWidth,a=t?.videoHeight||window.innerHeight,o=window.innerWidth,l=window.innerHeight,d=Math.max(o/s,l/a),g=s*d,u=a*d;return[(o-g)*.5+i*g,(l-u)*.5+e*u]}function te(i){let e=document.querySelector(".cursor-layer"),t=document.createElement("div");return t.className="cursor hidden",t.dataset.hand=i,t.innerHTML='<div class="cursor__frame"><i class="cursor__corner cursor__corner--tl"></i><i class="cursor__corner cursor__corner--tr"></i><i class="cursor__corner cursor__corner--bl"></i><i class="cursor__corner cursor__corner--br"></i></div><div class="cursor__pip"></div><div class="cursor__ring cursor__flash" hidden></div>',e.appendChild(t),{root:t,frame:t.querySelector(".cursor__frame"),pip:t.querySelector(".cursor__pip"),flash:t.querySelector(".cursor__flash")}}function Lt(i){if(!i)return;let e=performance.now(),t=Math.max(14,.022*window.innerHeight);i.hidden=!1;let s=()=>{let a=performance.now()-e;if(a>=240){i.hidden=!0;return}let o=a/240,l=t*2*(1+o*1.35);i.style.width=`${l}px`,i.style.height=`${l}px`,i.style.opacity=String((1-o)*.9),requestAnimationFrame(s)};s()}function At(i){return{side:i,dom:null,state:"idle",sx:null,sy:null,prevX:0,prevY:0,originX:0,originY:0,lastSeenMs:0,pinchCandSince:null,releaseCandSince:null,tightest:1,ratio:1,hoveredEl:null,capturedEl:null,visible:!1}}var gt=class{constructor(){this.hands={left:At("left"),right:At("right")},this.twoActive=!1,this.twoSince=null,this.twoReleaseSince=null,this.twoLast=null}_ensureDom(e){return e.dom||(e.dom=te(e.side)),e.dom}_hitTest(e,t){let s=document.elementFromPoint(e,t);return s?s.closest("button, [data-interactive], a, input, label"):null}_setHover(e,t){e.hoveredEl!==t&&(e.hoveredEl&&e.hoveredEl.classList.remove("is-hovered"),e.hoveredEl=t,e.hoveredEl&&e.hoveredEl.classList.add("is-hovered"))}_paintCursor(e,t){let s=this._ensureDom(e);if(s.root.classList.toggle("hidden",!e.visible),!e.visible)return;let a=Math.max(14,.022*window.innerHeight);s.root.style.left=`${e.sx}px`,s.root.style.top=`${e.sy}px`,s.root.style.setProperty("--thick",`${Math.max(1.8,a*.09)}px`);let o=e.state==="pinching"||e.state==="dragging"||t,l=o?.72:e.hoveredEl?1.18:1,d=a*2*l;s.frame.style.width=`${d}px`,s.frame.style.height=`${d}px`,s.frame.style.opacity=String(o?.98:e.hoveredEl?.92:.72);let g=o?1:Math.max(0,Math.min(1,(.55-e.ratio)/.25)),u=a*2*(.12+g*.26);s.pip.style.width=`${u}px`,s.pip.style.height=`${u}px`,s.pip.style.opacity=String(o?1:.65)}isAnyBusy(){return this.twoActive||this.hands.left.state==="pinching"||this.hands.left.state==="dragging"||this.hands.right.state==="pinching"||this.hands.right.state==="dragging"}update(e,t,s){let a=document.getElementById("hand-cursor");a&&a.classList.add("hidden");let o={left:null,right:null};for(let n of e){let r=n.hand==="left"?"left":"right";o[r]||(o[r]=n)}for(let n of["left","right"]){let r=this.hands[n],h=o[n];if(!h||!h.landmarks||h.landmarks.length<21){r.state!=="idle"&&t-r.lastSeenMs>Vt&&(this._setHover(r,null),r.capturedEl&&r.capturedEl.classList.remove("is-pressed"),r.capturedEl=null,r.state="idle",r.sx=null,r.sy=null,r.visible=!1);continue}r.lastSeenMs=t;let f=h.landmarks,p=f[0],x=(nt(p,f[5])+nt(p,f[9])+nt(p,f[17]))/3||1e-4,b=f[4],E=f[8];r.ratio=nt(b,E)/x;let P=s?1-(E.x+b.x)*.5:(E.x+b.x)*.5,w=(E.y+b.y)*.5,[I,R]=Qt(P,w);r.prevX=r.sx===null?I:r.sx,r.prevY=r.sy===null?R:r.sy,r.sx===null?(r.sx=I,r.sy=R):(r.sx+=.55*(I-r.sx),r.sy+=.55*(R-r.sy)),r.visible=!0}let l=this.hands.left,d=this.hands.right,g=this.twoActive?ct*1.15:St;if(l.visible&&d.visible&&l.ratio<g&&d.ratio<g){this.twoReleaseSince=null;let n=d.sx-l.sx,r=d.sy-l.sy,h=Math.hypot(n,r),f=Math.atan2(r,n),p=(l.sx+d.sx)*.5,x=(l.sy+d.sy)*.5,b={x:l.sx,y:l.sy},E={x:d.sx,y:d.sy},P={x:p,y:x};if(this.twoActive){if(this.twoLast){let w=this.twoLast.dist>1?Math.min(1.5,Math.max(.6666666666666666,h/this.twoLast.dist)):1,I=Jt(f-this.twoLast.angle),R=p-this.twoLast.cx,$=x-this.twoLast.cy;this.twoLast={dist:h,angle:f,cx:p,cy:x,left:b,right:E,center:P},__hg()?.onTwoHand({phase:"move",left:b,right:E,center:P,dist:h,scale:w,rotation:I,panX:R,panY:$})}}else if(this.twoSince===null&&(this.twoSince=t),t-this.twoSince>=Kt&&h>14){this.twoActive=!0,this.twoLast={dist:h,angle:f,cx:p,cy:x,left:b,right:E,center:P};for(let w of[l,d])w.capturedEl&&w.capturedEl.classList.remove("is-pressed"),w.capturedEl=null,w.state="dragging";__hg()?.onTwoHand({phase:"start",left:b,right:E,center:P,dist:h,scale:1,rotation:0,panX:0,panY:0})}}else if(this.twoActive){if(this.twoReleaseSince===null&&(this.twoReleaseSince=t),t-this.twoReleaseSince>=Zt){this.twoLast&&__hg()?.onTwoHand({phase:"end",left:this.twoLast.left,right:this.twoLast.right,center:this.twoLast.center,dist:this.twoLast.dist,scale:1,rotation:0,panX:0,panY:0}),this.twoActive=!1,this.twoSince=null,this.twoReleaseSince=null,this.twoLast=null;for(let n of[l,d])n.state=n.visible?"hover":"idle",n.pinchCandSince=null,n.releaseCandSince=null}}else this.twoSince=null,this.twoLast=null;if(this.twoActive)this._paintCursor(l,!0),this._paintCursor(d,!0);else for(let n of[l,d]){if(!n.visible){this._paintCursor(n,!1);continue}let r=this._hitTest(n.sx,n.sy);if(this._setHover(n,r),n.state==="idle"&&(n.state="hover"),n.state==="hover")n.ratio<St?(n.pinchCandSince===null&&(n.pinchCandSince=t),t-n.pinchCandSince>=Ft&&(n.state="pinching",n.tightest=n.ratio,n.originX=n.sx,n.originY=n.sy,n.capturedEl=r,n.releaseCandSince=null,n.capturedEl?n.capturedEl.classList.add("is-pressed"):__hg()?.onSingleStart(n.sx,n.sy))):n.pinchCandSince=null;else if(n.state==="pinching"||n.state==="dragging"){n.tightest=Math.min(n.tightest,n.ratio);let h=Math.hypot(n.sx-n.originX,n.sy-n.originY);if(n.state==="pinching"&&h>jt&&!n.capturedEl&&(n.state="dragging"),n.state==="dragging"){let p=n.sx-n.prevX,x=n.sy-n.prevY;(Math.abs(p)>.1||Math.abs(x)>.1)&&__hg()?.onSingleDrag(p,x,n.sx,n.sy)}let f=Math.max(bt,Math.min(ct,n.tightest+bt));if(n.ratio>f||n.ratio>ct){if(n.releaseCandSince===null&&(n.releaseCandSince=t),t-n.releaseCandSince>=Wt){let p=n.state==="dragging",x=n.capturedEl||r;n.capturedEl&&n.capturedEl.classList.remove("is-pressed"),n.capturedEl=null,n.state="hover",n.pinchCandSince=null,n.releaseCandSince=null,__hg()?.onSingleEnd(),p||(x&&!x.disabled?(x.click(),Lt(this._ensureDom(n).flash)):__hg()?.onTap(n.sx,n.sy)&&Lt(this._ensureDom(n).flash))}}else n.releaseCandSince=null}this._paintCursor(n,!1)}}};window.__HINO_DUAL_HAND__=new gt;export{Ut as map3dPlugin};
     </script>
     <script type="module">
 // =========================================================================
@@ -3213,7 +3227,6 @@ const VKB_ROWS = [
 ];
 const VKB_WIDE = { "⌫": 1.6, "↵": 1.8, "⇧": 1.6, "✕": 1.2, COPY: 1.6, SPACE: 6, "XÓA": 1.6 };
 const VKB_HISTORY_MS = 1000; // cửa sổ thời gian để nhận diện cú vuốt
-const VKB_UNROLL_TIMEOUT_MS = 2000; // vuốt chậm quá thì hủy
 const VKB_GRACE_MS = 220; // bỏ qua vài khung hình nhận sai "tay mở" (ngón bị che khi úp tay) mà không hủy cú vuốt
 const VKB_COOLDOWN_MS = 700;
 const VKB_MIN_FACING = 0.35; // không cho bàn phím nghiêng gần như nằm ngang (khó nhìn / khó bấm)
@@ -3225,7 +3238,6 @@ let vkbTextEl = null;
 let vkbState = "hidden"; // hidden | unrolling | locked
 let vkbDriver = null; // tay đang vuốt mở bàn phím
 let vkbAnchorX = 0;
-let vkbUnrollStart = 0;
 let vkbCooldownUntil = 0;
 let vkbText = "";
 let vkbCaps = false;
@@ -3335,31 +3347,83 @@ function vkbPoseBasis() {
   return null;
 }
 
-function vkbLayout(cy, progress) {
+// ---- Mở dần từ trái sang phải theo tay ----
+// Mép phải bàn phím bám theo vị trí tay; hiển thị được nội suy mượt mỗi khung hình (rAF)
+// giữa các lần nhận diện tay. Dừng tay: đã mở ≥ VKB_REVEAL_MIN → tự mở nốt, chưa tới → thu lại.
+const VKB_REVEAL_MIN = 0.45;
+const VKB_STALL_MS = 450;
+const VKB_START_PX = 30; // tay mở dịch sang phải bấy nhiêu px là bắt đầu hiện bàn phím
+let vkbShownP = 0;
+let vkbTargetP = 0;
+let vkbFinish = null; // null | "lock" | "cancel"
+let vkbAnimRaf = 0;
+let vkbAnimLast = 0;
+let vkbLastForward = 0;
+let vkbRevealEls = [];
+
+function vkbCacheReveal() {
+  const W = vkbEl.offsetWidth || 1;
+  vkbEl.style.setProperty("--vkb-w", `${W}px`);
+  vkbRevealEls = [...vkbEl.querySelectorAll(".vkb-display, .vkb-key")].map((el) => ({
+    el,
+    // hiện khi mép mở đã đi qua gần hết bề ngang của phần tử (phần rộng như ô chữ / SPACE không thò ra ngoài)
+    at: Math.min(0.98, (el.offsetLeft + el.offsetWidth * 0.85) / W),
+  }));
+}
+
+function vkbSetReveal(p) {
+  vkbEl.style.setProperty("--p", p.toFixed(4));
+  for (const r of vkbRevealEls) r.el.classList.toggle("vkb-off", r.at > p);
+}
+
+function vkbKick() {
+  if (vkbAnimRaf) return;
+  vkbAnimLast = 0;
+  vkbAnimRaf = requestAnimationFrame(vkbAnimate);
+}
+
+function vkbAnimate(now) {
+  vkbAnimRaf = 0;
+  if (!vkbEl || vkbState !== "unrolling") return;
+  const dt = vkbAnimLast ? Math.min(64, now - vkbAnimLast) : 16;
+  vkbAnimLast = now;
+  const tau = vkbFinish ? 120 : 70;
+  vkbShownP += (vkbTargetP - vkbShownP) * (1 - Math.exp(-dt / tau));
+  if (Math.abs(vkbTargetP - vkbShownP) < 0.003) vkbShownP = vkbTargetP;
+  vkbSetReveal(vkbShownP);
+  if (vkbFinish === "lock" && vkbShownP >= 1) return vkbSetState("locked", performance.now());
+  if (vkbFinish === "cancel" && vkbShownP <= 0) return vkbSetState("hidden", performance.now());
+  if (vkbShownP !== vkbTargetP || vkbFinish) vkbAnimRaf = requestAnimationFrame(vkbAnimate);
+}
+
+function vkbFinishUnroll(complete) {
+  vkbDriver = null;
+  vkbFinish = complete ? "lock" : "cancel";
+  vkbTargetP = complete ? 1 : 0;
+  vkbKick();
+}
+
+// Đặt bàn phím (theo góc mu bàn tay) với cạnh trái tại chỗ bắt đầu vuốt, giữ trong màn hình.
+function vkbLayout(cy) {
   vkbLayer.style.perspective = `${vkbFocalPx().toFixed(0)}px`;
   vkbEl.style.visibility = "";
   const W = vkbEl.offsetWidth;
   const H = vkbEl.offsetHeight;
-  const need = vkbSwipeDistance();
-  const cx = vkbClamp(vkbAnchorX + need / 2, W / 2 + 8, window.innerWidth - W / 2 - 8);
-  const cyc = vkbClamp(cy, H / 2 + 56, window.innerHeight - H / 2 - 8);
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const cx = vkbClamp(vkbAnchorX - 24 + W / 2, W / 2 + 8, vw - W / 2 - 8);
+  const cyc = vkbClamp(cy, H / 2 + 56, vh - H / 2 - 8);
   let left = cx - W / 2;
   let top = cyc - H / 2;
   vkbEl.style.left = `${left.toFixed(1)}px`;
   vkbEl.style.top = `${top.toFixed(1)}px`;
-  // Mở dần từ trái sang phải: co theo trục ngang của chính bàn phím, giữ cạnh trái cố định.
-  // (Không dùng clip-path vì nó làm phẳng khối 3D có độ dày.)
-  const p = Math.max(0.02, Math.min(1, progress));
-  const unroll = p >= 1 ? "" : ` translateX(${(-(1 - p) * W / 2).toFixed(1)}px) scaleX(${p.toFixed(3)})`;
-  vkbEl.style.transform = vkbPoseMatrix() + unroll;
+  vkbEl.style.transform = vkbPoseMatrix();
 
   // Khi nghiêng 3D + phối cảnh, cạnh gần camera to ra → đo khung đã chiếu,
   // thu nhỏ nếu quá cỡ rồi dịch vào trong màn hình.
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
   let r = vkbEl.getBoundingClientRect();
-  const s = Math.min(1, (vw - 16) / Math.max(1, r.width / p), (vh - 64) / Math.max(1, r.height));
-  if (s < 1) vkbEl.style.transform = vkbPoseMatrix(s) + unroll;
+  const s = Math.min(1, (vw - 16) / Math.max(1, r.width), (vh - 64) / Math.max(1, r.height));
+  if (s < 1) vkbEl.style.transform = vkbPoseMatrix(s);
   vkbFitScale = s;
   for (let pass = 0; pass < 2; pass += 1) {
     r = vkbEl.getBoundingClientRect();
@@ -3377,28 +3441,49 @@ function vkbSetState(state, t) {
   vkbState = state;
   vkbEl.classList.toggle("hidden", state === "hidden");
   vkbEl.classList.toggle("is-unrolling", state === "unrolling");
-  if (state !== "unrolling") vkbDriver = null;
+  if (state !== "unrolling") {
+    vkbDriver = null;
+    vkbFinish = null;
+    cancelAnimationFrame(vkbAnimRaf);
+    vkbAnimRaf = 0;
+  }
   if (state === "hidden" || state === "locked") {
     vkbCooldownUntil = t + VKB_COOLDOWN_MS;
     vkbTracks.left.length = 0;
     vkbTracks.right.length = 0;
   }
-  if (state === "locked") vkbWorldLock();
-  else vkbWorld = null;
+  vkbGrab = null;
+  vkbGrab2 = false;
+  if (state === "locked") {
+    vkbShownP = vkbTargetP = 1;
+    vkbSetReveal(1);
+    vkbPlaceLock();
+  } else {
+    vkbPlace = null;
+  }
 }
 
 // =========================================================================
-// Neo bàn phím trong không gian bằng IMU (DeviceOrientation của điện thoại)
+// Vị trí bàn phím sau khi khóa (vkbPlace) + neo trong không gian bằng IMU
 // Khi khóa: lưu vị trí 3D của bàn phím (so với camera) + hướng máy. Sau đó mỗi lần máy
 // xoay, bàn phím bị xoay ngược lại đúng góc đó → đứng yên trong không gian: quay máy đi
 // thì bàn phím ra khỏi màn hình, quay lại đúng hướng cũ thì nó hiện lại tại chỗ.
 // IMU chỉ đo chính xác hướng xoay; dịch chuyển vị trí máy (đi lại) không theo dõi được.
+// Máy không có con quay (desktop): bàn phím đứng yên trên màn hình.
+// Người dùng có thể phóng to / thu nhỏ / xoay / dời bàn phím (2 tay chụm, 1 tay kéo khung, chuột).
 // =========================================================================
 const VKB_CAM_FOV_DEG = 68; // góc nhìn ước lượng theo cạnh dài của camera điện thoại
+const VKB_SCALE_MIN = 0.35;
+const VKB_SCALE_MAX = 3;
+const VKB_DRAG_RAD_PER_PX = 0.008;
+const VKB_I3 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 let vkbFitScale = 1;
 let vkbImu = null; // { alpha, beta, gamma } mới nhất từ deviceorientation
-let vkbWorld = null; // trạng thái neo khi đã khóa
+let vkbPlace = null;
 let vkbImuRaf = 0;
+let vkbGrab = null; // 1 tay đang kéo khung bàn phím để xoay
+let vkbGrab2 = false; // 2 tay đang cầm bàn phím
+let vkbSwallowTap = false;
 
 // Tiêu cự (px) của camera đang hiển thị → dùng làm perspective CSS để góc xoay bàn phím
 // khớp góc xoay của cảnh thật trong video.
@@ -3431,13 +3516,14 @@ function vkbScreenToEarth(o) {
 const vkbMul3 = (A, B) => A.map((r) => [0, 1, 2].map((j) => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
 const vkbT3 = (A) => [0, 1, 2].map((i) => [A[0][i], A[1][i], A[2][i]]);
 const vkbApply3 = (A, v) => v3(A[0][0] * v.x + A[0][1] * v.y + A[0][2] * v.z, A[1][0] * v.x + A[1][1] * v.y + A[1][2] * v.z, A[2][0] * v.x + A[2][1] * v.y + A[2][2] * v.z);
+const vkbMapBasis = (A, b) => ({ x: vkbApply3(A, b.x), y: vkbApply3(A, b.y), z: vkbApply3(A, b.z) });
+// Xoay trong hệ CSS (x phải, y xuống, z về người xem)
+const vkbRotX = (a) => [[1, 0, 0], [0, Math.cos(a), -Math.sin(a)], [0, Math.sin(a), Math.cos(a)]];
+const vkbRotY = (a) => [[Math.cos(a), 0, Math.sin(a)], [0, 1, 0], [-Math.sin(a), 0, Math.cos(a)]];
+const vkbRotZ = (a) => [[Math.cos(a), -Math.sin(a), 0], [Math.sin(a), Math.cos(a), 0], [0, 0, 1]];
 
-function vkbWorldLock() {
-  const basis = vkbPoseBasis();
-  if (!vkbImu || !basis) {
-    vkbWorld = null; // máy không có con quay (desktop) → bàn phím cố định trên màn hình như cũ
-    return;
-  }
+function vkbPlaceLock() {
+  const basis = vkbPoseBasis() || { x: v3(1, 0, 0), y: v3(0, 1, 0), z: v3(0, 0, 1) };
   const f = vkbFocalPx();
   const W = vkbEl.offsetWidth;
   const H = vkbEl.offsetHeight;
@@ -3446,24 +3532,30 @@ function vkbWorldLock() {
   // Hệ CSS: x phải, y xuống, z hướng về người xem. Camera sau nhìn theo -z của máy,
   // camera trước (hình lật gương) nhìn theo +z của máy.
   const mirrored = document.getElementById("camera")?.classList.contains("mirrored");
-  const M = mirrored ? [[1, 0, 0], [0, -1, 0], [0, 0, -1]] : [[1, 0, 0], [0, -1, 0], [0, 0, 1]];
-  vkbWorld = {
+  vkbPlace = {
     f,
-    M,
-    R0: vkbScreenToEarth(vkbImu),
+    M: mirrored ? [[1, 0, 0], [0, -1, 0], [0, 0, -1]] : [[1, 0, 0], [0, -1, 0], [0, 0, 1]],
+    R0: vkbImu ? vkbScreenToEarth(vkbImu) : null,
     // vector từ camera (đặt tại tâm màn hình, cách mặt phẳng z=0 một đoạn f) tới tâm bàn phím
     pos: v3(cx - window.innerWidth / 2, cy - window.innerHeight / 2, -f),
-    basis: { x: vScale(basis.x, vkbFitScale), y: vScale(basis.y, vkbFitScale), z: vScale(basis.z, vkbFitScale) },
+    basis: vkbMapBasis([[vkbFitScale, 0, 0], [0, vkbFitScale, 0], [0, 0, vkbFitScale]], basis),
+    userScale: 1,
   };
-  vkbWorldRender();
+  vkbPlaceRender();
 }
 
-function vkbWorldRender() {
+// A: đổi từ hệ lúc khóa sang hệ camera hiện tại = M · Rnowᵀ · R0 · M (không có IMU thì là ma trận đơn vị)
+function vkbCamMatrix() {
+  if (!vkbPlace?.R0 || !vkbImu) return VKB_I3;
+  const { M, R0 } = vkbPlace;
+  return vkbMul3(vkbMul3(vkbMul3(M, vkbT3(vkbScreenToEarth(vkbImu))), R0), M);
+}
+
+function vkbPlaceRender() {
   vkbImuRaf = 0;
-  if (!vkbWorld || !vkbImu || !vkbEl || vkbState !== "locked") return;
-  const { f, M, R0, pos, basis } = vkbWorld;
-  // A = M · Rnowᵀ · R0 · M : đổi vật cố định trong Trái Đất về hệ camera hiện tại
-  const A = vkbMul3(vkbMul3(vkbMul3(M, vkbT3(vkbScreenToEarth(vkbImu))), R0), M);
+  if (!vkbPlace || !vkbEl || vkbState !== "locked") return;
+  const { f, pos, basis } = vkbPlace;
+  const A = vkbCamMatrix();
   const p = vkbApply3(A, pos);
   if (p.z > -0.15 * f) {
     // bàn phím đã ở sau lưng / ngang camera → không vẽ
@@ -3471,21 +3563,114 @@ function vkbWorldRender() {
     return;
   }
   vkbEl.style.visibility = "";
-  const b = { x: vkbApply3(A, basis.x), y: vkbApply3(A, basis.y), z: vkbApply3(A, basis.z) };
   const W = vkbEl.offsetWidth;
   const H = vkbEl.offsetHeight;
   vkbLayer.style.perspective = `${f.toFixed(0)}px`;
   vkbEl.style.left = `${(window.innerWidth / 2 - W / 2).toFixed(1)}px`;
   vkbEl.style.top = `${(window.innerHeight / 2 - H / 2).toFixed(1)}px`;
-  vkbEl.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,${(p.z + f).toFixed(1)}px) ${vkbBasisCss(b)}`;
+  vkbEl.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,${(p.z + f).toFixed(1)}px) ${vkbBasisCss(vkbMapBasis(A, basis))}`;
+}
+
+// R: phép xoay trong hệ camera hiện tại, quanh tâm bàn phím
+function vkbRotateCam(R) {
+  if (!vkbPlace) return;
+  const A = vkbCamMatrix();
+  const nb = vkbMapBasis(vkbMul3(vkbMul3(vkbT3(A), R), A), vkbPlace.basis);
+  // giữ mặt có chữ luôn hướng về phía người xem
+  const zc = vkbApply3(A, nb.z);
+  if (zc.z / (vLen(zc) || 1) < 0.12) return;
+  vkbPlace.basis = nb;
+  vkbPlaceRender();
+}
+
+function vkbRotateDrag(dx, dy) {
+  vkbRotateCam(vkbMul3(vkbRotY(dx * VKB_DRAG_RAD_PER_PX), vkbRotX(-dy * VKB_DRAG_RAD_PER_PX)));
+}
+
+// Dời bàn phím theo px trên màn hình (quy đổi theo độ sâu hiện tại của nó)
+function vkbMoveCam(dxPx, dyPx) {
+  if (!vkbPlace || (!dxPx && !dyPx)) return;
+  const A = vkbCamMatrix();
+  const k = -vkbApply3(A, vkbPlace.pos).z / vkbPlace.f;
+  const d = vkbApply3(vkbT3(A), v3(dxPx * k, dyPx * k, 0));
+  vkbPlace.pos = v3(vkbPlace.pos.x + d.x, vkbPlace.pos.y + d.y, vkbPlace.pos.z + d.z);
+  vkbPlaceRender();
+}
+
+function vkbZoom(factor) {
+  if (!vkbPlace || !(factor > 0)) return;
+  const ns = Math.max(VKB_SCALE_MIN, Math.min(VKB_SCALE_MAX, vkbPlace.userScale * factor));
+  const r = ns / vkbPlace.userScale;
+  vkbPlace.userScale = ns;
+  vkbPlace.basis = vkbMapBasis([[r, 0, 0], [0, r, 0], [0, 0, r]], vkbPlace.basis);
+  vkbPlaceRender();
 }
 
 function vkbOnOrientation(e) {
   if (e.alpha == null && e.beta == null && e.gamma == null) return;
   vkbImu = { alpha: e.alpha || 0, beta: e.beta || 0, gamma: e.gamma || 0 };
-  if (vkbState === "locked" && !vkbWorld) vkbWorldLock();
-  else if (vkbWorld && !vkbImuRaf) vkbImuRaf = requestAnimationFrame(vkbWorldRender);
+  if (!vkbPlace) return;
+  if (!vkbPlace.R0) vkbPlace.R0 = vkbScreenToEarth(vkbImu); // IMU có sau khi khóa → neo từ bây giờ
+  if (!vkbImuRaf) vkbImuRaf = requestAnimationFrame(vkbPlaceRender);
 }
+
+// ---- Cử chỉ tay để chỉnh bàn phím (nhận từ __HINO_DUAL_HAND__) ----
+// Chỉ "bắt" khi cử chỉ bắt đầu trên bàn phím; ngoài ra chuyển tiếp cho plugin toàn màn hình đang mở.
+const vkbFallbackGesture = () => [window.__HINO_OBJ3D_GESTURE__, window.__HINO_MAP3D_GESTURE__].find((g) => g?.isOpen?.());
+const vkbHitKeyboard = (x, y) => document.elementFromPoint(x, y)?.closest?.(".vkb") === vkbEl;
+function vkbNearKeyboard(pts) {
+  if (!vkbEl || vkbEl.style.visibility === "hidden") return false;
+  const r = vkbEl.getBoundingClientRect();
+  const pad = 120;
+  return pts.some((p) => p && p.x > r.left - pad && p.x < r.right + pad && p.y > r.top - pad && p.y < r.bottom + pad);
+}
+
+window.__HINO_KEYBOARD3D_GESTURE__ = {
+  isOpen: () => !!vkbPlace && vkbState === "locked",
+  onSingleStart(x, y) {
+    if (vkbHitKeyboard(x, y)) {
+      vkbGrab = "single";
+      return;
+    }
+    vkbFallbackGesture()?.onSingleStart(x, y);
+  },
+  onSingleDrag(dx, dy, x, y) {
+    if (vkbGrab === "single") return vkbRotateDrag(dx, dy);
+    vkbFallbackGesture()?.onSingleDrag(dx, dy, x, y);
+  },
+  onSingleEnd() {
+    if (vkbGrab === "single") {
+      vkbGrab = null;
+      vkbSwallowTap = true;
+      return;
+    }
+    vkbFallbackGesture()?.onSingleEnd();
+  },
+  onTap(x, y) {
+    if (vkbSwallowTap) {
+      vkbSwallowTap = false;
+      return false;
+    }
+    return vkbFallbackGesture()?.onTap?.(x, y) || false;
+  },
+  onTwoHand(info) {
+    if (info.phase === "start") {
+      vkbGrab = null;
+      vkbGrab2 = vkbNearKeyboard([info.center, info.left, info.right]);
+    }
+    if (vkbGrab2) {
+      if (info.phase === "move") {
+        vkbZoom(info.scale); // kéo 2 tay xa / gần
+        if (info.rotation) vkbRotateCam(vkbRotZ(info.rotation)); // xoay 2 tay như vô lăng
+        vkbMoveCam(info.panX, info.panY); // dời cả 2 tay
+      } else if (info.phase === "end") {
+        vkbGrab2 = false;
+      }
+      return;
+    }
+    vkbFallbackGesture()?.onTwoHand(info);
+  },
+};
 
 // P: landmark theo pixel màn hình (vị trí cú vuốt); W: landmark 3D (nhận diện ngón + góc mu bàn tay)
 function vkbHandleHand(side, P, W, t) {
@@ -3498,7 +3683,7 @@ function vkbHandleHand(side, P, W, t) {
     // Nhận sai trong thoáng chốc (ngón bị che khi úp tay) → bỏ qua khung này, chưa hủy
     if (t - vkbLastOpen[side] < VKB_GRACE_MS) return;
     track.length = 0;
-    if (vkbState === "unrolling" && vkbDriver === side) vkbSetState("hidden", t);
+    if (vkbState === "unrolling" && vkbDriver === side) vkbFinishUnroll(vkbTargetP >= VKB_REVEAL_MIN);
     return;
   }
   vkbLastOpen[side] = t;
@@ -3511,39 +3696,47 @@ function vkbHandleHand(side, P, W, t) {
   }
   track.push({ t, x: cx });
   while (track.length && t - track[0].t > VKB_HISTORY_MS) track.shift();
-  const need = vkbSwipeDistance();
 
   if (vkbState === "locked") {
     // Vuốt phải → trái với bàn tay mở để ẩn
     let maxX = cx;
     for (const s of track) maxX = Math.max(maxX, s.x);
-    if (maxX - cx >= need) vkbSetState("hidden", t);
+    if (maxX - cx >= vkbSwipeDistance()) vkbSetState("hidden", t);
     return;
   }
 
+  // Đang mở bởi tay khác, hoặc đang tự mở nốt / thu lại
   if (vkbState === "unrolling" && vkbDriver !== side) return;
 
   if (vkbState === "hidden") {
     let minX = cx;
     for (const s of track) minX = Math.min(minX, s.x);
-    if (cx - minX < need * 0.18) return;
+    if (cx - minX < VKB_START_PX) return;
     vkbAnchorX = minX;
     vkbDriver = side;
-    vkbUnrollStart = t;
+    vkbFinish = null;
+    vkbShownP = 0;
+    vkbTargetP = 0;
+    vkbLastForward = t;
     vkbPose.y = null;
     vkbPose.a = null;
     vkbSetState("unrolling", t);
+    vkbUpdatePose(W);
+    vkbLayout(cy);
+    vkbCacheReveal();
+    vkbSetReveal(0);
   }
 
-  if (t - vkbUnrollStart > VKB_UNROLL_TIMEOUT_MS) {
-    vkbSetState("hidden", t);
-    return;
-  }
-  vkbAnchorX = Math.min(vkbAnchorX, cx);
-  const progress = Math.max(0, Math.min(1, (cx - vkbAnchorX) / need));
   vkbUpdatePose(W);
-  vkbLayout(cy, progress);
-  if (progress >= 1) vkbSetState("locked", t);
+  vkbLayout(cy);
+  // Mép phải bàn phím = vị trí tay
+  const r = vkbEl.getBoundingClientRect();
+  const target = vkbClamp((cx - r.left) / Math.max(1, r.width), 0, 1);
+  if (target > vkbTargetP + 0.01) vkbLastForward = t;
+  vkbTargetP = target;
+  if (target >= 0.96) vkbFinishUnroll(true);
+  else if (t - vkbLastForward > VKB_STALL_MS) vkbFinishUnroll(vkbTargetP >= VKB_REVEAL_MIN);
+  vkbKick();
 }
 
 function vkbOnHands(hands, t, mirrored) {
@@ -3558,10 +3751,10 @@ function vkbOnHands(hands, t, mirrored) {
     vkbHandleHand(side, P, vkbToWorld(h.world, mirrored) || P, t);
   }
   for (const side of ["left", "right"]) {
-    // Mất dấu tay vài khung (vuốt nhanh bị nhòe) → chờ hết thời gian ân hạn mới hủy
+    // Mất dấu tay vài khung (vuốt nhanh bị nhòe) → chờ hết thời gian ân hạn mới xử lý
     if (seen.has(side) || t - vkbLastOpen[side] < VKB_GRACE_MS) continue;
     vkbTracks[side].length = 0;
-    if (vkbState === "unrolling" && vkbDriver === side) vkbSetState("hidden", t);
+    if (vkbState === "unrolling" && vkbDriver === side) vkbFinishUnroll(vkbTargetP >= VKB_REVEAL_MIN);
   }
 }
 
@@ -3644,7 +3837,7 @@ function vkbBuild() {
   vkbEl = document.createElement("div");
   vkbEl.className = "vkb hidden";
   // Mặt sau + 4 cạnh tạo độ dày cho khối bàn phím (nằm ngoài luồng flex, không nhận click)
-  for (const side of ["back", "top", "bottom", "left", "right"]) {
+  for (const side of ["front", "back", "top", "bottom", "left", "right"]) {
     const face = document.createElement("div");
     face.className = `vkb-side vkb-side--${side}`;
     vkbEl.appendChild(face);
@@ -3672,6 +3865,36 @@ function vkbBuild() {
     }
     vkbEl.appendChild(rowEl);
   }
+  // Chuột / cảm ứng trên khung bàn phím (không phải phím): kéo = xoay 3D, Shift + kéo = dời, cuộn = phóng to / thu nhỏ
+  let drag = null;
+  vkbEl.addEventListener("pointerdown", (e) => {
+    if (vkbState !== "locked" || e.target.closest(".vkb-key")) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    vkbEl.setPointerCapture(e.pointerId);
+  });
+  vkbEl.addEventListener("pointermove", (e) => {
+    if (!drag || drag.id !== e.pointerId) return;
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    if (e.shiftKey) vkbMoveCam(dx, dy);
+    else vkbRotateDrag(dx, dy);
+  });
+  const endDrag = (e) => {
+    if (drag?.id === e.pointerId) drag = null;
+  };
+  vkbEl.addEventListener("pointerup", endDrag);
+  vkbEl.addEventListener("pointercancel", endDrag);
+  vkbEl.addEventListener(
+    "wheel",
+    (e) => {
+      if (vkbState !== "locked") return;
+      e.preventDefault();
+      vkbZoom(e.deltaY < 0 ? 1.08 : 0.93);
+    },
+    { passive: false },
+  );
   vkbLayer.appendChild(vkbEl);
   document.getElementById("app").appendChild(vkbLayer);
   vkbRenderCaps();
@@ -3693,7 +3916,7 @@ window.__HINO_KEYBOARD3D__ = {
   },
   async process() {
     if (vkbState === "hidden") return { boxes: [], banner: "DUỖI 5 NGÓN TAY & VUỐT TRÁI → PHẢI ĐỂ MỞ BÀN PHÍM" };
-    if (vkbState === "locked") return { boxes: [], banner: "CHỤM CÁI + TRỎ ĐỂ BẤM · VUỐT PHẢI → TRÁI ĐỂ ẨN" };
+    if (vkbState === "locked") return { boxes: [], banner: "CHỤM CÁI + TRỎ ĐỂ BẤM · 2 TAY CHỤM: PHÓNG / XOAY / DỜI · CHỤM KÉO KHUNG: LẬT 3D · VUỐT PHẢI → TRÁI ĐỂ ẨN" };
     return { boxes: [] };
   },
   dispose() {
@@ -3701,8 +3924,10 @@ window.__HINO_KEYBOARD3D__ = {
     window.removeEventListener("deviceorientation", vkbOnOrientation);
     cancelAnimationFrame(vkbImuRaf);
     vkbImuRaf = 0;
-    vkbWorld = null;
+    vkbPlace = null;
     vkbImu = null;
+    cancelAnimationFrame(vkbAnimRaf);
+    vkbAnimRaf = 0;
     vkbLayer?.remove();
     vkbLayer = null;
     vkbEl = null;
