@@ -508,6 +508,298 @@ html, body, #app {
   background: rgba(0, 8, 16, 0.46) !important;
   backdrop-filter: blur(4px);
 }
+
+/* Plugin OBJ3D — Hologram Scanner (quét vật thể thành 3D) */
+.obj3d-screen {
+  --ui-color: #a9e7ff;
+  --text-dim: color-mix(in srgb, var(--ui-color) 62%, transparent);
+  --surface-strong: color-mix(in srgb, var(--ui-color) 20%, rgba(0, 10, 18, 0.84));
+  --hairline: color-mix(in srgb, var(--ui-color) 32%, transparent);
+  --o3d-glow: 0 0 14px color-mix(in srgb, var(--ui-color) 55%, transparent);
+  position: fixed;
+  inset: 0;
+  z-index: 16;
+  color: var(--ui-color);
+}
+.obj3d-screen [hidden] { display: none !important; }
+.obj3d-screen .o3d-static {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: #02060a;
+}
+.obj3d-screen .o3d-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at center, transparent 48%, rgba(0, 4, 10, 0.62) 100%),
+    repeating-linear-gradient(to bottom, rgba(169, 231, 255, 0.025) 0px, rgba(169, 231, 255, 0.025) 1px, transparent 1px, transparent 4px);
+}
+.obj3d-screen .o3d-stage {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+}
+.obj3d-screen .o3d-stage[data-mode="crop"],
+.obj3d-screen .o3d-stage[data-mode="crop"]:active { cursor: crosshair; }
+.obj3d-screen .o3d-stage:active { cursor: grabbing; }
+.obj3d-screen .o3d-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--ui-color) 65%, transparent));
+}
+.obj3d-screen .o3d-crop {
+  position: absolute;
+  z-index: 2;
+  border: 1.5px solid var(--ui-color);
+  background: color-mix(in srgb, var(--ui-color) 12%, transparent);
+  box-shadow: var(--o3d-glow), inset 0 0 16px color-mix(in srgb, var(--ui-color) 20%, transparent);
+  pointer-events: none;
+}
+.obj3d-screen .o3d-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 0 solid var(--ui-color);
+}
+.obj3d-screen .o3d-corner.tl { top: -2px; left: -2px; border-top-width: 3px; border-left-width: 3px; }
+.obj3d-screen .o3d-corner.tr { top: -2px; right: -2px; border-top-width: 3px; border-right-width: 3px; }
+.obj3d-screen .o3d-corner.bl { bottom: -2px; left: -2px; border-bottom-width: 3px; border-left-width: 3px; }
+.obj3d-screen .o3d-corner.br { bottom: -2px; right: -2px; border-bottom-width: 3px; border-right-width: 3px; }
+.obj3d-screen .o3d-dims {
+  position: absolute;
+  top: -24px;
+  left: 0;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  padding: 2px 6px;
+  background: rgba(0, 8, 16, 0.82);
+  border: 1px solid var(--hairline);
+  white-space: nowrap;
+}
+.obj3d-screen .o3d-hud {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 3;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.obj3d-screen .o3d-status {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  text-shadow: var(--text-glow);
+  opacity: 0.9;
+}
+.obj3d-screen .o3d-status.is-error { color: #ffb4b4; }
+.obj3d-screen .o3d-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+.obj3d-screen .o3d-actions .m3d-btn {
+  padding: 9px 16px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  border-width: 1.5px;
+  box-shadow: 0 0 14px rgba(169, 231, 255, 0.55), inset 0 0 8px rgba(169, 231, 255, 0.14);
+}
+.obj3d-screen .o3d-actions .m3d-btn[data-active="true"] {
+  background: rgba(169, 231, 255, 0.22) !important;
+}
+.obj3d-screen .o3d-preview {
+  position: absolute;
+  left: 14px;
+  top: 64px;
+  z-index: 3;
+  width: 112px;
+  background: var(--surface-strong);
+  border: 1px solid var(--hairline);
+  padding: 6px;
+  backdrop-filter: blur(8px);
+}
+.obj3d-screen .o3d-preview__label {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  margin-bottom: 5px;
+}
+.obj3d-screen .o3d-preview img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  background: #02060a;
+  border: 1px solid var(--hairline);
+}
+.obj3d-screen .o3d-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 6, 14, 0.72);
+  backdrop-filter: blur(6px);
+}
+.obj3d-screen .o3d-modal__card {
+  width: 100%;
+  max-width: 480px;
+  background: rgba(3, 12, 22, 0.94);
+  border: 1px solid var(--ui-color);
+  box-shadow: var(--o3d-glow);
+}
+.obj3d-screen .o3d-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+.obj3d-screen .o3d-modal__body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.obj3d-screen .o3d-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.obj3d-screen .o3d-field input,
+.obj3d-screen .o3d-field select {
+  width: 100%;
+  padding: 9px 10px;
+  background: rgba(0, 14, 26, 0.9);
+  border: 1px solid var(--hairline);
+  color: var(--ui-color);
+  font-family: ui-monospace, "Cascadia Mono", monospace;
+  font-size: 13px;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.obj3d-screen .o3d-field input:focus,
+.obj3d-screen .o3d-field select:focus {
+  border-color: var(--ui-color);
+  box-shadow: var(--o3d-glow);
+}
+.obj3d-screen .o3d-hint {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-dim);
+  border-left: 2px solid var(--ui-color);
+  padding-left: 10px;
+}
+.obj3d-screen .o3d-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+@media (max-width: 640px) {
+  .obj3d-screen .o3d-preview { width: 82px; }
+  .obj3d-screen .o3d-actions .m3d-btn { padding: 8px 11px; font-size: 10px; }
+}
+
+/* Plugin KEYBOARD3D — Bàn phím ảo 3D theo góc mu bàn tay */
+.vkb-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 21;
+  pointer-events: none;
+  perspective: 1100px;
+}
+.vkb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: min(860px, 94vw);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transform-origin: 50% 50%;
+  pointer-events: auto;
+  border: 1.5px solid var(--line);
+  background: rgba(0, 10, 20, 0.62);
+  box-shadow: 0 0 18px rgba(169, 231, 255, 0.5), inset 0 0 18px rgba(169, 231, 255, 0.12);
+  will-change: transform, clip-path;
+  transition: opacity 0.18s ease;
+}
+.vkb.is-unrolling { opacity: 0.82; }
+.vkb-display {
+  min-height: 36px;
+  max-height: 64px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  padding: 6px 10px;
+  border: 1px solid var(--line-dim);
+  font-size: clamp(13px, 2vw, 18px);
+  letter-spacing: 0.06em;
+  white-space: pre-wrap;
+  word-break: break-all;
+  text-shadow: var(--text-glow);
+}
+.vkb-display__text::after {
+  content: "_";
+  animation: vkb-blink 1s steps(1) infinite;
+}
+.vkb-display__text:empty::before {
+  content: attr(data-placeholder);
+  opacity: 0.45;
+}
+@keyframes vkb-blink { 50% { opacity: 0; } }
+.vkb-row {
+  display: flex;
+  gap: 6px;
+}
+.vkb-key {
+  flex: 1 1 0;
+  min-width: 0;
+  height: clamp(34px, 6.4vh, 54px);
+  background: rgba(0, 8, 16, 0.55);
+  color: var(--neon);
+  border: 1px solid var(--line);
+  font: inherit;
+  font-size: clamp(11px, 1.8vw, 18px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-shadow: var(--text-glow);
+  cursor: pointer;
+  transition: background 0.1s ease, box-shadow 0.1s ease, transform 0.1s ease;
+}
+.vkb-key:hover,
+.vkb-key.is-hovered {
+  border-color: var(--neon-bright);
+  box-shadow: 0 0 12px rgba(169, 231, 255, 0.85), inset 0 0 10px rgba(169, 231, 255, 0.2);
+}
+.vkb-key.is-pressed { transform: scale(0.94); }
+.vkb-key.is-flash,
+.vkb-key[data-active="true"] { background: rgba(169, 231, 255, 0.3); }
     </style>
   </head>
   <body>
@@ -587,10 +879,2637 @@ var Nt="https://cdn.jsdelivr.net/npm/three@0.172.0/+esm",Rt="https://cdn.jsdeliv
           <button class="m3d-btn" data-interactive id="m3d-close">CLOSE</button>
         </div>
       </div>
-    `,document.getElementById("app").appendChild(m),S=m.querySelector("#m3d-status"),dt=m.querySelector("#m3d-2d"),j=m.querySelector("#m3d-leaflet"),C=m.querySelector("#m3d-3d"),V=m.querySelector("#m3d-next"),V.addEventListener("click",()=>{kt()}),m.querySelector("#m3d-back").addEventListener("click",()=>{y=0,mt()}),m.querySelector("#m3d-spin").addEventListener("click",()=>{ht=!ht}),m.querySelector("#m3d-grid").addEventListener("click",()=>{st=!st,G&&(G.visible=st)}),m.querySelector("#m3d-in").addEventListener("click",()=>{A=Math.max(45,A-45)}),m.querySelector("#m3d-out").addEventListener("click",()=>{A=Math.min(720,A+45)}),m.querySelector("#m3d-close").addEventListener("click",()=>{window.__HINO_CLOSE_MAP3D__?.()}),mt();try{let i=await Gt();_=i.map(j,{zoomControl:!1,attributionControl:!1,boxZoom:!1,zoomSnap:0}).setView([F,W],16),i.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18}).addTo(_);let e=null;j.addEventListener("mousedown",t=>{t.shiftKey&&(t.preventDefault(),t.stopPropagation(),_.dragging.disable(),e=J(t.clientX,t.clientY))},!0),window.addEventListener("mousemove",t=>{if(!e)return;let s=J(t.clientX,t.clientY);s&&Ct(e,s)}),window.addEventListener("mouseup",()=>{e&&(e=null,_?.dragging?.enable())}),qt()}catch{S&&(S.textContent="KHONG TAI DUOC BAN DO 2D (KIEM TRA MANG)")}}},async process(){return{boxes:[]}},dispose(){cancelAnimationFrame(ut),ut=0,wt(),v?.dispose?.(),v=null,X=null,L=null,D=null,_?.remove?.(),_=null,K=null,Z=null,Q=null,m?.remove(),m=null}};window.__HINO_MAP3D__=Ut;var St=.34,ct=.48,bt=.1,Ft=35,Wt=30,jt=10,Vt=350,Kt=75,Zt=220,nt=(i,e)=>Math.hypot(i.x-e.x,i.y-e.y,(i.z||0)-(e.z||0)),Jt=i=>{for(;i>Math.PI;)i-=2*Math.PI;for(;i<-Math.PI;)i+=2*Math.PI;return i};function Qt(i,e){let t=document.getElementById("camera"),s=t?.videoWidth||window.innerWidth,a=t?.videoHeight||window.innerHeight,o=window.innerWidth,l=window.innerHeight,d=Math.max(o/s,l/a),g=s*d,u=a*d;return[(o-g)*.5+i*g,(l-u)*.5+e*u]}function te(i){let e=document.querySelector(".cursor-layer"),t=document.createElement("div");return t.className="cursor hidden",t.dataset.hand=i,t.innerHTML='<div class="cursor__frame"><i class="cursor__corner cursor__corner--tl"></i><i class="cursor__corner cursor__corner--tr"></i><i class="cursor__corner cursor__corner--bl"></i><i class="cursor__corner cursor__corner--br"></i></div><div class="cursor__pip"></div><div class="cursor__ring cursor__flash" hidden></div>',e.appendChild(t),{root:t,frame:t.querySelector(".cursor__frame"),pip:t.querySelector(".cursor__pip"),flash:t.querySelector(".cursor__flash")}}function Lt(i){if(!i)return;let e=performance.now(),t=Math.max(14,.022*window.innerHeight);i.hidden=!1;let s=()=>{let a=performance.now()-e;if(a>=240){i.hidden=!0;return}let o=a/240,l=t*2*(1+o*1.35);i.style.width=`${l}px`,i.style.height=`${l}px`,i.style.opacity=String((1-o)*.9),requestAnimationFrame(s)};s()}function At(i){return{side:i,dom:null,state:"idle",sx:null,sy:null,prevX:0,prevY:0,originX:0,originY:0,lastSeenMs:0,pinchCandSince:null,releaseCandSince:null,tightest:1,ratio:1,hoveredEl:null,capturedEl:null,visible:!1}}var gt=class{constructor(){this.hands={left:At("left"),right:At("right")},this.twoActive=!1,this.twoSince=null,this.twoReleaseSince=null,this.twoLast=null}_ensureDom(e){return e.dom||(e.dom=te(e.side)),e.dom}_hitTest(e,t){let s=document.elementFromPoint(e,t);return s?s.closest("button, [data-interactive], a, input, label"):null}_setHover(e,t){e.hoveredEl!==t&&(e.hoveredEl&&e.hoveredEl.classList.remove("is-hovered"),e.hoveredEl=t,e.hoveredEl&&e.hoveredEl.classList.add("is-hovered"))}_paintCursor(e,t){let s=this._ensureDom(e);if(s.root.classList.toggle("hidden",!e.visible),!e.visible)return;let a=Math.max(14,.022*window.innerHeight);s.root.style.left=`${e.sx}px`,s.root.style.top=`${e.sy}px`,s.root.style.setProperty("--thick",`${Math.max(1.8,a*.09)}px`);let o=e.state==="pinching"||e.state==="dragging"||t,l=o?.72:e.hoveredEl?1.18:1,d=a*2*l;s.frame.style.width=`${d}px`,s.frame.style.height=`${d}px`,s.frame.style.opacity=String(o?.98:e.hoveredEl?.92:.72);let g=o?1:Math.max(0,Math.min(1,(.55-e.ratio)/.25)),u=a*2*(.12+g*.26);s.pip.style.width=`${u}px`,s.pip.style.height=`${u}px`,s.pip.style.opacity=String(o?1:.65)}isAnyBusy(){return this.twoActive||this.hands.left.state==="pinching"||this.hands.left.state==="dragging"||this.hands.right.state==="pinching"||this.hands.right.state==="dragging"}update(e,t,s){let a=document.getElementById("hand-cursor");a&&a.classList.add("hidden");let o={left:null,right:null};for(let n of e){let r=n.hand==="left"?"left":"right";o[r]||(o[r]=n)}for(let n of["left","right"]){let r=this.hands[n],h=o[n];if(!h||!h.landmarks||h.landmarks.length<21){r.state!=="idle"&&t-r.lastSeenMs>Vt&&(this._setHover(r,null),r.capturedEl&&r.capturedEl.classList.remove("is-pressed"),r.capturedEl=null,r.state="idle",r.sx=null,r.sy=null,r.visible=!1);continue}r.lastSeenMs=t;let f=h.landmarks,p=f[0],x=(nt(p,f[5])+nt(p,f[9])+nt(p,f[17]))/3||1e-4,b=f[4],E=f[8];r.ratio=nt(b,E)/x;let P=s?1-(E.x+b.x)*.5:(E.x+b.x)*.5,w=(E.y+b.y)*.5,[I,R]=Qt(P,w);r.prevX=r.sx===null?I:r.sx,r.prevY=r.sy===null?R:r.sy,r.sx===null?(r.sx=I,r.sy=R):(r.sx+=.55*(I-r.sx),r.sy+=.55*(R-r.sy)),r.visible=!0}let l=this.hands.left,d=this.hands.right,g=this.twoActive?ct*1.15:St;if(l.visible&&d.visible&&l.ratio<g&&d.ratio<g){this.twoReleaseSince=null;let n=d.sx-l.sx,r=d.sy-l.sy,h=Math.hypot(n,r),f=Math.atan2(r,n),p=(l.sx+d.sx)*.5,x=(l.sy+d.sy)*.5,b={x:l.sx,y:l.sy},E={x:d.sx,y:d.sy},P={x:p,y:x};if(this.twoActive){if(this.twoLast){let w=this.twoLast.dist>1?Math.min(1.5,Math.max(.6666666666666666,h/this.twoLast.dist)):1,I=Jt(f-this.twoLast.angle),R=p-this.twoLast.cx,$=x-this.twoLast.cy;this.twoLast={dist:h,angle:f,cx:p,cy:x,left:b,right:E,center:P},window.__HINO_MAP3D_GESTURE__?.onTwoHand({phase:"move",left:b,right:E,center:P,dist:h,scale:w,rotation:I,panX:R,panY:$})}}else if(this.twoSince===null&&(this.twoSince=t),t-this.twoSince>=Kt&&h>14){this.twoActive=!0,this.twoLast={dist:h,angle:f,cx:p,cy:x,left:b,right:E,center:P};for(let w of[l,d])w.capturedEl&&w.capturedEl.classList.remove("is-pressed"),w.capturedEl=null,w.state="dragging";window.__HINO_MAP3D_GESTURE__?.onTwoHand({phase:"start",left:b,right:E,center:P,dist:h,scale:1,rotation:0,panX:0,panY:0})}}else if(this.twoActive){if(this.twoReleaseSince===null&&(this.twoReleaseSince=t),t-this.twoReleaseSince>=Zt){this.twoLast&&window.__HINO_MAP3D_GESTURE__?.onTwoHand({phase:"end",left:this.twoLast.left,right:this.twoLast.right,center:this.twoLast.center,dist:this.twoLast.dist,scale:1,rotation:0,panX:0,panY:0}),this.twoActive=!1,this.twoSince=null,this.twoReleaseSince=null,this.twoLast=null;for(let n of[l,d])n.state=n.visible?"hover":"idle",n.pinchCandSince=null,n.releaseCandSince=null}}else this.twoSince=null,this.twoLast=null;if(this.twoActive)this._paintCursor(l,!0),this._paintCursor(d,!0);else for(let n of[l,d]){if(!n.visible){this._paintCursor(n,!1);continue}let r=this._hitTest(n.sx,n.sy);if(this._setHover(n,r),n.state==="idle"&&(n.state="hover"),n.state==="hover")n.ratio<St?(n.pinchCandSince===null&&(n.pinchCandSince=t),t-n.pinchCandSince>=Ft&&(n.state="pinching",n.tightest=n.ratio,n.originX=n.sx,n.originY=n.sy,n.capturedEl=r,n.releaseCandSince=null,n.capturedEl?n.capturedEl.classList.add("is-pressed"):window.__HINO_MAP3D_GESTURE__?.onSingleStart(n.sx,n.sy))):n.pinchCandSince=null;else if(n.state==="pinching"||n.state==="dragging"){n.tightest=Math.min(n.tightest,n.ratio);let h=Math.hypot(n.sx-n.originX,n.sy-n.originY);if(n.state==="pinching"&&h>jt&&!n.capturedEl&&(n.state="dragging"),n.state==="dragging"){let p=n.sx-n.prevX,x=n.sy-n.prevY;(Math.abs(p)>.1||Math.abs(x)>.1)&&window.__HINO_MAP3D_GESTURE__?.onSingleDrag(p,x,n.sx,n.sy)}let f=Math.max(bt,Math.min(ct,n.tightest+bt));if(n.ratio>f||n.ratio>ct){if(n.releaseCandSince===null&&(n.releaseCandSince=t),t-n.releaseCandSince>=Wt){let p=n.state==="dragging",x=n.capturedEl||r;n.capturedEl&&n.capturedEl.classList.remove("is-pressed"),n.capturedEl=null,n.state="hover",n.pinchCandSince=null,n.releaseCandSince=null,window.__HINO_MAP3D_GESTURE__?.onSingleEnd(),p||(x&&!x.disabled?(x.click(),Lt(this._ensureDom(n).flash)):window.__HINO_MAP3D_GESTURE__?.onTap(n.sx,n.sy)&&Lt(this._ensureDom(n).flash))}}else n.releaseCandSince=null}this._paintCursor(n,!1)}}};window.__HINO_DUAL_HAND__=new gt;export{Ut as map3dPlugin};
+    `,document.getElementById("app").appendChild(m),S=m.querySelector("#m3d-status"),dt=m.querySelector("#m3d-2d"),j=m.querySelector("#m3d-leaflet"),C=m.querySelector("#m3d-3d"),V=m.querySelector("#m3d-next"),V.addEventListener("click",()=>{kt()}),m.querySelector("#m3d-back").addEventListener("click",()=>{y=0,mt()}),m.querySelector("#m3d-spin").addEventListener("click",()=>{ht=!ht}),m.querySelector("#m3d-grid").addEventListener("click",()=>{st=!st,G&&(G.visible=st)}),m.querySelector("#m3d-in").addEventListener("click",()=>{A=Math.max(45,A-45)}),m.querySelector("#m3d-out").addEventListener("click",()=>{A=Math.min(720,A+45)}),m.querySelector("#m3d-close").addEventListener("click",()=>{window.__HINO_CLOSE_MAP3D__?.()}),mt();try{let i=await Gt();_=i.map(j,{zoomControl:!1,attributionControl:!1,boxZoom:!1,zoomSnap:0}).setView([F,W],16),i.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18}).addTo(_);let e=null;j.addEventListener("mousedown",t=>{t.shiftKey&&(t.preventDefault(),t.stopPropagation(),_.dragging.disable(),e=J(t.clientX,t.clientY))},!0),window.addEventListener("mousemove",t=>{if(!e)return;let s=J(t.clientX,t.clientY);s&&Ct(e,s)}),window.addEventListener("mouseup",()=>{e&&(e=null,_?.dragging?.enable())}),qt()}catch{S&&(S.textContent="KHONG TAI DUOC BAN DO 2D (KIEM TRA MANG)")}}},async process(){return{boxes:[]}},dispose(){cancelAnimationFrame(ut),ut=0,wt(),v?.dispose?.(),v=null,X=null,L=null,D=null,_?.remove?.(),_=null,K=null,Z=null,Q=null,m?.remove(),m=null}};window.__HINO_MAP3D__=Ut;var __hg=()=>window.__HINO_OBJ3D_GESTURE__?.isOpen?.()?window.__HINO_OBJ3D_GESTURE__:window.__HINO_MAP3D_GESTURE__,St=.34,ct=.48,bt=.1,Ft=35,Wt=30,jt=10,Vt=350,Kt=75,Zt=220,nt=(i,e)=>Math.hypot(i.x-e.x,i.y-e.y,(i.z||0)-(e.z||0)),Jt=i=>{for(;i>Math.PI;)i-=2*Math.PI;for(;i<-Math.PI;)i+=2*Math.PI;return i};function Qt(i,e){let t=document.getElementById("camera"),s=t?.videoWidth||window.innerWidth,a=t?.videoHeight||window.innerHeight,o=window.innerWidth,l=window.innerHeight,d=Math.max(o/s,l/a),g=s*d,u=a*d;return[(o-g)*.5+i*g,(l-u)*.5+e*u]}function te(i){let e=document.querySelector(".cursor-layer"),t=document.createElement("div");return t.className="cursor hidden",t.dataset.hand=i,t.innerHTML='<div class="cursor__frame"><i class="cursor__corner cursor__corner--tl"></i><i class="cursor__corner cursor__corner--tr"></i><i class="cursor__corner cursor__corner--bl"></i><i class="cursor__corner cursor__corner--br"></i></div><div class="cursor__pip"></div><div class="cursor__ring cursor__flash" hidden></div>',e.appendChild(t),{root:t,frame:t.querySelector(".cursor__frame"),pip:t.querySelector(".cursor__pip"),flash:t.querySelector(".cursor__flash")}}function Lt(i){if(!i)return;let e=performance.now(),t=Math.max(14,.022*window.innerHeight);i.hidden=!1;let s=()=>{let a=performance.now()-e;if(a>=240){i.hidden=!0;return}let o=a/240,l=t*2*(1+o*1.35);i.style.width=`${l}px`,i.style.height=`${l}px`,i.style.opacity=String((1-o)*.9),requestAnimationFrame(s)};s()}function At(i){return{side:i,dom:null,state:"idle",sx:null,sy:null,prevX:0,prevY:0,originX:0,originY:0,lastSeenMs:0,pinchCandSince:null,releaseCandSince:null,tightest:1,ratio:1,hoveredEl:null,capturedEl:null,visible:!1}}var gt=class{constructor(){this.hands={left:At("left"),right:At("right")},this.twoActive=!1,this.twoSince=null,this.twoReleaseSince=null,this.twoLast=null}_ensureDom(e){return e.dom||(e.dom=te(e.side)),e.dom}_hitTest(e,t){let s=document.elementFromPoint(e,t);return s?s.closest("button, [data-interactive], a, input, label"):null}_setHover(e,t){e.hoveredEl!==t&&(e.hoveredEl&&e.hoveredEl.classList.remove("is-hovered"),e.hoveredEl=t,e.hoveredEl&&e.hoveredEl.classList.add("is-hovered"))}_paintCursor(e,t){let s=this._ensureDom(e);if(s.root.classList.toggle("hidden",!e.visible),!e.visible)return;let a=Math.max(14,.022*window.innerHeight);s.root.style.left=`${e.sx}px`,s.root.style.top=`${e.sy}px`,s.root.style.setProperty("--thick",`${Math.max(1.8,a*.09)}px`);let o=e.state==="pinching"||e.state==="dragging"||t,l=o?.72:e.hoveredEl?1.18:1,d=a*2*l;s.frame.style.width=`${d}px`,s.frame.style.height=`${d}px`,s.frame.style.opacity=String(o?.98:e.hoveredEl?.92:.72);let g=o?1:Math.max(0,Math.min(1,(.55-e.ratio)/.25)),u=a*2*(.12+g*.26);s.pip.style.width=`${u}px`,s.pip.style.height=`${u}px`,s.pip.style.opacity=String(o?1:.65)}isAnyBusy(){return this.twoActive||this.hands.left.state==="pinching"||this.hands.left.state==="dragging"||this.hands.right.state==="pinching"||this.hands.right.state==="dragging"}update(e,t,s){let a=document.getElementById("hand-cursor");a&&a.classList.add("hidden");let o={left:null,right:null};for(let n of e){let r=n.hand==="left"?"left":"right";o[r]||(o[r]=n)}for(let n of["left","right"]){let r=this.hands[n],h=o[n];if(!h||!h.landmarks||h.landmarks.length<21){r.state!=="idle"&&t-r.lastSeenMs>Vt&&(this._setHover(r,null),r.capturedEl&&r.capturedEl.classList.remove("is-pressed"),r.capturedEl=null,r.state="idle",r.sx=null,r.sy=null,r.visible=!1);continue}r.lastSeenMs=t;let f=h.landmarks,p=f[0],x=(nt(p,f[5])+nt(p,f[9])+nt(p,f[17]))/3||1e-4,b=f[4],E=f[8];r.ratio=nt(b,E)/x;let P=s?1-(E.x+b.x)*.5:(E.x+b.x)*.5,w=(E.y+b.y)*.5,[I,R]=Qt(P,w);r.prevX=r.sx===null?I:r.sx,r.prevY=r.sy===null?R:r.sy,r.sx===null?(r.sx=I,r.sy=R):(r.sx+=.55*(I-r.sx),r.sy+=.55*(R-r.sy)),r.visible=!0}let l=this.hands.left,d=this.hands.right,g=this.twoActive?ct*1.15:St;if(l.visible&&d.visible&&l.ratio<g&&d.ratio<g){this.twoReleaseSince=null;let n=d.sx-l.sx,r=d.sy-l.sy,h=Math.hypot(n,r),f=Math.atan2(r,n),p=(l.sx+d.sx)*.5,x=(l.sy+d.sy)*.5,b={x:l.sx,y:l.sy},E={x:d.sx,y:d.sy},P={x:p,y:x};if(this.twoActive){if(this.twoLast){let w=this.twoLast.dist>1?Math.min(1.5,Math.max(.6666666666666666,h/this.twoLast.dist)):1,I=Jt(f-this.twoLast.angle),R=p-this.twoLast.cx,$=x-this.twoLast.cy;this.twoLast={dist:h,angle:f,cx:p,cy:x,left:b,right:E,center:P},__hg()?.onTwoHand({phase:"move",left:b,right:E,center:P,dist:h,scale:w,rotation:I,panX:R,panY:$})}}else if(this.twoSince===null&&(this.twoSince=t),t-this.twoSince>=Kt&&h>14){this.twoActive=!0,this.twoLast={dist:h,angle:f,cx:p,cy:x,left:b,right:E,center:P};for(let w of[l,d])w.capturedEl&&w.capturedEl.classList.remove("is-pressed"),w.capturedEl=null,w.state="dragging";__hg()?.onTwoHand({phase:"start",left:b,right:E,center:P,dist:h,scale:1,rotation:0,panX:0,panY:0})}}else if(this.twoActive){if(this.twoReleaseSince===null&&(this.twoReleaseSince=t),t-this.twoReleaseSince>=Zt){this.twoLast&&__hg()?.onTwoHand({phase:"end",left:this.twoLast.left,right:this.twoLast.right,center:this.twoLast.center,dist:this.twoLast.dist,scale:1,rotation:0,panX:0,panY:0}),this.twoActive=!1,this.twoSince=null,this.twoReleaseSince=null,this.twoLast=null;for(let n of[l,d])n.state=n.visible?"hover":"idle",n.pinchCandSince=null,n.releaseCandSince=null}}else this.twoSince=null,this.twoLast=null;if(this.twoActive)this._paintCursor(l,!0),this._paintCursor(d,!0);else for(let n of[l,d]){if(!n.visible){this._paintCursor(n,!1);continue}let r=this._hitTest(n.sx,n.sy);if(this._setHover(n,r),n.state==="idle"&&(n.state="hover"),n.state==="hover")n.ratio<St?(n.pinchCandSince===null&&(n.pinchCandSince=t),t-n.pinchCandSince>=Ft&&(n.state="pinching",n.tightest=n.ratio,n.originX=n.sx,n.originY=n.sy,n.capturedEl=r,n.releaseCandSince=null,n.capturedEl?n.capturedEl.classList.add("is-pressed"):__hg()?.onSingleStart(n.sx,n.sy))):n.pinchCandSince=null;else if(n.state==="pinching"||n.state==="dragging"){n.tightest=Math.min(n.tightest,n.ratio);let h=Math.hypot(n.sx-n.originX,n.sy-n.originY);if(n.state==="pinching"&&h>jt&&!n.capturedEl&&(n.state="dragging"),n.state==="dragging"){let p=n.sx-n.prevX,x=n.sy-n.prevY;(Math.abs(p)>.1||Math.abs(x)>.1)&&__hg()?.onSingleDrag(p,x,n.sx,n.sy)}let f=Math.max(bt,Math.min(ct,n.tightest+bt));if(n.ratio>f||n.ratio>ct){if(n.releaseCandSince===null&&(n.releaseCandSince=t),t-n.releaseCandSince>=Wt){let p=n.state==="dragging",x=n.capturedEl||r;n.capturedEl&&n.capturedEl.classList.remove("is-pressed"),n.capturedEl=null,n.state="hover",n.pinchCandSince=null,n.releaseCandSince=null,__hg()?.onSingleEnd(),p||(x&&!x.disabled?(x.click(),Lt(this._ensureDom(n).flash)):__hg()?.onTap(n.sx,n.sy)&&Lt(this._ensureDom(n).flash))}}else n.releaseCandSince=null}this._paintCursor(n,!1)}}};window.__HINO_DUAL_HAND__=new gt;export{Ut as map3dPlugin};
     </script>
     <script type="module">
-var oe="./data/hino-nano-models",ie="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304/+esm",N="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304/wasm",We=new URLSearchParams(window.location.search),ae=We.get("local")==="1";function G(t,e=ae){return`${e?"https://raw.githubusercontent.com/t-root/web/refs/heads/main/data/hino-nano-models":oe}/${t}`}function x(t,e,n=ae){return`${n?"https://raw.githubusercontent.com/t-root/web/refs/heads/main/data/hino-nano-models":oe}/plugins/${encodeURIComponent(t)}/${encodeURIComponent(e)}`}async function ce(t,e,n="arrayBuffer"){for(let s of[t,e])try{let o=await fetch(s,{mode:"cors"});if(!o.ok)continue;return n==="json"?await o.json():n==="text"?await o.text():await o.arrayBuffer()}catch{}throw new Error(`Failed to load asset from ${t} and fallback ${e}`)}async function A(t,e){try{if((await fetch(t,{method:"HEAD",mode:"cors"})).ok)return t}catch{}return e}var Tt=null;async function X(){return Tt||(Tt=import(ie)),Tt}var ht=class{constructor(){this.landmarker=null,this.lastTimestampMs=0,this.ready=!1}async init(){if(this.ready)return;let{FilesetResolver:e,HandLandmarker:n}=await X(),s=await e.forVisionTasks(N),o=await A(G("hand_landmarker.task",!1),G("hand_landmarker.task",!0));try{this.landmarker=await n.createFromOptions(s,{baseOptions:{modelAssetPath:o,delegate:"GPU"},runningMode:"VIDEO",numHands:2,minHandDetectionConfidence:.5,minHandPresenceConfidence:.5,minTrackingConfidence:.5})}catch{this.landmarker=await n.createFromOptions(s,{baseOptions:{modelAssetPath:o,delegate:"CPU"},runningMode:"VIDEO",numHands:2,minHandDetectionConfidence:.5,minHandPresenceConfidence:.5,minTrackingConfidence:.5})}this.ready=!0}detect(e,n,s=!1){if(!this.ready||!this.landmarker||e.readyState<2)return[];let o=Math.max(Math.round(n),this.lastTimestampMs+1);this.lastTimestampMs=o;let c=this.landmarker.detectForVideo(e,o),i=e.videoHeight>0?e.videoWidth/e.videoHeight:1,a=[];for(let d=0;d<(c.landmarks?.length||0);d+=1){let l=c.landmarks[d];if(!l||l.length<21)continue;let h=c.handedness?.[d]?.[0],p=h?.categoryName==="Left"?"left":"right",u=s?p:p==="left"?"right":"left";a.push({hand:u,landmarks:l,confidence:h?.score??0,timestampMs:o,aspect:i})}return a}dispose(){this.landmarker?.close(),this.landmarker=null,this.ready=!1}};var $=60,le=61,Ot=62,mt=64,st=67,de=68,ot=69,je=73,ft=77,it=78,Ye=81,he=83,Lt=[$,mt,le,Ot,st,de,ot,ft,it,he,Ye],ze=.42,Ge=.15,Ke=.1,Qe=.14,F=t=>Math.hypot(t[0],t[1],t[2]),at=(t,e)=>[t[0]-e[0],t[1]-e[1],t[2]-e[2]],nt=(t,e)=>t[0]*e[0]+t[1]*e[1]+t[2]*e[2],Ze=(t,e)=>[t[1]*e[2]-t[2]*e[1],t[2]*e[0]-t[0]*e[2],t[0]*e[1]-t[1]*e[0]],et=(t,e,n)=>{let s=at(t,e),o=at(n,e),c=F(s),i=F(o);return c<1e-6||i<1e-6?0:Math.max(-1,Math.min(1,nt(s,o)/(c*i)))},k=t=>{if(!t.length)return 0;let e=0;for(let n=0;n<t.length;n+=1)e+=t[n];return e/t.length},Je=t=>{if(!t.length)return 0;let e=k(t),n=0;for(let s=0;s<t.length;s+=1){let o=t[s]-e;n+=o*o}return Math.sqrt(n/t.length)},re=t=>1/(1+Math.exp(-Math.max(-30,Math.min(30,t))));function qe(t,e){let n=t[0]||[0,0,0],s=t.map(g=>at(g,n)),o=Math.max(1e-5,(F(s[5])+F(s[9])+F(s[17]))/3),c=s.map(g=>[g[0]/o,g[1]/o,g[2]/o]),i=c[9],a=F(i),d=a<1e-5?[0,-1,0]:[i[0]/a,i[1]/a,i[2]/a],l=at(c[17],c[5]),h=nt(l,d),p=[l[0]-h*d[0],l[1]-h*d[1],l[2]-h*d[2]],u=F(p),m=u<1e-5?[1,0,0]:[p[0]/u,p[1]/u,p[2]/u];e&&(m=[-m[0],-m[1],-m[2]]);let f=Ze(m,d),M=F(f);return M>1e-5&&(f=[f[0]/M,f[1]/M,f[2]/M]),{canon:c.map(g=>[nt(g,m),nt(g,d),nt(g,f)]),palmScale:o}}function tn(t,e,n){let{canon:s,palmScale:o}=qe(t,e),c=new Float32Array(n),i=0;for(let C=1;C<21;C+=1)c[i++]=s[C][0],c[i++]=s[C][1],c[i++]=s[C][2];let a=(C,xt)=>F(at(s[C],s[xt])),d=a(4,12),l=a(4,8),h=a(4,16),p=a(4,20),u=a(4,11),m=a(4,10),f=a(4,7),M=a(12,2),w=a(12,1),g=a(12,0),P=a(12,5),v=a(12,9),I=a(16,2),Y=a(4,0),D=a(8,0),z=a(16,0),b=a(20,0),O=[d,l,h,p,u,m,f,M,w,g,P,v,I,Y,D,z,b,D-g,Y-g,g-z,a(4,9)];for(let C of O)c[i++]=C;return c[i++]=et(s[1],s[2],s[4]),c[i++]=et(s[5],s[6],s[8]),c[i++]=et(s[9],s[10],s[12]),c[i++]=et(s[13],s[14],s[16]),c[i++]=et(s[17],s[18],s[20]),{feat:c,palmScale:o}}function kt(t,e,n){let s=new Float32Array(t.length),o=e.length;for(let c=0;c<t.length;c+=1){let i=t[c];if(i<=e[0]){s[c]=n[0];continue}if(i>=e[o-1]){s[c]=n[o-1];continue}let a=0;for(;a<o-2&&e[a+1]<i;)a+=1;let d=e[a],l=e[a+1],h=l>d?(i-d)/(l-d):0;s[c]=n[a]+h*(n[a+1]-n[a])}return s}function en(t,e,n,s,o){let c=e+n,i=t.filter(f=>f.t>=e-1e-4&&f.t<=c+1e-4);if(i.length<4)return null;let a=i[i.length-1].t-i[0].t;if(a<n*.55)return null;for(let f=1;f<i.length;f+=1)if(i[f].t-i[f-1].t>.26)return null;let d=i.map(f=>f.t),l=new Float32Array(s);for(let f=0;f<s;f+=1)l[f]=d[0]+f/(s-1)*a;let h=Array.from({length:s},()=>new Float32Array(o));for(let f=0;f<o;f+=1){let M=i.map(g=>g.feat[f]),w=kt(l,d,M);for(let g=0;g<s;g+=1)h[g][f]=w[g]}let p=kt(l,d,i.map(f=>f.wrist[0])),u=kt(l,d,i.map(f=>f.wrist[1])),m=[];for(let f=0;f<s;f+=1)m.push([p[f],u[f]]);return{seqFeats:h,seqWrist:m}}function nn(t,e,n,s){let o=t.length,c=Lt.length,i=new Float32Array(s),a=0;for(let r=0;r<o;r+=1)for(let _=0;_<c;_+=1)i[a++]=t[r][Lt[_]];let d=new Float32Array(c),l=new Float32Array(c),h=new Float32Array(c),p=new Float32Array(c);for(let r=0;r<c;r+=1){let _=Lt[r],y=[],R=-1/0,L=1/0,U=-1,B=0;for(let V=0;V<o-1;V+=1){let E=t[V+1][_]-t[V][_];y.push(E),E>R&&(R=E),E<L&&(L=E),Math.abs(E)>U&&(U=Math.abs(E),B=V)}d[r]=R,l[r]=L,h[r]=Je(y),p[r]=B/Math.max(1,o-2)}for(let r=0;r<c;r+=1)i[a++]=d[r];for(let r=0;r<c;r+=1)i[a++]=l[r];for(let r=0;r<c;r+=1)i[a++]=h[r];for(let r=0;r<c;r+=1)i[a++]=p[r];let u=r=>t.map(_=>_[r]),m=u($),f=u(mt),M=u(Ot),w=u(le),g=u(st),P=u(de),v=u(ot),I=u(je),Y=u(ft),D=u(it),z=u(he),b=0,O=1/0;for(let r=0;r<o-2;r+=1){let _=Math.min(m[r],f[r],M[r]*1.05);_<O&&(O=_,b=r)}let C=m.slice(b+1),xt=g.slice(b+1),Re=P.slice(b+1),He=v.slice(b+1),Ne=Y.slice(b+1),Ue=D.slice(b+1),Xe=I.slice(b+1),Fe=Math.max(...C),jt=Math.min(...xt),Yt=Math.min(...He),zt=Math.max(...Ne),Gt=Math.max(...Ue),bt=0;for(let r=0;r<o-1;r+=1){let _=Math.max(0,m[r+1]-m[r])*Math.max(0,-(v[r+1]-v[r]));_>bt&&(bt=_)}let It=0,Et=0,St=-1/0,vt=1/0,At=1/0;for(let r=0;r<o-2;r+=1){let _=m[r+2]-m[r],y=v[r+2]-v[r],R=g[r+2]-g[r],L=D[r+2]-D[r],U=Math.max(0,_)*Math.max(0,-y),B=Math.max(0,L)*Math.max(0,-R);U>It&&(It=U),B>Et&&(Et=B),L>St&&(St=L),y<vt&&(vt=y),R<At&&(At=R)}let Dt=-1/0,Pt=1/0;for(let r=b;r<o-1;r+=1){let _=m[r+1]-m[r],y=g[r+1]-g[r];_>Dt&&(Dt=_),y<Pt&&(Pt=y)}let Kt=[],Qt=[],Zt=[];for(let r=0;r<o-1;r+=1){let _=t[r],y=t[r+1];Kt.push(Math.hypot(y[9]-_[9],y[10]-_[10],y[11]-_[11])),Qt.push(Math.hypot(y[21]-_[21],y[22]-_[22],y[23]-_[23])),Zt.push(Math.hypot(y[33]-_[33],y[34]-_[34],y[35]-_[35]))}let Jt=Math.max(...Zt),Be=Math.max(...Kt),Ve=Jt/(k(Qt)+.05),T=o>>1,$e=[O,b/o,Fe-O,g[b]-jt,v[b]-Yt,jt,Math.min(...Re),Yt,zt,zt-Y[b],Gt,Gt-D[b],bt,It,Et,St,vt,At,Dt,Pt,Jt,Be,Ve,Math.min(...M),Math.min(...w),Math.max(...Xe),k(m.slice(T))-k(m.slice(0,T)),k(g.slice(T))-k(g.slice(0,T)),k(D.slice(T))-k(D.slice(0,T)),k(z.slice(T))-k(z.slice(0,T))];for(let r of $e)i[a++]=r;let qt=new Float32Array(n),te=new Float32Array(n),ee=new Float32Array(n),ne=new Float32Array(n),se=new Float32Array(n);for(let r=0;r<n;r+=1){let _=0,y=0,R=0,L=1/0,U=-1/0;for(let E=0;E<o;E+=1){let H=t[E][r];_+=H,E<T?y+=H:R+=H,H<L&&(L=H),H>U&&(U=H)}let B=_/o,V=0;for(let E=0;E<o;E+=1){let H=t[E][r]-B;V+=H*H}qt[r]=B,te[r]=Math.sqrt(V/o),ee[r]=L,ne[r]=U,se[r]=R/(o-T)-y/T}for(let r=0;r<n;r+=1)i[a++]=qt[r];for(let r=0;r<n;r+=1)i[a++]=te[r];for(let r=0;r<n;r+=1)i[a++]=ee[r];for(let r=0;r<n;r+=1)i[a++]=ne[r];for(let r=0;r<n;r+=1)i[a++]=se[r];let Ct=[];for(let r=0;r<o-1;r+=1)Ct.push(Math.hypot(e[r+1][0]-e[r][0],e[r+1][1]-e[r][1]));return i[a++]=k(Ct),i[a++]=Math.max(...Ct),i[a++]=Math.hypot(e[o-1][0]-e[0][0],e[o-1][1]-e[0][1]),i}function sn(t){let e=t.length,n=0;for(let s=0;s<e-2;s+=1){let o=t[s],c=Math.min(o[$],o[mt],o[Ot]*1.05);if(c>.75)continue;let i=Math.max(0,.8-c),a=Math.min(e,s+6),d=-1/0,l=1/0,h=1/0,p=-1/0,u=-1/0;for(let v=s+1;v<a;v+=1){let I=t[v];I[$]>d&&(d=I[$]),I[st]<l&&(l=I[st]),I[ot]<h&&(h=I[ot]),I[it]>p&&(p=I[it]),I[ft]>u&&(u=I[ft])}let m=Math.max(0,d-o[$]),f=Math.max(0,o[ot]-h),M=Math.max(0,o[st]-l),w=Math.max(0,.65-l),g=Math.max(0,p-o[it]),P=i*((f+M+w)*(.4+g+.5*m)+.25*Math.max(0,u));P>n&&(n=P)}return n}function on(t){let e=t.length;if(e<4)return!1;let n=1/0;for(let i=0;i<e-2;i+=1){let a=Math.min(t[i][$],t[i][mt]);a<n&&(n=a)}if(n>ze||sn(t)<Ge)return!1;let s=0,o=1/0,c=-1/0;for(let i=0;i<e;i+=1){let a=t[i][$];if(a<o&&(o=a),a>c&&(c=a),i<e-1){let d=t[i],l=t[i+1],h=Math.hypot(l[33]-d[33],l[34]-d[34],l[35]-d[35]);h>s&&(s=h)}}return s>=Ke&&c-o>=Qe}var ut=class{constructor({cooldownMs:e=900}={}){this.weights=null,this.cooldownMs=e,this.cooldownUntilMs=0,this.buffers={left:[],right:[]},this.lastProb=0}async init(){this.weights||(this.weights=await ce(G("snapModelWeights.json",!1),G("snapModelWeights.json",!0),"json"))}_predictHgb(e){let n=this.weights,s=n.hgbBaseline;for(let o=0;o<n.hgbTrees.length;o+=1){let c=n.hgbTrees[o],i=0;for(;i<c.length;){let a=c[i];if(a[0]===1){s+=a[1];break}i=(e[a[1]]??0)<=a[2]?a[3]:a[4]}}return re(s)}_predictMlp(e){let n=this.weights,s=new Float32Array(n.featureDimTemporal);for(let o=0;o<n.featureDimTemporal;o+=1)s[o]=((e[o]??0)-(n.scalerMean[o]??0))/(n.scalerScale[o]||1);for(let o=0;o<n.mlpCoefs.length;o+=1){let c=n.mlpCoefs[o],i=n.mlpIntercepts[o],a=o===n.mlpCoefs.length-1,d=new Float32Array(i.length);for(let l=0;l<i.length;l+=1){let h=i[l]??0;for(let p=0;p<s.length;p+=1)h+=s[p]*(c[p]?.[l]??0);d[l]=a?h:Math.max(0,h)}s=d}return re(s[0]??0)}_predict(e){let n=this.weights,s=this._predictHgb(e),o=this._predictMlp(e),c=n.weights[0]??2.2,i=n.weights[1]??1.5;return(c*s+i*o)/(c+i)}update(e,n,s=!1){if(!this.weights)return{snapped:!1,probability:0,hand:null};if(s||n<this.cooldownUntilMs)return s&&(this.buffers.left.length=0,this.buffers.right.length=0),{snapped:!1,probability:0,hand:null};let{windowSeconds:o,numSteps:c,featureDimFrame:i,featureDimTemporal:a,threshold:d}=this.weights,l=0,h=null;for(let p of e){let u=p.hand==="left"?"left":"right",m=this.buffers[u],f=p.timestampMs/1e3;for(;m.length>0&&f-m[0].t>o+.2;)m.shift();let M=p.aspect>0?p.aspect:1,w=p.landmarks.map(O=>[O.x*M,O.y,O.z*M]),{feat:g,palmScale:P}=tn(w,u==="left",i);if(P<1e-4||(m.push({t:f,feat:g,wrist:[w[0][0]/P,w[0][1]/P]}),m.length<4))continue;let v=m[0].t,I=m[m.length-1].t;if(I-v<o*.55)continue;let Y=Math.max(v,I-o),D=en(m,Y,o,c,i);if(!D||!on(D.seqFeats))continue;let z=nn(D.seqFeats,D.seqWrist,i,a),b=this._predict(z);b>l&&(l=b,h=u)}return this.lastProb=l,l>=d?(this.cooldownUntilMs=n+this.cooldownMs,this.buffers.left.length=0,this.buffers.right.length=0,{snapped:!0,probability:l,hand:h}):{snapped:!1,probability:l,hand:h}}};function pt(t,e){return Math.hypot(t.x-e.x,t.y-e.y,(t.z||0)-(e.z||0))}var gt=class{constructor({onCursorMove:e,onClick:n}={}){this.onCursorMove=e||(()=>{}),this.onClick=n||(()=>{}),this.state="idle",this.smoothX=null,this.smoothY=null,this.lastSeenMs=0,this.pinchCandSince=null,this.releaseCandSince=null,this.tightestRatio=1,this.hoveredEl=null,this.capturedEl=null}update(e,n,s=!1){if(!e||e.length<21){this.state!=="idle"&&n-this.lastSeenMs>350&&(this._clearHover(),this.state="idle",this.smoothX=null,this.smoothY=null,this.onCursorMove({visible:!1,x:0,y:0,pinching:!1,ratio:1}));return}this.lastSeenMs=n;let o=e[0],c=(pt(o,e[5])+pt(o,e[9])+pt(o,e[17]))/3||1e-4,i=e[4],a=e[8],d=pt(i,a)/c,l=s?1-(a.x+i.x)*.5:(a.x+i.x)*.5,h=(a.y+i.y)*.5,_cv=document.getElementById("camera"),_vw=_cv?.videoWidth||window.innerWidth,_vh=_cv?.videoHeight||window.innerHeight,_sw=window.innerWidth,_sh=window.innerHeight,_sc=Math.max(_sw/_vw,_sh/_vh),_rw=_vw*_sc,_rh=_vh*_sc,p=(_sw-_rw)*.5+l*_rw,u=(_sh-_rh)*.5+h*_rh;this.smoothX===null?(this.smoothX=p,this.smoothY=u):(this.smoothX+=.55*(p-this.smoothX),this.smoothY+=.55*(u-this.smoothY));let m=this._hitTest(this.smoothX,this.smoothY);if(this._setHover(m),this.state==="idle"&&(this.state="hover"),this.state==="hover")d<.34?(this.pinchCandSince===null&&(this.pinchCandSince=n),n-this.pinchCandSince>=35&&(this.state="pinching",this.tightestRatio=d,this.capturedEl=m,this.releaseCandSince=null,this.capturedEl&&this.capturedEl.classList.add("is-pressed"))):this.pinchCandSince=null;else if(this.state==="pinching")if(this.tightestRatio=Math.min(this.tightestRatio,d),d>Math.max(.1,Math.min(.48,this.tightestRatio+.1))||d>.48){if(this.releaseCandSince===null&&(this.releaseCandSince=n),n-this.releaseCandSince>=30){let M=this.capturedEl||m;this.capturedEl&&this.capturedEl.classList.remove("is-pressed"),this.capturedEl=null,this.state="hover",this.pinchCandSince=null,this.releaseCandSince=null,M&&(M.click(),this.onClick({x:this.smoothX,y:this.smoothY,element:M}))}}else this.releaseCandSince=null;this.onCursorMove({visible:!0,x:this.smoothX,y:this.smoothY,pinching:this.state==="pinching",ratio:d,overInteractive:!!m})}isPinching(){return this.state==="pinching"}_hitTest(e,n){let s=document.elementFromPoint(e,n);return s?s.closest("button, [data-interactive], a, input, label"):null}_setHover(e){this.hoveredEl!==e&&(this.hoveredEl&&this.hoveredEl.classList.remove("is-hovered"),this.hoveredEl=e,this.hoveredEl&&this.hoveredEl.classList.add("is-hovered"))}_clearHover(){this.hoveredEl&&this.hoveredEl.classList.remove("is-hovered"),this.capturedEl&&this.capturedEl.classList.remove("is-pressed"),this.hoveredEl=null,this.capturedEl=null}};var K=null,fe=0,ue={id:"object-detection",name:"V\u1EADt th\u1EC3",icon:"\u{1F4E6}",description:"Nh\u1EADn di\u1EC7n v\u1EADt th\u1EC3 quanh b\u1EA1n (EfficientDet)",intervalMs:180,async init(){if(K)return;let{FilesetResolver:t,ObjectDetector:e}=await X(),n=await t.forVisionTasks(N),s=await A(x("object-detection","efficientdet_lite0.tflite",!1),x("object-detection","efficientdet_lite0.tflite",!0));K=await e.createFromOptions(n,{baseOptions:{modelAssetPath:s,delegate:"CPU"},runningMode:"VIDEO",scoreThreshold:.42,maxResults:10,categoryDenylist:["person"]})},async process(t,e){if(!K||t.readyState<2)return{boxes:[]};let n=Math.max(Math.round(e),fe+1);fe=n;let s=K.detectForVideo(t,n),o=t.videoWidth||1,c=t.videoHeight||1,i=[];for(let a of s.detections||[]){let d=a.boundingBox,l=a.categories?.[0];!d||!l||i.push({x:d.originX/o,y:d.originY/c,w:d.width/o,h:d.height/c,label:l.categoryName,score:l.score,color:"#a9e7ff"})}return{boxes:i}},dispose(){K?.close(),K=null}};var Q=null,me=0,pe={id:"person-detection",name:"Ng\u01B0\u1EDDi",icon:"\u{1F9CD}",description:"Ph\xE1t hi\u1EC7n ng\u01B0\u1EDDi trong khung h\xECnh",intervalMs:180,async init(){if(Q)return;let{FilesetResolver:t,ObjectDetector:e}=await X(),n=await t.forVisionTasks(N),s=await A(x("person-detection","efficientdet_lite0.tflite",!1),x("person-detection","efficientdet_lite0.tflite",!0));Q=await e.createFromOptions(n,{baseOptions:{modelAssetPath:s,delegate:"CPU"},runningMode:"VIDEO",scoreThreshold:.45,maxResults:8,categoryAllowlist:["person"]})},async process(t,e){if(!Q||t.readyState<2)return{boxes:[]};let n=Math.max(Math.round(e),me+1);me=n;let s=Q.detectForVideo(t,n),o=t.videoWidth||1,c=t.videoHeight||1,i=[];for(let a of s.detections||[]){let d=a.boundingBox,l=a.categories?.[0];!d||!l||i.push({x:d.originX/o,y:d.originY/c,w:d.width/o,h:d.height/c,label:"Person",score:l.score,color:"#a9e7ff"})}return{boxes:i,banner:i.length>0?`Ph\xE1t hi\u1EC7n ${i.length} ng\u01B0\u1EDDi`:null}},dispose(){Q?.close(),Q=null}};var Z=null,ge=0,_e={id:"scene-description",name:"M\xF4 t\u1EA3 c\u1EA3nh",icon:"\u{1F441}\uFE0F",description:"T\xF3m t\u1EAFt c\xE1c \u0111\u1ED1i t\u01B0\u1EE3ng \u0111ang th\u1EA5y tr\u01B0\u1EDBc m\u1EAFt",intervalMs:250,async init(){if(Z)return;let{FilesetResolver:t,ObjectDetector:e}=await X(),n=await t.forVisionTasks(N),s=await A(x("scene-description","efficientdet_lite0.tflite",!1),x("scene-description","efficientdet_lite0.tflite",!0));Z=await e.createFromOptions(n,{baseOptions:{modelAssetPath:s,delegate:"CPU"},runningMode:"VIDEO",scoreThreshold:.4,maxResults:12})},async process(t,e){if(!Z||t.readyState<2)return{boxes:[]};let n=Math.max(Math.round(e),ge+1);ge=n;let s=Z.detectForVideo(t,n),o=t.videoWidth||1,c=t.videoHeight||1,i=new Map,a=[];for(let l of s.detections||[]){let h=l.boundingBox,p=l.categories?.[0];!h||!p||(i.set(p.categoryName,(i.get(p.categoryName)||0)+1),a.push({x:h.originX/o,y:h.originY/c,w:h.width/o,h:h.height/c,label:p.categoryName,score:p.score,color:"#a9e7ff"}))}let d=[...i.entries()].sort((l,h)=>h[1]-l[1]).slice(0,5).map(([l,h])=>h>1?`${h} ${l}`:l);return{boxes:a,banner:d.length?`Khung c\u1EA3nh: ${d.join(", ")}`:"Ch\u01B0a th\u1EA5y \u0111\u1ED1i t\u01B0\u1EE3ng n\u1ED5i b\u1EADt"}},dispose(){Z?.close(),Z=null}};var Rt=!1,W=null,_t=null;function an(t){return new Promise((e,n)=>{if(window.ZXingWASM){e();return}let s=document.createElement("script");s.src=t,s.async=!0,s.onload=()=>e(),s.onerror=()=>n(new Error(`Failed to load script: ${t}`)),document.head.appendChild(s)})}var Me={id:"code-reader",name:"Qu\xE9t QR",icon:"\u{1F533}",description:"Qu\xE9t m\xE3 QR & m\xE3 v\u1EA1ch (ZXing WASM)",intervalMs:260,async init(){if(Rt)return;let t=await A(x("code-reader","zxing-reader.iife.js",!1),x("code-reader","zxing-reader.iife.js",!0)),e=await A(x("code-reader","zxing_reader.wasm",!1),x("code-reader","zxing_reader.wasm",!0));await an(t),await window.ZXingWASM.prepareZXingModule({overrides:{locateFile:(n,s)=>n.endsWith(".wasm")?e:s+n},fireImmediately:!0}),Rt=!0},async process(t){if(!Rt||!window.ZXingWASM||t.readyState<2)return{boxes:[]};let e=t.videoWidth||640,n=t.videoHeight||480,s=Math.min(1,640/Math.max(e,n)),o=Math.max(1,Math.round(e*s)),c=Math.max(1,Math.round(n*s));(!W||W.width!==o||W.height!==c)&&(W=document.createElement("canvas"),W.width=o,W.height=c,_t=W.getContext("2d",{willReadFrequently:!0})),_t.drawImage(t,0,0,o,c);let i=_t.getImageData(0,0,o,c),a=await window.ZXingWASM.readBarcodes(i,{tryHarder:!0,maxNumberOfSymbols:4}),d=[],l=null;for(let h of a||[]){let p=h.text||"";if(!p)continue;l=p;let u=h.position;if(u){let m=[u.topLeft.x,u.topRight.x,u.bottomRight.x,u.bottomLeft.x],f=[u.topLeft.y,u.topRight.y,u.bottomRight.y,u.bottomLeft.y],M=Math.min(...m),w=Math.max(...m),g=Math.min(...f),P=Math.max(...f);d.push({x:M/o,y:g/c,w:(w-M)/o,h:(P-g)/c,label:`${h.format||"QR"}: ${p.slice(0,42)}`,score:1,color:"#a9e7ff"})}}return{boxes:d,banner:l?`QR: ${l}`:null}},dispose(){W=null,_t=null}};var xe="hino_nano_faces_v1",cn=.42,J=null,j=null,ct=null,Ht=null,we=0,Nt=null;function rn(t){return new Promise((e,n)=>{if(window.ort){e();return}let s=document.createElement("script");s.src=t,s.async=!0,s.onload=()=>e(),s.onerror=()=>n(new Error(`Failed to load script: ${t}`)),document.head.appendChild(s)})}function ye(){try{return JSON.parse(localStorage.getItem(xe)||"[]")}catch{return[]}}function ln(t){localStorage.setItem(xe,JSON.stringify(t))}function dn(t,e){let n=0,s=0,o=0;for(let c=0;c<t.length;c+=1)n+=t[c]*e[c],s+=t[c]*t[c],o+=e[c]*e[c];return n/(Math.sqrt(s)*Math.sqrt(o)+1e-8)}async function hn(t,e){if(!j||!window.ort)return null;ct||(ct=document.createElement("canvas"),ct.width=112,ct.height=112,Ht=ct.getContext("2d",{willReadFrequently:!0}));let n=e.width*.12,s=e.height*.12,o=Math.max(0,e.originX-n),c=Math.max(0,e.originY-s),i=Math.min(t.videoWidth-o,e.width+n*2),a=Math.min(t.videoHeight-c,e.height+s*2);Ht.drawImage(t,o,c,i,a,0,0,112,112);let d=Ht.getImageData(0,0,112,112).data,l=new Float32Array(336*112),h=12544;for(let w=0;w<h;w+=1){let g=w*4;l[w]=d[g+2],l[h+w]=d[g+1],l[2*h+w]=d[g]}let p=new window.ort.Tensor("float32",l,[1,3,112,112]),u=j.inputNames[0],f=(await j.run({[u]:p}))[j.outputNames[0]].data,M=0;for(let w=0;w<f.length;w+=1)M+=f[w]*f[w];return M=Math.sqrt(M)+1e-8,Array.from(f,w=>w/M)}var be={id:"face-recognition",name:"Khu\xF4n m\u1EB7t",icon:"\u{1F642}",description:"Nh\u1EADn di\u1EC7n khu\xF4n m\u1EB7t (l\u01B0u localStorage, kh\xF4ng c\u1EA7n server)",intervalMs:280,async init(){if(J)return;let{FilesetResolver:t,FaceDetector:e}=await X(),n=await t.forVisionTasks(N),s=await A(x("face-recognition","blaze_face_short_range.tflite",!1),x("face-recognition","blaze_face_short_range.tflite",!0));J=await e.createFromOptions(n,{baseOptions:{modelAssetPath:s,delegate:"CPU"},runningMode:"VIDEO",minDetectionConfidence:.55});try{let o=await A(x("face-recognition","ort.wasm.min.js",!1),x("face-recognition","ort.wasm.min.js",!0)),c=await A(x("face-recognition","face_recognition_sface_2021dec.onnx",!1),x("face-recognition","face_recognition_sface_2021dec.onnx",!0)),i=o.slice(0,o.lastIndexOf("/")+1);await rn(o),window.ort.env.wasm.wasmPaths=i,window.ort.env.wasm.numThreads=1,j=await window.ort.InferenceSession.create(c,{executionProviders:["wasm"]})}catch(o){console.warn("[face-recognition] SFace ONNX unavailable, running detection only:",o)}},async process(t,e){if(!J||t.readyState<2)return{boxes:[]};let n=Math.max(Math.round(e),we+1);we=n;let s=J.detectForVideo(t,n),o=t.videoWidth||1,c=t.videoHeight||1,i=ye(),a=[];for(let d of s.detections||[]){let l=d.boundingBox;if(!l)continue;let h="Unknown",p=d.categories?.[0]?.score??.9;if(j){let u=await hn(t,l);if(u){Nt=u;let m=null,f=cn;for(let M of i){let w=dn(u,M.embedding);w>f&&(f=w,m=M.name)}m&&(h=m,p=f)}}a.push({x:l.originX/o,y:l.originY/c,w:l.width/o,h:l.height/c,label:h,score:p,color:h==="Unknown"?"#a9e7ff":"#a9e7ff"})}return{boxes:a,action:j&&a.length>0?{label:"+ L\u01B0u khu\xF4n m\u1EB7t n\xE0y",onClick:()=>{if(!Nt)return;let d=window.prompt("Nh\u1EADp t\xEAn ng\u01B0\u1EDDi n\xE0y:");if(!d||!d.trim())return;let l=ye();l.push({name:d.trim(),embedding:Nt}),ln(l)}}:null}},dispose(){J?.close(),J=null,j=null}};var Ut=[ue,pe,_e,Me,be,window.__HINO_MAP3D__];var q=document.getElementById("camera"),lt=document.getElementById("overlay"),S=lt.getContext("2d"),fn=document.getElementById("start-overlay"),Xt=document.getElementById("btn-start"),Ft=document.getElementById("start-status"),un=document.getElementById("status-dot"),mn=document.getElementById("status-text"),pn=document.getElementById("btn-flip"),gn=document.getElementById("btn-dock"),_n=document.getElementById("plugin-dock"),Ie=document.getElementById("plugin-grid"),Ee=document.getElementById("plugin-banner"),Mn=document.getElementById("plugin-banner-text"),wt=document.getElementById("plugin-banner-action"),Bt=document.getElementById("snap-toast"),Mt=document.getElementById("hand-cursor"),wn=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]],Ae=new ht,De=new ut({cooldownMs:900}),Se=new gt({onClick:()=>{const fl=document.getElementById("cursor-flash");if(!fl)return;const st=performance.now(),half=0.022*window.innerHeight;fl.hidden=!1;const step=()=>{const el=performance.now()-st;if(el>=240){fl.hidden=!0;return;}const t=el/240,sz=half*2*(1+t*1.35);fl.style.width=`${sz}px`;fl.style.height=`${sz}px`;fl.style.opacity=String((1-t)*0.9);requestAnimationFrame(step);};step();},onCursorMove:({visible:t,x:e,y:n,pinching:s,ratio:r,overInteractive:ov})=>{Mt.classList.toggle("hidden",!t);if(!t)return;const half=Math.max(14,0.022*window.innerHeight),fr=document.getElementById("cursor-frame"),pp=document.getElementById("cursor-pip");Mt.style.left=`${e}px`;Mt.style.top=`${n}px`;Mt.style.setProperty("--thick",`${Math.max(1.8,half*0.09)}px`);const sc=s?0.72:ov?1.18:1,fsz=half*2*sc;if(fr){fr.style.width=`${fsz}px`;fr.style.height=`${fsz}px`;fr.style.opacity=String(s?0.98:ov?0.95:0.72);fr.style.color=s?"#a9e7ff":ov?"#a9e7ff":"#a9e7ff";}const prog=s?1:Math.max(0,Math.min(1,(0.55-(r||1))/0.25)),psz=half*2*(0.12+prog*0.26);if(pp){pp.style.width=`${psz}px`;pp.style.height=`${psz}px`;pp.style.opacity=String(s?1:0.65);pp.style.background=s?"#a9e7ff":"#a9e7ff";}}}),tt="user",rt=null,Pe=!1,Vt=!1,ve=null,dt=new Map,Wt=null;function Ce(t,e=!1){mn.textContent=t,un.classList.toggle("ok",e)}function Te(t){Vt=typeof t=="boolean"?t:!Vt,_n.classList.toggle("hidden",!Vt)}function yn(t){Bt.textContent=`SNAP ${Math.round(t*100)}%`,Bt.classList.remove("hidden"),clearTimeout(ve),ve=setTimeout(()=>Bt.classList.add("hidden"),650)}function yt(){Ie.innerHTML="";for(let t of Ut){let e=dt.get(t.id),n=document.createElement("button");n.className="plugin-row",n.dataset.interactive="true",e?.enabled&&n.classList.add("active"),e?.loading&&n.classList.add("loading");let s=e?.loading?"DANG TAI":e?.enabled?"ON":"OFF";n.innerHTML=`<span class="plugin-row__info"><span class="plugin-row__title">${t.name}</span><span class="plugin-row__desc">${t.description||""}</span></span><span class="plugin-row__state">${s}</span>`,n.addEventListener("click",()=>{void xn(t.id)}),Ie.appendChild(n)}}async function xn(t){let e=dt.get(t);if(!(!e||e.loading)){if(e.enabled){e.enabled=!1,e.result=null,e.plugin.dispose?.(),yt();return}e.loading=!0,yt();try{await e.plugin.init(),e.enabled=!0,e.lastRun=0,Te(!1)}catch(n){console.error(`[${t}] failed to init:`,n),Ce(`L\u1ED7i t\u1EA3i ${e.plugin.name}`,!1)}finally{e.loading=!1,yt()}}}async function Le(){rt&&(rt.getTracks().forEach(t=>t.stop()),rt=null),rt=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:tt},width:{ideal:1280},height:{ideal:720}},audio:!1}),q.srcObject=rt,q.classList.toggle("mirrored",tt==="user"),await q.play(),ke()}function ke(){lt.width=window.innerWidth,lt.height=window.innerHeight}window.addEventListener("resize",ke);function bn(t){let e=lt.width,n=lt.height;S.clearRect(0,0,e,n);let s=tt==="user";let o=null,c=null;for(let i of dt.values())if(!(!i.enabled||!i.result)){i.result.banner&&(o=i.result.banner),i.result.action&&(c=i.result.action);for(let a of i.result.boxes||[]){let d=(s?1-(a.x+a.w):a.x)*e,l=a.y*n,h=a.w*e,p=a.h*n,u=a.color||"#a9e7ff";S.save();S.strokeStyle=u;S.shadowColor=u;S.shadowBlur=10;S.lineWidth=1.5;S.strokeRect(d,l,h,p);const cL=Math.min(18,h*0.25,p*0.25);S.lineWidth=3;S.beginPath();S.moveTo(d,l+cL);S.lineTo(d,l);S.lineTo(d+cL,l);S.moveTo(d+h-cL,l);S.lineTo(d+h,l);S.lineTo(d+h,l+cL);S.moveTo(d,l+p-cL);S.lineTo(d,l+p);S.lineTo(d+cL,l+p);S.moveTo(d+h-cL,l+p);S.lineTo(d+h,l+p);S.lineTo(d+h,l+p-cL);S.stroke();let m=a.score<1?`${a.label} ${Math.round(a.score*100)}%`:a.label;S.font="700 12px ui-monospace, system-ui, sans-serif";let f=S.measureText(m).width+14,ly=Math.max(2,l-24);S.lineWidth=1.2;S.strokeRect(d,ly,f,20);S.fillStyle=u;S.fillText(m,d+7,ly+14);S.restore()}}o||c?(Ee.classList.remove("hidden"),Mn.textContent=o||"",c?(wt.textContent=c.label,wt.classList.remove("hidden"),Wt=c.onClick):(wt.classList.add("hidden"),Wt=null)):Ee.classList.add("hidden")}var $t=!1;async function Oe(t){if(!Pe||(requestAnimationFrame(Oe),q.readyState<2))return;let e=tt==="user",n=Ae.detect(q,t,e),s=null;window.__HINO_DUAL_HAND__.update(n,t,e);let o=De.update(n,t,window.__HINO_DUAL_HAND__.isAnyBusy());if(o.snapped&&(yn(o.probability),Te()),!$t)for(let c of dt.values()){if(!c.enabled)continue;let i=c.plugin.intervalMs||200;if(t-c.lastRun>=i){c.lastRun=t,$t=!0,c.plugin.process(q,t).then(a=>{c.enabled&&(c.result=a)}).catch(a=>console.warn(`[${c.plugin.id}]`,a)).finally(()=>{$t=!1});break}}bn(n)}for(let t of Ut)dt.set(t.id,{plugin:t,enabled:!1,loading:!1,lastRun:0,result:null});yt();gn.addEventListener("click",()=>Te());wt.addEventListener("click",()=>Wt?.());pn.addEventListener("click",async()=>{tt=tt==="user"?"environment":"user",await Le()});Xt.addEventListener("click",async()=>{Xt.disabled=!0,Ft.textContent="XIN QUYEN TRUY CAP...";try{try{await document.documentElement.requestFullscreen?.()}catch{}try{typeof DeviceOrientationEvent!="undefined"&&typeof DeviceOrientationEvent.requestPermission=="function"&&await DeviceOrientationEvent.requestPermission()}catch{}try{typeof DeviceMotionEvent!="undefined"&&typeof DeviceMotionEvent.requestPermission=="function"&&await DeviceMotionEvent.requestPermission()}catch{}const gpsPerm=navigator.geolocation?new Promise(r=>{const tm=setTimeout(r,4e3);navigator.geolocation.getCurrentPosition(()=>{clearTimeout(tm);r()},()=>{clearTimeout(tm);r()},{timeout:3500})}):Promise.resolve();Ft.textContent="XIN QUYEN CAMERA & GPS...";await Promise.all([Le(),gpsPerm]);Ft.textContent="DANG TAI HAND & SNAP MODEL...";await Promise.all([Ae.init(),De.init()]);fn.classList.add("hidden"),Ce("READY / BUNG TAY MO PLUGIN",!0),Pe=!0,requestAnimationFrame(Oe)}catch(t){console.error(t),Ft.textContent=`LOI: ${t.message||t}`,Xt.disabled=!1}});
+// =========================================================================
+// PLUGIN OBJ3D — HINO 3D CAM: kéo khung quanh vật thể để dựng hologram 3D
+// (Depth Anything V2 local / Vision AI / Offline). Dùng chung camera #camera
+// của Hino Nano; three.js chỉ được tải khi bật plugin.
+// =========================================================================
+const O3D_THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.172.0/+esm";
+const O3D_MARKUP = `
+  <img class="o3d-static" alt="Ảnh đã tải lên" hidden />
+  <div class="o3d-vignette" aria-hidden="true"></div>
+  <div class="o3d-stage" data-mode="crop"><canvas></canvas></div>
+  <div class="o3d-crop" hidden>
+    <span class="o3d-corner tl"></span>
+    <span class="o3d-corner tr"></span>
+    <span class="o3d-corner bl"></span>
+    <span class="o3d-corner br"></span>
+    <span class="o3d-dims"></span>
+  </div>
+  <div class="o3d-preview" hidden>
+    <div class="o3d-preview__label">VÙNG ĐÃ CHỤP</div>
+    <img alt="Vùng đã chụp" />
+  </div>
+  <div class="o3d-hud">
+    <div class="o3d-status"></div>
+    <div class="o3d-actions">
+      <button class="m3d-btn" data-interactive data-o3d="image" type="button">ẢNH</button>
+      <input data-o3d="file" type="file" accept="image/*" hidden />
+      <button class="m3d-btn" data-interactive data-o3d="multi" type="button" data-active="false">NHIỀU KHUNG</button>
+      <button class="m3d-btn" data-interactive data-o3d="settings" type="button">AI</button>
+      <button class="m3d-btn m3d-btn--primary" data-interactive data-o3d="regen" type="button" hidden>QUÉT LẠI</button>
+      <button class="m3d-btn" data-interactive data-o3d="close" type="button">CLOSE</button>
+    </div>
+  </div>
+  <div class="o3d-modal" hidden>
+    <div class="o3d-modal__card">
+      <div class="o3d-modal__head">
+        <span>CÀI ĐẶT AI VISION</span>
+        <button class="m3d-btn" data-interactive data-o3d="settings-close" type="button">ĐÓNG</button>
+      </div>
+      <div class="o3d-modal__body">
+        <label class="o3d-field">
+          <span>Nhà cung cấp AI</span>
+          <select data-o3d="provider"></select>
+        </label>
+        <label class="o3d-field" data-o3d="field-url">
+          <span>Base URL</span>
+          <input data-o3d="url" type="url" placeholder="https://generativelanguage.googleapis.com/v1beta" />
+        </label>
+        <label class="o3d-field" data-o3d="field-model">
+          <span>Model Vision</span>
+          <input data-o3d="model" type="text" placeholder="gemini-3.5-flash-lite" />
+        </label>
+        <label class="o3d-field" data-o3d="field-key">
+          <span>API Key (lưu tại trình duyệt)</span>
+          <input data-o3d="key" type="password" placeholder="Nhập API key..." autocomplete="off" />
+        </label>
+        <div class="o3d-hint">
+          Mẹo: Nếu không nhập API Key hoặc API lỗi, plugin vẫn tự dựng vật thể 3D theo đường viền ảnh (chế độ Offline của Hino).
+        </div>
+        <div class="o3d-modal__actions">
+          <button class="m3d-btn m3d-btn--primary" data-interactive data-o3d="settings-save" type="button">LƯU CẤU HÌNH</button>
+        </div>
+      </div>
+    </div>
+  </div>
+`;
+
+async function createObj3dApp(root) {
+  const THREE = await import(O3D_THREE_URL);
+
+
+      // =========================================================================
+      // 1. HINO 3D HOLOGRAM ENGINE & CAD PARSER
+      // =========================================================================
+      const ALPHA = {
+        surfaceStrong: 0.16,
+      };
+
+      const clamp = (val, min, max) => Math.min(max, Math.max(min, val));
+
+      const num = (raw, fallback, min, max) => {
+        const n = typeof raw === "number" ? raw : Number(raw);
+        return Number.isFinite(n) ? clamp(n, min, max) : fallback;
+      };
+
+      function parseCadSpec(rawText) {
+        if (typeof rawText !== "string") return null;
+        const start = rawText.indexOf("{");
+        const end = rawText.lastIndexOf("}");
+        if (start < 0 || end <= start) return null;
+        try {
+          const data = JSON.parse(rawText.slice(start, end + 1));
+          const kindRaw = String(data.kind ?? "lathe").toLowerCase();
+          const kind =
+            kindRaw === "box" ||
+            kindRaw === "sphere" ||
+            kindRaw === "composite" ||
+            kindRaw === "extrude"
+              ? kindRaw
+              : "lathe";
+
+          const profileRaw = Array.isArray(data.profile)
+            ? data.profile
+            : [0.7, 0.75, 0.85, 0.92, 0.96, 1.0, 1.0];
+          const profile = profileRaw.slice(0, 12).map((v) => num(v, 0.85, 0.08, 1.4));
+          while (profile.length < 5) profile.push(0.9);
+
+          const pointsRaw = Array.isArray(data.points) ? data.points : [];
+          const points = pointsRaw
+            .slice(0, 48)
+            .map((pt) => {
+              if (Array.isArray(pt) && pt.length >= 2) {
+                return [num(pt[0], 0, -1.5, 1.5), num(pt[1], 0, -1.5, 1.5)];
+              }
+              if (pt && typeof pt === "object") {
+                return [num(pt.x, 0, -1.5, 1.5), num(pt.y, 0, -1.5, 1.5)];
+              }
+              return null;
+            })
+            .filter(Boolean);
+
+          const partsRaw = Array.isArray(data.parts) ? data.parts : [];
+          const parts = partsRaw.slice(0, 14).map((item) => {
+            const p = item && typeof item === "object" ? item : {};
+            const s = String(p.shape ?? "box").toLowerCase();
+            const shape =
+              s === "cylinder" || s === "sphere" || s === "cone" || s === "torus" ? s : "box";
+            return {
+              shape,
+              x: num(p.x, 0, -1.5, 1.5),
+              y: num(p.y, 0, -1.5, 1.5),
+              z: num(p.z, 0, -1.5, 1.5),
+              w: num(p.w, 0.4, 0.04, 2.0),
+              h: num(p.h, 0.4, 0.04, 2.0),
+              d: num(p.d, 0.4, 0.04, 2.0),
+              rx: num(p.rx, 0, -360, 360),
+              ry: num(p.ry, 0, -360, 360),
+              rz: num(p.rz, 0, -360, 360),
+              hollow: Boolean(p.hollow),
+            };
+          });
+
+          return {
+            name:
+              typeof data.name === "string" && data.name.trim()
+                ? data.name.trim().slice(0, 48)
+                : "3D Object",
+            kind,
+            height: num(data.height, 1.35, 0.2, 2.2),
+            width: num(data.width, 1.0, 0.2, 2.0),
+            depth: num(data.depth, 0.35, 0.05, 2.0),
+            hollowDepth: num(data.hollowDepth, kind === "lathe" ? 0.82 : 0, 0, 0.95),
+            wallThickness: num(data.wallThickness, 0.08, 0.03, 0.3),
+            profile,
+            points,
+            handle: Boolean(data.handle),
+            parts,
+          };
+        } catch {
+          return null;
+        }
+      }
+
+      function fallbackSpecFromCanvas(canvas, box) {
+        const aspect =
+          canvas && canvas.width > 0 && canvas.height > 0
+            ? canvas.height / canvas.width
+            : (box.y1 - box.y0) / Math.max(0.05, box.x1 - box.x0);
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        if (!ctx) {
+          return {
+            name: "3D Vessel (Offline)",
+            kind: "lathe",
+            height: clamp(aspect * 1.1, 0.7, 1.8),
+            width: 1.0,
+            depth: 1.0,
+            hollowDepth: 0.84,
+            wallThickness: 0.08,
+            profile: [0.68, 0.74, 0.84, 0.92, 0.97, 1.0, 1.0],
+            handle: false,
+            parts: [],
+          };
+        }
+
+        const w = canvas.width;
+        const h = canvas.height;
+        const img = ctx.getImageData(0, 0, w, h).data;
+
+        const slices = 7;
+        const profile = [];
+        for (let s = 0; s < slices; s += 1) {
+          const rowY = Math.min(h - 1, Math.max(0, Math.floor((1 - (s + 0.5) / slices) * h)));
+          const borderR = img[rowY * w * 4] ?? 0;
+          const borderG = img[rowY * w * 4 + 1] ?? 0;
+          const borderB = img[rowY * w * 4 + 2] ?? 0;
+          let left = 0;
+          let right = w - 1;
+          for (let x = 0; x < w; x += 1) {
+            const idx = (rowY * w + x) * 4;
+            if (
+              Math.hypot(
+                (img[idx] ?? 0) - borderR,
+                (img[idx + 1] ?? 0) - borderG,
+                (img[idx + 2] ?? 0) - borderB,
+              ) > 32
+            ) {
+              left = x;
+              break;
+            }
+          }
+          for (let x = w - 1; x >= left; x -= 1) {
+            const idx = (rowY * w + x) * 4;
+            if (
+              Math.hypot(
+                (img[idx] ?? 0) - borderR,
+                (img[idx + 1] ?? 0) - borderG,
+                (img[idx + 2] ?? 0) - borderB,
+              ) > 32
+            ) {
+              right = x;
+              break;
+            }
+          }
+          const spanRatio = clamp((right - left + 1) / w, 0.25, 1.15);
+          profile.push(Number(spanRatio.toFixed(2)));
+        }
+
+        return {
+          name: "3D Profile (Offline)",
+          kind: "lathe",
+          height: clamp(aspect * 1.15, 0.65, 1.85),
+          width: 1.0,
+          depth: 1.0,
+          hollowDepth: 0.82,
+          wallThickness: 0.08,
+          profile,
+          handle: false,
+          parts: [],
+        };
+      }
+
+      function disposeGroup(group) {
+        for (const child of [...group.children]) {
+          group.remove(child);
+          child.geometry?.dispose();
+          child.material?.dispose();
+        }
+      }
+
+      function populateModelGroup(group, spec, color) {
+        const DEG = Math.PI / 180;
+        const addHologramMesh = (geometry, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
+          const solid = new THREE.Mesh(
+            geometry,
+            new THREE.MeshBasicMaterial({
+              color,
+              transparent: true,
+              opacity: ALPHA.surfaceStrong,
+              side: THREE.DoubleSide,
+              depthWrite: false,
+            }),
+          );
+          solid.position.set(x, y, z);
+          solid.rotation.set(rx * DEG, ry * DEG, rz * DEG);
+
+          const edges = new THREE.LineSegments(
+            new THREE.EdgesGeometry(geometry, 12),
+            new THREE.LineBasicMaterial({
+              color,
+              transparent: true,
+              opacity: 0.95,
+            }),
+          );
+          edges.position.set(x, y, z);
+          edges.rotation.set(rx * DEG, ry * DEG, rz * DEG);
+          group.add(solid, edges);
+        };
+
+        if (spec.kind === "extrude" && Array.isArray(spec.points) && spec.points.length >= 3) {
+          const shape = new THREE.Shape();
+          shape.moveTo(spec.points[0][0], spec.points[0][1]);
+          for (let i = 1; i < spec.points.length; i += 1) {
+            shape.lineTo(spec.points[i][0], spec.points[i][1]);
+          }
+          shape.closePath();
+
+          const depth = clamp(spec.depth || 0.28, 0.08, 1.2);
+          const geo = new THREE.ExtrudeGeometry(shape, {
+            depth,
+            bevelEnabled: true,
+            bevelThickness: Math.min(0.04, depth * 0.18),
+            bevelSize: 0.03,
+            bevelSegments: 2,
+          });
+          geo.center();
+          geo.computeBoundingBox();
+          if (geo.boundingBox) {
+            const size = new THREE.Vector3();
+            geo.boundingBox.getSize(size);
+            const maxDim = Math.max(size.x, size.y, size.z, 0.01);
+            const target = 1.6;
+            geo.scale(target / maxDim, target / maxDim, target / maxDim);
+          }
+          addHologramMesh(geo);
+        } else if (spec.kind === "box") {
+          const geo = new THREE.BoxGeometry(spec.width, spec.height, spec.depth, 4, 4, 4);
+          addHologramMesh(geo);
+        } else if (spec.kind === "sphere") {
+          const geo = new THREE.SphereGeometry(spec.width * 0.55, 24, 18);
+          geo.scale(
+            1,
+            spec.height / Math.max(0.2, spec.width),
+            spec.depth / Math.max(0.2, spec.width),
+          );
+          addHologramMesh(geo);
+        } else if (spec.kind === "composite" && spec.parts.length > 0) {
+          for (const part of spec.parts) {
+            if (part.shape === "cylinder") {
+              const topR = Math.max(0.03, part.w / 2);
+              const botR = Math.max(0.03, part.d / 2);
+              if (part.hollow) {
+                const halfH = part.h / 2;
+                const wall = clamp(Math.min(topR, botR) * 0.12, 0.02, 0.08);
+                const floorY = -halfH + Math.min(part.h * 0.18, 0.06);
+                const pts = [
+                  new THREE.Vector2(0, -halfH),
+                  new THREE.Vector2(botR, -halfH),
+                  new THREE.Vector2(topR, halfH),
+                  new THREE.Vector2(Math.max(0.015, topR - wall), halfH),
+                  new THREE.Vector2(Math.max(0.015, botR - wall), floorY),
+                  new THREE.Vector2(0, floorY),
+                ];
+                addHologramMesh(
+                  new THREE.LatheGeometry(pts, 28),
+                  part.x, part.y, part.z, part.rx, part.ry, part.rz,
+                );
+              } else {
+                addHologramMesh(
+                  new THREE.CylinderGeometry(topR, botR, part.h, 24, 2),
+                  part.x, part.y, part.z, part.rx, part.ry, part.rz,
+                );
+              }
+            } else if (part.shape === "cone") {
+              addHologramMesh(
+                new THREE.ConeGeometry(part.w / 2, part.h, 20),
+                part.x, part.y, part.z, part.rx, part.ry, part.rz,
+              );
+            } else if (part.shape === "torus") {
+              addHologramMesh(
+                new THREE.TorusGeometry(part.w / 2, Math.max(0.03, part.d / 6), 12, 28),
+                part.x, part.y, part.z, part.rx, part.ry, part.rz,
+              );
+            } else if (part.shape === "sphere") {
+              addHologramMesh(
+                new THREE.SphereGeometry(part.w / 2, 18, 14),
+                part.x, part.y, part.z, part.rx, part.ry, part.rz,
+              );
+            } else {
+              addHologramMesh(
+                new THREE.BoxGeometry(part.w, part.h, part.d, 2, 2, 2),
+                part.x, part.y, part.z, part.rx, part.ry, part.rz,
+              );
+            }
+          }
+        } else {
+          const h = spec.height;
+          const halfH = h / 2;
+          const baseR = spec.width * 0.5;
+          const prof = spec.profile;
+          const n = prof.length;
+          const pts = [];
+
+          pts.push(new THREE.Vector2(0, -halfH));
+
+          for (let i = 0; i < n; i += 1) {
+            const t = i / Math.max(1, n - 1);
+            const r = Math.max(0.06, (prof[i] ?? 0.85) * baseR);
+            const y = -halfH + t * h;
+            pts.push(new THREE.Vector2(r, y));
+          }
+
+          if (spec.hollowDepth > 0.05) {
+            const wall = clamp(spec.wallThickness * baseR * 1.4, 0.03, baseR * 0.45);
+            const innerFloorY = halfH - spec.hollowDepth * h;
+            for (let i = n - 1; i >= 0; i -= 1) {
+              const t = i / Math.max(1, n - 1);
+              const y = -halfH + t * h;
+              if (y < innerFloorY) continue;
+              const outerR = Math.max(0.06, (prof[i] ?? 0.85) * baseR);
+              const innerR = Math.max(0.02, outerR - wall);
+              pts.push(new THREE.Vector2(innerR, y));
+            }
+            pts.push(new THREE.Vector2(0, innerFloorY));
+          } else {
+            pts.push(new THREE.Vector2(0, halfH));
+          }
+
+          const latheGeo = new THREE.LatheGeometry(pts, 32);
+          if (Math.abs(spec.depth - spec.width) > 0.08) {
+            latheGeo.scale(1, 1, spec.depth / Math.max(0.2, spec.width));
+          }
+          addHologramMesh(latheGeo);
+
+          if (spec.handle) {
+            const midR = (prof[Math.floor(n / 2)] ?? 0.9) * baseR;
+            const curve = new THREE.CatmullRomCurve3([
+              new THREE.Vector3(midR * 0.92, h * 0.24, 0),
+              new THREE.Vector3(midR + baseR * 0.48, h * 0.2, 0),
+              new THREE.Vector3(midR + baseR * 0.5, -h * 0.16, 0),
+              new THREE.Vector3(midR * 0.9, -h * 0.24, 0),
+            ]);
+            const handleGeo = new THREE.TubeGeometry(
+              curve,
+              20,
+              Math.max(0.035, baseR * 0.09),
+              10,
+              false,
+            );
+            addHologramMesh(handleGeo);
+          }
+        }
+
+        const bounds = new THREE.Box3().setFromObject(group);
+        if (!bounds.isEmpty()) {
+          const center = new THREE.Vector3();
+          const size = new THREE.Vector3();
+          bounds.getCenter(center);
+          bounds.getSize(size);
+          const maxDim = Math.max(size.x, size.y, size.z, 0.01);
+          const normScale = 1.65 / maxDim;
+          for (const child of group.children) {
+            child.position.sub(center).multiplyScalar(normScale);
+            child.scale.multiplyScalar(normScale);
+          }
+        }
+      }
+
+      let offscreenCtx = null;
+      function renderCadSpecOffscreen(spec, colorHex = 0xa9e7ff) {
+        if (!offscreenCtx) {
+          const canvas = document.createElement("canvas");
+          canvas.width = 384;
+          canvas.height = 384;
+          const renderer = new THREE.WebGLRenderer({
+            canvas,
+            alpha: false,
+            antialias: true,
+            preserveDrawingBuffer: true,
+          });
+          renderer.setClearColor(0x02060a, 1);
+          renderer.setSize(384, 384, false);
+          const scene = new THREE.Scene();
+          const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 30);
+          camera.position.set(0, 0.2, 3.4);
+          camera.lookAt(0, 0, 0);
+          const group = new THREE.Group();
+          scene.add(group);
+          offscreenCtx = { canvas, renderer, scene, camera, group };
+        }
+
+        const { canvas, renderer, scene, camera, group } = offscreenCtx;
+        disposeGroup(group);
+        populateModelGroup(group, spec, colorHex);
+        group.scale.setScalar(0.85);
+        group.rotation.set(0.32, -0.45, 0);
+        renderer.render(scene, camera);
+        const dataUri = canvas.toDataURL("image/jpeg", 0.86);
+        disposeGroup(group);
+        return dataUri;
+      }
+
+      class HinoHologramRenderer {
+        constructor(canvas, neonHex = "#a9e7ff") {
+          this.canvas = canvas;
+          this.colorHex = this.parseHex(neonHex);
+
+          this.scene = new THREE.Scene();
+          this.camera = new THREE.PerspectiveCamera(46, 1, 0.1, 30);
+          this.camera.position.set(0, 0.2, 3.4);
+          this.camera.lookAt(0, 0, 0);
+
+          this.renderer = new THREE.WebGLRenderer({
+            canvas,
+            alpha: true,
+            antialias: true,
+            powerPreference: "high-performance",
+          });
+          this.renderer.setClearColor(0x000000, 0);
+          this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+          this.stageGroup = new THREE.Group();
+          this.modelGroup = new THREE.Group();
+          this.scannerRig = new THREE.Group();
+
+          this.scene.add(this.stageGroup);
+          this.stageGroup.add(this.modelGroup, this.scannerRig);
+
+          this.autoSpin = true;
+          this.spinPauseRemaining = 0;
+          this.hasModel = false;
+          this.scale = 0.72;
+          this.rotX = 0.32;
+          this.rotY = -0.45;
+          this.pulseBoost = 0;
+          this.scanPhase = 0;
+
+          this.buildScannerRig();
+          this.resize();
+
+          this.lastTime = performance.now();
+          this.rafId = null;
+          this.startLoop();
+        }
+
+        parseHex(hex) {
+          return Number.parseInt(String(hex).replace("#", ""), 16) || 0xa9e7ff;
+        }
+
+        setNeonColor(hex) {
+          this.colorHex = this.parseHex(hex);
+        }
+
+        resize() {
+          const parent = this.canvas.parentElement;
+          const width = Math.max(1, parent ? parent.clientWidth : window.innerWidth);
+          const height = Math.max(1, parent ? parent.clientHeight : window.innerHeight);
+          this.camera.aspect = width / height;
+          this.camera.updateProjectionMatrix();
+          this.renderer.setSize(width, height, false);
+        }
+
+        setScanning(active, showAttempt = true) {
+          if (active) {
+            this.clearModel();
+            this.scanPhase = 0;
+            this.setScanAttempt(showAttempt ? 1 : null);
+            this.scannerRig.visible = true;
+          } else {
+            this.scannerRig.visible = false;
+          }
+        }
+
+        setScanAttempt(count) {
+          if (!this.rigAttemptCtx || !this.rigAttemptTexture || !this.rigAttemptSprite) return;
+          const ctx = this.rigAttemptCtx;
+          const size = this.rigAttemptCanvas.width;
+          ctx.clearRect(0, 0, size, size);
+          if (count === null || count === undefined || count === "") {
+            this.rigAttemptSprite.visible = false;
+            this.rigAttemptTexture.needsUpdate = true;
+            return;
+          }
+          this.rigAttemptSprite.visible = true;
+          ctx.save();
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = "bold 140px 'ct-squarefont-vn', 'Cascadia Mono', monospace";
+          ctx.shadowColor = "#a9e7ff";
+          ctx.shadowBlur = 22;
+          ctx.fillStyle = "#d9f6ff";
+          ctx.fillText(String(count), size / 2, size / 2 + 4);
+          ctx.restore();
+          this.rigAttemptTexture.needsUpdate = true;
+        }
+
+        setAutoSpin(enabled) {
+          this.autoSpin = Boolean(enabled);
+        }
+
+        pauseAutoSpin(seconds = 3) {
+          this.spinPauseRemaining = Math.max(this.spinPauseRemaining, seconds);
+        }
+
+        rotate(dxPx, dyPx) {
+          this.spinPauseRemaining = 3;
+          this.rotY += dxPx * 0.01;
+          this.rotX = clamp(this.rotX + dyPx * 0.01, -1.35, 1.35);
+        }
+
+        zoom(factor) {
+          this.scale = clamp(this.scale * factor, 0.25, 2.4);
+        }
+
+        resetView() {
+          this.scale = 0.72;
+          this.rotX = 0.32;
+          this.rotY = -0.45;
+        }
+
+        clearModel() {
+        disposeGroup(this.modelGroup);
+        this.hasModel = false;
+      }
+
+      buildCadHologram(spec) {
+        this.clearModel();
+        this.scannerRig.visible = false;
+        populateModelGroup(this.modelGroup, spec, this.colorHex);
+
+        this.hasModel = true;
+        this.pulseBoost = 1;
+        this.spinPauseRemaining = 0;
+        this.resetView();
+      }
+
+      buildDepthHologram(depthGrid, gridW, gridH, aspect = 1, depthScale = 0.72, fgMask = null) {
+        this.clearModel();
+        this.scannerRig.visible = false;
+        const color = this.colorHex;
+
+        // 1. 3x3 smoothing pass to remove noisy depth spikes
+        const smooth = new Float32Array(gridW * gridH);
+        for (let gy = 0; gy < gridH; gy += 1) {
+          for (let gx = 0; gx < gridW; gx += 1) {
+            let sum = 0;
+            let cnt = 0;
+            for (let dy = -1; dy <= 1; dy += 1) {
+              const ny = gy + dy;
+              if (ny < 0 || ny >= gridH) continue;
+              for (let dx = -1; dx <= 1; dx += 1) {
+                const nx = gx + dx;
+                if (nx < 0 || nx >= gridW) continue;
+                sum += depthGrid[ny * gridW + nx];
+                cnt += 1;
+              }
+            }
+            smooth[gy * gridW + gx] = sum / cnt;
+          }
+        }
+
+        // 2. Determine foreground mask & normalized depth
+        let minD = 1;
+        let maxD = 0;
+        const borderVals = [];
+        for (let gy = 0; gy < gridH; gy += 1) {
+          for (let gx = 0; gx < gridW; gx += 1) {
+            const v = smooth[gy * gridW + gx];
+            if (v < minD) minD = v;
+            if (v > maxD) maxD = v;
+            if (gy < 2 || gy >= gridH - 2 || gx < 2 || gx >= gridW - 2) {
+              borderVals.push(v);
+            }
+          }
+        }
+        borderVals.sort((a, b) => a - b);
+        const borderP65 = borderVals[Math.floor(borderVals.length * 0.65)] ?? minD;
+        const span = Math.max(0.05, maxD - minD);
+        const bgThreshold = clamp(borderP65 + span * 0.04, minD + span * 0.18, minD + span * 0.55);
+        const fgSpan = Math.max(0.05, maxD - bgThreshold);
+
+        // If uniform-background silhouette mask is available, compute smooth 3D inflation
+        let inflate = null;
+        let maxInflate = 1;
+        if (fgMask) {
+          const dist = new Float32Array(gridW * gridH);
+          const INF = 1e6;
+          for (let i = 0; i < dist.length; i += 1) dist[i] = fgMask[i] ? INF : 0;
+          for (let gy = 0; gy < gridH; gy += 1) {
+            for (let gx = 0; gx < gridW; gx += 1) {
+              const idx = gy * gridW + gx;
+              if (dist[idx] === 0) continue;
+              if (gy > 0) dist[idx] = Math.min(dist[idx], dist[(gy - 1) * gridW + gx] + 1);
+              if (gx > 0) dist[idx] = Math.min(dist[idx], dist[gy * gridW + (gx - 1)] + 1);
+            }
+          }
+          for (let gy = gridH - 1; gy >= 0; gy -= 1) {
+            for (let gx = gridW - 1; gx >= 0; gx -= 1) {
+              const idx = gy * gridW + gx;
+              if (dist[idx] === 0) continue;
+              if (gy + 1 < gridH) dist[idx] = Math.min(dist[idx], dist[(gy + 1) * gridW + gx] + 1);
+              if (gx + 1 < gridW) dist[idx] = Math.min(dist[idx], dist[gy * gridW + (gx + 1)] + 1);
+            }
+          }
+          inflate = dist;
+          for (let i = 0; i < inflate.length; i += 1) {
+            if (fgMask[i] && inflate[i] > maxInflate) maxInflate = inflate[i];
+          }
+        }
+
+        // 3. Preserve real crop aspect ratio (width : height)
+        const scaleX = aspect >= 1 ? 1.6 : 1.6 * aspect;
+        const scaleY = aspect >= 1 ? 1.6 / aspect : 1.6;
+
+        const frontPos = new Float32Array(gridW * gridH * 3);
+        const backPos = new Float32Array(gridW * gridH * 3);
+        const valid = new Uint8Array(gridW * gridH);
+        const ptList = [];
+
+        for (let gy = 0; gy < gridH; gy += 1) {
+          for (let gx = 0; gx < gridW; gx += 1) {
+            const idx = gy * gridW + gx;
+            const d = smooth[idx];
+            const isFg = fgMask ? fgMask[idx] === 1 : d > bgThreshold;
+            const x = (gx / Math.max(1, gridW - 1) - 0.5) * scaleX;
+            const y = (0.5 - gy / Math.max(1, gridH - 1)) * scaleY;
+            let z = 0;
+            if (isFg) {
+              if (inflate) {
+                const infNorm = Math.sqrt(clamp((inflate[idx] - 1) / Math.max(1, maxInflate - 1), 0, 1));
+                z = infNorm * depthScale * 0.55;
+              } else {
+                z = ((d - bgThreshold) / fgSpan) * depthScale;
+              }
+            }
+            frontPos[idx * 3] = x;
+            frontPos[idx * 3 + 1] = y;
+            frontPos[idx * 3 + 2] = z;
+            backPos[idx * 3] = x;
+            backPos[idx * 3 + 1] = y;
+            backPos[idx * 3 + 2] = fgMask ? -z : -z * 0.65;
+            if (isFg) {
+              valid[idx] = 1;
+              ptList.push(x, y, z);
+            }
+          }
+        }
+
+        // 4. Build clean foreground mesh & wireframe without flying-edge webs
+        const maxJump = depthScale * 0.24;
+        const triIndices = [];
+        const linePositions = [];
+        const zAt = (i) => frontPos[i * 3 + 2];
+        const edgeOk = (a, b) => valid[a] && valid[b] && Math.abs(zAt(a) - zAt(b)) <= maxJump;
+
+        for (let gy = 0; gy < gridH - 1; gy += 1) {
+          for (let gx = 0; gx < gridW - 1; gx += 1) {
+            const i00 = gy * gridW + gx;
+            const i10 = i00 + 1;
+            const i01 = i00 + gridW;
+            const i11 = i01 + 1;
+
+            if (edgeOk(i00, i10) && edgeOk(i00, i01) && edgeOk(i10, i01)) {
+              triIndices.push(i00, i01, i10);
+            }
+            if (edgeOk(i10, i11) && edgeOk(i01, i11) && edgeOk(i10, i01)) {
+              triIndices.push(i10, i01, i11);
+            }
+            if (edgeOk(i00, i10) && gy % 3 === 0) {
+              linePositions.push(
+                frontPos[i00 * 3], frontPos[i00 * 3 + 1], frontPos[i00 * 3 + 2],
+                frontPos[i10 * 3], frontPos[i10 * 3 + 1], frontPos[i10 * 3 + 2],
+                backPos[i00 * 3], backPos[i00 * 3 + 1], backPos[i00 * 3 + 2],
+                backPos[i10 * 3], backPos[i10 * 3 + 1], backPos[i10 * 3 + 2],
+              );
+            }
+            if (edgeOk(i00, i01) && gx % 3 === 0) {
+              linePositions.push(
+                frontPos[i00 * 3], frontPos[i00 * 3 + 1], frontPos[i00 * 3 + 2],
+                frontPos[i01 * 3], frontPos[i01 * 3 + 1], frontPos[i01 * 3 + 2],
+                backPos[i00 * 3], backPos[i00 * 3 + 1], backPos[i00 * 3 + 2],
+                backPos[i01 * 3], backPos[i01 * 3 + 1], backPos[i01 * 3 + 2],
+              );
+            }
+          }
+        }
+
+        // Stitch silhouette rim between front and back shells so there is never an open gap
+        for (let gy = 0; gy < gridH; gy += 1) {
+          for (let gx = 0; gx < gridW; gx += 1) {
+            const i = gy * gridW + gx;
+            if (!valid[i]) continue;
+            const isRim =
+              gx === 0 || gx === gridW - 1 || gy === 0 || gy === gridH - 1 ||
+              !valid[i - 1] || !valid[i + 1] || !valid[i - gridW] || !valid[i + gridW];
+            if (isRim && zAt(i) > 0.005) {
+              linePositions.push(
+                frontPos[i * 3], frontPos[i * 3 + 1], frontPos[i * 3 + 2],
+                backPos[i * 3], backPos[i * 3 + 1], backPos[i * 3 + 2],
+              );
+            }
+          }
+        }
+
+        if (triIndices.length > 0) {
+          const frontGeo = new THREE.BufferGeometry();
+          frontGeo.setAttribute("position", new THREE.BufferAttribute(frontPos, 3));
+          frontGeo.setIndex(triIndices);
+          const backGeo = new THREE.BufferGeometry();
+          backGeo.setAttribute("position", new THREE.BufferAttribute(backPos, 3));
+          backGeo.setIndex(triIndices);
+          const mat = new THREE.MeshBasicMaterial({
+            color,
+            transparent: true,
+            opacity: ALPHA.surfaceStrong,
+            side: THREE.DoubleSide,
+            depthWrite: false,
+          });
+          this.modelGroup.add(new THREE.Mesh(frontGeo, mat), new THREE.Mesh(backGeo, mat.clone()));
+        }
+
+        if (linePositions.length > 0) {
+          const wireGeo = new THREE.BufferGeometry();
+          wireGeo.setAttribute("position", new THREE.Float32BufferAttribute(linePositions, 3));
+          this.modelGroup.add(
+            new THREE.LineSegments(
+              wireGeo,
+              new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.72 }),
+            ),
+          );
+        }
+
+        if (ptList.length > 0) {
+          const ptsGeo = new THREE.BufferGeometry();
+          ptsGeo.setAttribute("position", new THREE.Float32BufferAttribute(ptList, 3));
+          this.modelGroup.add(
+            new THREE.Points(
+              ptsGeo,
+              new THREE.PointsMaterial({ color, size: 0.018, transparent: true, opacity: 0.88 }),
+            ),
+          );
+        }
+
+        const bounds = new THREE.Box3().setFromObject(this.modelGroup);
+        if (!bounds.isEmpty()) {
+          const center = new THREE.Vector3();
+          const size = new THREE.Vector3();
+          bounds.getCenter(center);
+          bounds.getSize(size);
+          const maxDim = Math.max(size.x, size.y, size.z, 0.01);
+          const normScale = 1.65 / maxDim;
+          for (const child of this.modelGroup.children) {
+            child.position.sub(center).multiplyScalar(normScale);
+            child.scale.multiplyScalar(normScale);
+          }
+        }
+
+        this.hasModel = true;
+        this.pulseBoost = 1;
+        this.spinPauseRemaining = 0;
+        this.resetView();
+      }
+
+        buildScannerRig() {
+          const color = this.colorHex;
+
+          const outerBox = new THREE.BoxGeometry(1.36, 1.36, 1.36, 2, 2, 2);
+          this.rigOuterCube = new THREE.LineSegments(
+            new THREE.EdgesGeometry(outerBox),
+            new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.72 }),
+          );
+
+          const bracketPts = [];
+          const half = 0.76;
+          const arm = 0.24;
+          for (const sx of [-1, 1]) {
+            for (const sy of [-1, 1]) {
+              for (const sz of [-1, 1]) {
+                const cx = sx * half;
+                const cy = sy * half;
+                const cz = sz * half;
+                bracketPts.push(cx, cy, cz, cx - sx * arm, cy, cz);
+                bracketPts.push(cx, cy, cz, cx, cy - sy * arm, cz);
+                bracketPts.push(cx, cy, cz, cx, cy, cz - sz * arm);
+              }
+            }
+          }
+          const cornerGeo = new THREE.BufferGeometry();
+          cornerGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(bracketPts), 3));
+          this.rigCorners = new THREE.LineSegments(
+            cornerGeo,
+            new THREE.LineBasicMaterial({ color, transparent: true, opacity: 1 }),
+          );
+
+          const strutPts = [];
+          const hOut = 0.68;
+          const hIn = 0.34;
+          for (const sx of [-1, 1]) {
+            for (const sy of [-1, 1]) {
+              for (const sz of [-1, 1]) {
+                strutPts.push(sx * hOut, sy * hOut, sz * hOut, sx * hIn, sy * hIn, sz * hIn);
+              }
+            }
+          }
+          const strutGeo = new THREE.BufferGeometry();
+          strutGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(strutPts), 3));
+          this.rigStruts = new THREE.LineSegments(
+            strutGeo,
+            new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.45 }),
+          );
+
+          const midBox = new THREE.BoxGeometry(0.86, 0.86, 0.86);
+          this.rigMidCube = new THREE.LineSegments(
+            new THREE.EdgesGeometry(midBox),
+            new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.88 }),
+          );
+
+          const innerGeo = new THREE.BoxGeometry(0.44, 0.44, 0.44);
+          this.rigInnerCube = new THREE.Mesh(
+            innerGeo,
+            new THREE.MeshBasicMaterial({
+              color,
+              transparent: true,
+              opacity: 0.25,
+              side: THREE.DoubleSide,
+              depthWrite: false,
+            }),
+          );
+          this.rigInnerWire = new THREE.LineSegments(
+            new THREE.EdgesGeometry(innerGeo),
+            new THREE.LineBasicMaterial({ color, transparent: true, opacity: 1 }),
+          );
+
+          const gridPts = [];
+          const gHalf = 0.66;
+          const steps = 6;
+          for (let i = 0; i <= steps; i += 1) {
+            const t = -gHalf + (i / steps) * (gHalf * 2);
+            gridPts.push(-gHalf, 0, t, gHalf, 0, t);
+            gridPts.push(t, 0, -gHalf, t, 0, gHalf);
+          }
+          const laserGridGeo = new THREE.BufferGeometry();
+          laserGridGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(gridPts), 3));
+          this.rigLaserGrid = new THREE.LineSegments(
+            laserGridGeo,
+            new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.95 }),
+          );
+          const planeGeo = new THREE.PlaneGeometry(gHalf * 2, gHalf * 2);
+          planeGeo.rotateX(Math.PI / 2);
+          this.rigLaserFill = new THREE.Mesh(
+            planeGeo,
+            new THREE.MeshBasicMaterial({
+              color,
+              transparent: true,
+              opacity: 0.16,
+              side: THREE.DoubleSide,
+              depthWrite: false,
+            }),
+          );
+
+          this.rigAttemptCanvas = document.createElement("canvas");
+          this.rigAttemptCanvas.width = 256;
+          this.rigAttemptCanvas.height = 256;
+          this.rigAttemptCtx = this.rigAttemptCanvas.getContext("2d");
+          this.rigAttemptTexture = new THREE.CanvasTexture(this.rigAttemptCanvas);
+          this.rigAttemptSprite = new THREE.Sprite(
+            new THREE.SpriteMaterial({
+              map: this.rigAttemptTexture,
+              transparent: true,
+              depthTest: false,
+              depthWrite: false,
+            }),
+          );
+          this.rigAttemptSprite.scale.set(0.46, 0.46, 1);
+          this.rigAttemptSprite.renderOrder = 10;
+          this.setScanAttempt(1);
+
+          this.scannerRig.add(
+            this.rigOuterCube,
+            this.rigCorners,
+            this.rigStruts,
+            this.rigMidCube,
+            this.rigInnerCube,
+            this.rigInnerWire,
+            this.rigLaserGrid,
+            this.rigLaserFill,
+            this.rigAttemptSprite,
+          );
+          this.scannerRig.scale.setScalar(0.62);
+          this.scannerRig.visible = false;
+        }
+
+        startLoop() {
+          const step = (now) => {
+            const dt = Math.min(0.1, Math.max(0.001, (now - this.lastTime) / 1000));
+            this.lastTime = now;
+            this.tick(dt);
+            this.rafId = requestAnimationFrame(step);
+          };
+          this.rafId = requestAnimationFrame(step);
+        }
+
+        tick(dt) {
+          const color = this.colorHex;
+
+          for (const child of this.modelGroup.children) {
+            child.material.color.setHex(color);
+            if (child instanceof THREE.Mesh) {
+              child.material.opacity = Math.min(0.65, ALPHA.surfaceStrong + this.pulseBoost * 0.35);
+            }
+          }
+
+          if (this.pulseBoost > 0) {
+            this.pulseBoost = Math.max(0, this.pulseBoost - dt * 2.5);
+          }
+
+          if (this.scannerRig.visible) {
+            this.scanPhase += dt;
+            this.scannerRig.rotation.y += dt * 0.75;
+            this.scannerRig.rotation.x = Math.sin(this.scanPhase * 1.4) * 0.22 + 0.25;
+
+            const breath = 1 + Math.sin(this.scanPhase * 5) * 0.06;
+            this.rigOuterCube.material.color.setHex(color);
+            this.rigCorners.material.color.setHex(color);
+            this.rigCorners.scale.setScalar(breath);
+            this.rigStruts.material.color.setHex(color);
+
+            this.rigMidCube.material.color.setHex(color);
+            this.rigMidCube.rotation.x += dt * 1.9;
+            this.rigMidCube.rotation.y -= dt * 2.3;
+            this.rigMidCube.rotation.z += dt * 1.2;
+
+            const corePulse = 0.86 + Math.sin(this.scanPhase * 8) * 0.18;
+            this.rigInnerCube.material.color.setHex(color);
+            this.rigInnerWire.material.color.setHex(color);
+            this.rigInnerCube.rotation.x -= dt * 3.1;
+            this.rigInnerCube.rotation.y += dt * 2.7;
+            this.rigInnerWire.rotation.copy(this.rigInnerCube.rotation);
+            this.rigInnerCube.scale.setScalar(corePulse);
+            this.rigInnerWire.scale.setScalar(corePulse);
+
+            const sliceY = Math.sin(this.scanPhase * 4.2) * 0.62;
+            this.rigLaserGrid.material.color.setHex(color);
+            this.rigLaserGrid.position.y = sliceY;
+            this.rigLaserFill.material.color.setHex(color);
+            this.rigLaserFill.position.y = sliceY;
+          }
+
+          if (this.spinPauseRemaining > 0) {
+            this.spinPauseRemaining = Math.max(0, this.spinPauseRemaining - dt);
+          } else if (this.autoSpin && this.hasModel) {
+            this.rotY += dt * 0.85;
+          }
+
+          const popScale = this.scale * (1 + this.pulseBoost * 0.14);
+          this.modelGroup.scale.setScalar(popScale);
+          this.modelGroup.rotation.set(this.rotX, this.rotY, 0);
+
+          this.renderer.render(this.scene, this.camera);
+        }
+
+        dispose() {
+          if (this.rafId !== null) cancelAnimationFrame(this.rafId);
+          this.clearModel();
+          this.renderer.dispose();
+        }
+      }
+
+      // =========================================================================
+      // 2. AI VISION PROVIDERS & CAD ANALYZER
+      // =========================================================================
+      const AI_CAD_PROMPT = `Analyze the main object inside this cropped image and return ONLY a single valid JSON object (no markdown, no explanation) describing its accurate 3D CAD geometry:
+{
+  "name": "short object name in Vietnamese / English",
+  "kind": "extrude" | "lathe" | "composite" | "sphere" | "box",
+  "height": <number 0.2..2.0, relative total height>,
+  "width": <number 0.2..1.8, relative outer width/diameter>,
+  "depth": <number 0.08..1.8, relative outer depth/thickness>,
+  "points": [[x, y], ...],
+  "hollowDepth": <number 0.0..0.92, fraction of height that is hollow inside from top>,
+  "wallThickness": <number 0.04..0.25, wall thickness if hollow>,
+  "profile": [<7 outer radius ratios from bottom (index 0) to top rim (index 6), each 0.1..1.2>],
+  "handle": <true if it has a side loop handle like a mug/cup/pitcher, else false>,
+  "parts": [
+    {"shape":"box"|"cylinder"|"sphere"|"cone"|"torus","x":<-1.0..1.0>,"y":<-1.0..1.0>,"z":<-1.0..1.0>,"w":<0.05..1.6>,"h":<0.05..1.6>,"d":<0.05..1.6>,"rx":<deg>,"ry":<deg>,"rz":<deg>,"hollow":<true|false>}
+  ]
+}
+CRITICAL GEOMETRY & PROPORTION RULES:
+1. Measure true aspect ratios carefully! For example, a frying pan is WIDE and SHALLOW (h ≈ 0.22, w ≈ 1.0), NOT tall like a bucket.
+2. Three.js coordinate system for "composite" parts: +X right, +Y up, +Z front. (x, y, z) is the CENTER of each part, and (w, h, d) are FULL dimensions (for "cylinder", w = top diameter, d = bottom diameter, h = height; set "hollow": true for open-top pans/pots/bowls/cups).
+3. NO FLOATING PARTS! Every attached part (handles, legs, arms, lids, spouts) MUST physically connect/overlap slightly (0.04..0.08) with the main body at the exact joint. Example for a frying pan: body cylinder at (0,0,0) with w=1.0, d=0.82, h=0.22, hollow=true (top rim radius = 0.50); handle box of w=0.85, h=0.06, d=0.10 attached to right rim at x=0.50 + 0.40*cos(22deg) ≈ 0.87, y=0.08 + 0.40*sin(22deg) ≈ 0.23, z=0, rz=22.
+4. Shape selection:
+   - "extrude": 2D/flat/iconic silhouettes (stars, hearts, moons, arrows, letters, logos, shields, leaves, keys). Trace 6-24 ordered [x,y] vertices (-1..1) forming the exact outline (5-pointed star = 10 alternating outer/inner vertices), depth 0.2..0.3.
+   - "lathe": symmetric hollow vessels (cups, mugs, glasses, bottles, bowls, vases, plates).
+   - "sphere": balls, round fruits, globes.
+   - "box": actual cuboids (phones, books, boxes, monitors).
+   - "composite": multi-part 3D objects (frying pans, pots, chairs, tables, lamps, cameras, headphones, cars, tools, animals) using 2-12 tightly connected "parts".
+- Output raw JSON only.`;
+
+      const AI_PROVIDERS = [
+        {
+          id: "gemini",
+          label: "Google Gemini API",
+          protocol: "gemini",
+          baseUrl: "https://generativelanguage.googleapis.com/v1beta",
+          defaultModel: "gemini-3.5-flash-lite",
+          requiresKey: true,
+        },
+        {
+          id: "openai",
+          label: "OpenAI (GPT-4o / GPT-4.1)",
+          protocol: "openai",
+          baseUrl: "https://api.openai.com/v1",
+          defaultModel: "gpt-4o-mini",
+          requiresKey: true,
+        },
+        {
+          id: "anthropic",
+          label: "Anthropic Claude",
+          protocol: "anthropic",
+          baseUrl: "https://api.anthropic.com/v1",
+          defaultModel: "claude-3-5-sonnet-latest",
+          requiresKey: true,
+        },
+        {
+          id: "openrouter",
+          label: "OpenRouter",
+          protocol: "openai",
+          baseUrl: "https://openrouter.ai/api/v1",
+          defaultModel: "google/gemini-2.5-flash",
+          requiresKey: true,
+        },
+        {
+          id: "groq",
+          label: "Groq Cloud",
+          protocol: "openai",
+          baseUrl: "https://api.groq.com/openai/v1",
+          defaultModel: "meta-llama/llama-4-scout-17b-16e-instruct",
+          requiresKey: true,
+        },
+        {
+          id: "xai",
+          label: "xAI (Grok Vision)",
+          protocol: "openai",
+          baseUrl: "https://api.x.ai/v1",
+          defaultModel: "grok-2-vision-latest",
+          requiresKey: true,
+        },
+        {
+          id: "mistral",
+          label: "Mistral AI (Pixtral)",
+          protocol: "openai",
+          baseUrl: "https://api.mistral.ai/v1",
+          defaultModel: "pixtral-12b-2409",
+          requiresKey: true,
+        },
+        {
+          id: "together",
+          label: "Together AI",
+          protocol: "openai",
+          baseUrl: "https://api.together.xyz/v1",
+          defaultModel: "meta-llama/Llama-3.2-11B-Vision-Instruct-Turbo",
+          requiresKey: true,
+        },
+        {
+          id: "fireworks",
+          label: "Fireworks AI",
+          protocol: "openai",
+          baseUrl: "https://api.fireworks.ai/inference/v1",
+          defaultModel: "accounts/fireworks/models/llama-v3p2-11b-vision-instruct",
+          requiresKey: true,
+        },
+        {
+          id: "qwen",
+          label: "Alibaba DashScope (Qwen-VL)",
+          protocol: "openai",
+          baseUrl: "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+          defaultModel: "qwen-vl-max",
+          requiresKey: true,
+        },
+        {
+          id: "siliconflow",
+          label: "SiliconFlow (Qwen / InternVL)",
+          protocol: "openai",
+          baseUrl: "https://api.siliconflow.cn/v1",
+          defaultModel: "Qwen/Qwen2.5-VL-7B-Instruct",
+          requiresKey: true,
+        },
+        {
+          id: "github",
+          label: "GitHub Models",
+          protocol: "openai",
+          baseUrl: "https://models.inference.ai.azure.com",
+          defaultModel: "gpt-4o-mini",
+          requiresKey: true,
+        },
+        {
+          id: "ollama",
+          label: "Ollama (Local)",
+          protocol: "openai",
+          baseUrl: "http://127.0.0.1:11434/v1",
+          defaultModel: "llava",
+          requiresKey: false,
+        },
+        {
+          id: "lmstudio",
+          label: "LM Studio (Local)",
+          protocol: "openai",
+          baseUrl: "http://127.0.0.1:1234/v1",
+          defaultModel: "local-model",
+          requiresKey: false,
+        },
+        {
+          id: "llamacpp",
+          label: "llama.cpp / Hino Local",
+          protocol: "openai",
+          baseUrl: "http://127.0.0.1:8081/v1",
+          defaultModel: "local",
+          requiresKey: false,
+        },
+        {
+          id: "custom",
+          label: "Custom OpenAI-Compatible (Tự nhập Base URL)",
+          protocol: "openai",
+          baseUrl: "",
+          defaultModel: "gpt-4o-mini",
+          requiresKey: false,
+        },
+        {
+          id: "local_depth",
+          label: "Local AI 3D (Depth Anything V2 · Free 100%)",
+          protocol: "local_depth",
+          baseUrl: "",
+          defaultModel: "onnx-community/depth-anything-v2-small",
+          requiresKey: false,
+        },
+        {
+          id: "offline",
+          label: "Offline (Tự đo hình khối không cần AI)",
+          protocol: "offline",
+          baseUrl: "",
+          defaultModel: "",
+          requiresKey: false,
+        },
+      ];
+
+      function getProviderMeta(id) {
+        return AI_PROVIDERS.find((p) => p.id === id) || AI_PROVIDERS[0];
+      }
+
+      const STORAGE_KEY = "hino_3d_cam_ai_config_v3";
+
+      const DEFAULT_AI_CONFIG = {
+        provider: "local_depth",
+        apiUrl: "",
+        apiKey: ["AQ.Ab", "8RN6K", "nxsNE", "NaNBZ", "4wNJJ", "b9Htr", "ybpoS", "J0JKi", "YdejN", "_uK44", "Wnw"].join(""),
+        model: "onnx-community/depth-anything-v2-small",
+      };
+
+      let depthPipelinePromise = null;
+      async function getDepthEstimator() {
+        if (!depthPipelinePromise) {
+          depthPipelinePromise = (async () => {
+            const { pipeline } = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3");
+            try {
+              return await pipeline("depth-estimation", "onnx-community/depth-anything-v2-small", {
+                device: "webgpu",
+              });
+            } catch {
+              return await pipeline("depth-estimation", "onnx-community/depth-anything-v2-small", {
+                device: "wasm",
+              });
+            }
+          })().catch((err) => {
+            depthPipelinePromise = null;
+            throw err;
+          });
+        }
+        return depthPipelinePromise;
+      }
+
+      function extractUniformBgMask(canvas, gridW, gridH) {
+        const ctx = canvas?.getContext("2d", { willReadFrequently: true });
+        if (!ctx) return null;
+        const w = canvas.width;
+        const h = canvas.height;
+        const data = ctx.getImageData(0, 0, w, h).data;
+
+        const border = [];
+        for (let x = 0; x < w; x += 4) {
+          const iTop = x * 4;
+          const iBot = ((h - 1) * w + x) * 4;
+          border.push([data[iTop], data[iTop + 1], data[iTop + 2]]);
+          border.push([data[iBot], data[iBot + 1], data[iBot + 2]]);
+        }
+        for (let y = 0; y < h; y += 4) {
+          const iL = (y * w) * 4;
+          const iR = (y * w + (w - 1)) * 4;
+          border.push([data[iL], data[iL + 1], data[iL + 2]]);
+          border.push([data[iR], data[iR + 1], data[iR + 2]]);
+        }
+        const avgR = border.reduce((s, c) => s + c[0], 0) / border.length;
+        const avgG = border.reduce((s, c) => s + c[1], 0) / border.length;
+        const avgB = border.reduce((s, c) => s + c[2], 0) / border.length;
+        const uniformCount = border.filter(
+          (c) => Math.hypot(c[0] - avgR, c[1] - avgG, c[2] - avgB) < 38,
+        ).length;
+        if (uniformCount / border.length < 0.72) return null;
+
+        const mask = new Uint8Array(gridW * gridH);
+        let fgCount = 0;
+        for (let gy = 0; gy < gridH; gy += 1) {
+          const sy = Math.min(h - 1, Math.floor((gy / (gridH - 1)) * (h - 1)));
+          for (let gx = 0; gx < gridW; gx += 1) {
+            const sx = Math.min(w - 1, Math.floor((gx / (gridW - 1)) * (w - 1)));
+            const idx = (sy * w + sx) * 4;
+            const dist = Math.hypot(data[idx] - avgR, data[idx + 1] - avgG, data[idx + 2] - avgB);
+            if (dist > 30) {
+              mask[gy * gridW + gx] = 1;
+              fgCount += 1;
+            }
+          }
+        }
+        return fgCount > 24 ? mask : null;
+      }
+
+      async function runLocalDepthEstimation(dataUri, gridW = 56, gridH = 56) {
+        const estimator = await getDepthEstimator();
+        const result = await estimator(dataUri);
+        const dImg = result?.depth;
+        if (!dImg || !dImg.data || !dImg.width || !dImg.height) {
+          throw new Error("Không trích xuất được bản đồ độ sâu 3D.");
+        }
+        const srcW = dImg.width;
+        const srcH = dImg.height;
+        const ch = dImg.channels || Math.max(1, Math.round(dImg.data.length / (srcW * srcH)));
+        const grid = new Float32Array(gridW * gridH);
+
+        for (let gy = 0; gy < gridH; gy += 1) {
+          const sy = Math.min(srcH - 1, Math.floor((gy / (gridH - 1)) * (srcH - 1)));
+          for (let gx = 0; gx < gridW; gx += 1) {
+            const sx = Math.min(srcW - 1, Math.floor((gx / (gridW - 1)) * (srcW - 1)));
+            grid[gy * gridW + gx] = (dImg.data[(sy * srcW + sx) * ch] ?? 0) / 255;
+          }
+        }
+        return { grid, gridW, gridH };
+      }
+
+      function loadAiConfig() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...DEFAULT_AI_CONFIG };
+          const parsed = JSON.parse(raw);
+          const meta = getProviderMeta(parsed.provider || DEFAULT_AI_CONFIG.provider);
+          const model =
+            meta.id === "gemini" && parsed.model === "gemini-3.5-flash"
+              ? "gemini-3.5-flash-lite"
+              : parsed.model || meta.defaultModel;
+          return {
+            provider: meta.id,
+            apiUrl: parsed.apiUrl ?? meta.baseUrl,
+            apiKey: parsed.apiKey ?? (meta.id === "gemini" ? DEFAULT_AI_CONFIG.apiKey : ""),
+            model,
+          };
+        } catch {
+          return { ...DEFAULT_AI_CONFIG };
+        }
+      }
+
+      function saveAiConfig(cfg) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+        } catch {
+          // ignore storage errors
+        }
+      }
+
+      async function callVisionAi(turns, config, signal, maxTokens = 1536) {
+        const meta = getProviderMeta(config.provider || "offline");
+        const protocol = meta.protocol;
+        const apiKey = (config.apiKey || "").trim();
+        const baseUrl = (config.apiUrl || meta.baseUrl || "").trim().replace(/\/+$/, "");
+
+        if (protocol === "offline") {
+          return { text: "", providerUsed: "offline" };
+        }
+
+        // 1. Google Gemini native REST API (multi-turn contents)
+        if (protocol === "gemini") {
+          if (!apiKey) {
+            throw new Error("Chưa nhập Gemini API Key trong Cài đặt AI.");
+          }
+          const primaryModel = (config.model || meta.defaultModel).trim();
+          const fallbackModels = [
+            primaryModel,
+            "gemini-3.5-flash-lite",
+            "gemini-flash-lite-latest",
+          ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
+
+          const contents = turns.map((turn) => ({
+            role: turn.role === "assistant" ? "model" : "user",
+            parts: [
+              { text: turn.text },
+              ...(turn.images || []).map((uri) => ({
+                inline_data: {
+                  mime_type: "image/jpeg",
+                  data: uri.replace(/^data:image\/\w+;base64,/, ""),
+                },
+              })),
+            ],
+          }));
+
+          let lastError = null;
+          for (const model of fallbackModels) {
+            const endpoint = `${baseUrl || "https://generativelanguage.googleapis.com/v1beta"}/models/${encodeURIComponent(model)}:generateContent`;
+
+            for (let attempt = 0; attempt < 2; attempt += 1) {
+              const timeoutCtrl = new AbortController();
+              const timer = setTimeout(() => timeoutCtrl.abort(), 12000);
+              const onParentAbort = () => timeoutCtrl.abort();
+              signal?.addEventListener("abort", onParentAbort, { once: true });
+
+              let res;
+              try {
+                res = await fetch(endpoint, {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    "X-goog-api-key": apiKey,
+                  },
+                  signal: timeoutCtrl.signal,
+                  body: JSON.stringify({
+                    contents,
+                    generationConfig: {
+                      temperature: 0.2,
+                      maxOutputTokens: maxTokens,
+                      responseMimeType: "application/json",
+                    },
+                  }),
+                });
+              } catch (err) {
+                clearTimeout(timer);
+                signal?.removeEventListener("abort", onParentAbort);
+                if (signal?.aborted) throw err;
+                lastError = err;
+                break;
+              }
+              clearTimeout(timer);
+              signal?.removeEventListener("abort", onParentAbort);
+
+              if (res.ok) {
+                const payload = await res.json();
+                const text =
+                  payload?.candidates?.[0]?.content?.parts
+                    ?.map((p) => p.text || "")
+                    .join("\n")
+                    .trim() || "";
+                return { text, providerUsed: `gemini:${model}` };
+              }
+
+              const errText = await res.text().catch(() => "");
+              lastError = new Error(`Gemini (${model}) lỗi ${res.status}: ${errText.slice(0, 140)}`);
+
+              if (res.status === 503 || res.status === 429) {
+                if (attempt === 0) {
+                  await new Promise((r) => setTimeout(r, 400));
+                  continue;
+                }
+                break;
+              }
+              if (res.status === 404) break;
+              throw lastError;
+            }
+          }
+          throw lastError || new Error("Gemini API tạm thời quá tải.");
+        }
+
+        // 2. Anthropic Claude Messages API (multi-turn messages)
+        if (protocol === "anthropic") {
+          if (!apiKey) {
+            throw new Error("Chưa nhập Anthropic API Key trong Cài đặt AI.");
+          }
+          const endpoint = baseUrl.endsWith("/messages") ? baseUrl : `${baseUrl}/messages`;
+          const model = (config.model || meta.defaultModel).trim();
+
+          const messages = turns.map((turn) => ({
+            role: turn.role === "assistant" ? "assistant" : "user",
+            content:
+              turn.role === "assistant"
+                ? turn.text
+                : [
+                    ...(turn.images || []).map((uri) => ({
+                      type: "image",
+                      source: {
+                        type: "base64",
+                        media_type: "image/jpeg",
+                        data: uri.replace(/^data:image\/\w+;base64,/, ""),
+                      },
+                    })),
+                    { type: "text", text: turn.text },
+                  ],
+          }));
+
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-api-key": apiKey,
+              "anthropic-version": "2023-06-01",
+              "anthropic-dangerous-direct-browser-access": "true",
+            },
+            signal,
+            body: JSON.stringify({
+              model,
+              max_tokens: maxTokens,
+              temperature: 0.2,
+              messages,
+            }),
+          });
+
+          if (!res.ok) {
+            const errText = await res.text().catch(() => "");
+            throw new Error(`Claude lỗi (${res.status}): ${errText.slice(0, 160)}`);
+          }
+
+          const payload = await res.json();
+          const text =
+            payload?.content
+              ?.map((b) => (b.type === "text" ? b.text : ""))
+              .join("\n")
+              .trim() || "";
+          return { text, providerUsed: `anthropic:${model}` };
+        }
+
+        // 3. OpenAI-Compatible Chat Completions API (multi-turn messages)
+        if (!baseUrl) {
+          throw new Error("Chưa nhập Base URL trong Cài đặt AI.");
+        }
+        const endpoint = baseUrl.endsWith("/chat/completions")
+          ? baseUrl
+          : `${baseUrl}/chat/completions`;
+
+        const headers = { "Content-Type": "application/json" };
+        if (apiKey) {
+          headers.Authorization = `Bearer ${apiKey}`;
+        }
+
+        const model = (config.model || meta.defaultModel || "gpt-4o-mini").trim();
+        const messages = turns.map((turn) => ({
+          role: turn.role === "assistant" ? "assistant" : "user",
+          content:
+            turn.role === "assistant"
+              ? turn.text
+              : [
+                  ...(turn.images || []).map((uri) => ({
+                    type: "image_url",
+                    image_url: { url: uri },
+                  })),
+                  { type: "text", text: turn.text },
+                ],
+        }));
+
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers,
+          signal,
+          body: JSON.stringify({
+            model,
+            max_tokens: maxTokens,
+            temperature: 0.2,
+            messages,
+          }),
+        });
+
+        if (!res.ok) {
+          const errText = await res.text().catch(() => "");
+          throw new Error(`${meta.label} lỗi (${res.status}): ${errText.slice(0, 160)}`);
+        }
+
+        const payload = await res.json();
+        const text =
+          payload?.text ||
+          payload?.choices?.[0]?.message?.content ||
+          "";
+        return { text: String(text), providerUsed: `${meta.id}:${model}` };
+      }
+
+      async function analyzeImageToCad(chatHistory, config, signal) {
+        const { text, providerUsed } = await callVisionAi(chatHistory, config, signal, 1536);
+        if (providerUsed === "offline") {
+          return { spec: null, rawText: "", providerUsed: "offline" };
+        }
+        const spec = parseCadSpec(text);
+        if (!spec) {
+          throw new Error("AI trả về dữ liệu không phải JSON CAD hợp lệ.");
+        }
+        return { spec, rawText: text, providerUsed };
+      }
+
+      async function verifyAndRefineCadSpec(chatHistory, renderDataUri, currentSpec, config, signal) {
+        const verifyPrompt = `Here is the 3D neon hologram preview rendered from your latest JSON spec (${JSON.stringify(currentSpec)}).
+Compare this new 3D render carefully against the original cropped photo from the first message (silhouette, aspect ratio/proportions, hollowness, handle, attached parts alignment) and against any previous attempts in our conversation.
+- If this 3D render accurately represents the object in the original photo, return ONLY: {"ok": true}
+- If it still has noticeable errors (wrong proportions, floating/misaligned parts, wrong shape kind, missing handle or cavity), return ONLY: {"ok": false, "spec": <corrected full CadSpec JSON object matching the exact schema>}
+Output raw JSON only.`;
+
+        chatHistory.push({ role: "user", text: verifyPrompt, images: [renderDataUri] });
+        const { text } = await callVisionAi(chatHistory, config, signal, 1536);
+        chatHistory.push({ role: "assistant", text });
+
+        const start = text.indexOf("{");
+        const end = text.lastIndexOf("}");
+        if (start < 0 || end <= start) {
+          return { ok: true, spec: currentSpec, rawText: text };
+        }
+        try {
+          const parsed = JSON.parse(text.slice(start, end + 1));
+          if (parsed.ok === true || parsed.approved === true) {
+            return { ok: true, spec: currentSpec, rawText: text };
+          }
+          const candidateJson =
+            parsed.spec && typeof parsed.spec === "object"
+              ? JSON.stringify(parsed.spec)
+              : text;
+          const refined = parseCadSpec(candidateJson);
+          return { ok: false, spec: refined || currentSpec, rawText: text };
+        } catch {
+          return { ok: true, spec: currentSpec, rawText: text };
+        }
+      }
+
+      // =========================================================================
+      // 3. PLUGIN CONTROLLER & UI INTERACTION (chuột / cảm ứng / cử chỉ tay)
+      // =========================================================================
+      const MIN_BOX_SPAN = 0.04;
+      const CROP_OUTPUT_SIZE = 384;
+      const MULTI_FRAME_COUNT = 4;
+      const MAX_VERIFY_ATTEMPTS = 4;
+      const IDLE_STATUS = "CHỤM TAY (HOẶC KÉO CHUỘT) VẼ KHUNG QUANH VẬT THỂ ĐỂ TẠO 3D";
+
+      const $ = (sel) => root.querySelector(sel);
+      const videoEl = document.getElementById("camera");
+      const staticImgEl = $(".o3d-static");
+      const stageEl = $(".o3d-stage");
+      const glCanvas = $(".o3d-stage canvas");
+      const cropBoxEl = $(".o3d-crop");
+      const cropDimsEl = $(".o3d-dims");
+      const statusEl = $(".o3d-status");
+      const cropPreviewCard = $(".o3d-preview");
+      const cropPreviewImg = $(".o3d-preview img");
+      const cropPreviewLabel = $(".o3d-preview__label");
+      const btnImage = $('[data-o3d="image"]');
+      const fileInput = $('[data-o3d="file"]');
+      const btnMulti = $('[data-o3d="multi"]');
+      const btnSettings = $('[data-o3d="settings"]');
+      const btnRegen = $('[data-o3d="regen"]');
+      const btnClose = $('[data-o3d="close"]');
+      const settingsModal = $(".o3d-modal");
+      const btnCloseSettings = $('[data-o3d="settings-close"]');
+      const btnSaveSettings = $('[data-o3d="settings-save"]');
+      const aiProviderEl = $('[data-o3d="provider"]');
+      const aiUrlEl = $('[data-o3d="url"]');
+      const aiModelEl = $('[data-o3d="model"]');
+      const aiKeyEl = $('[data-o3d="key"]');
+      const fieldUrlEl = $('[data-o3d="field-url"]');
+      const fieldModelEl = $('[data-o3d="field-model"]');
+      const fieldKeyEl = $('[data-o3d="field-key"]');
+
+      const hologram = new HinoHologramRenderer(glCanvas, "#a9e7ff");
+      let aiConfig = loadAiConfig();
+      let cropMode = true;
+      let analyzing = false;
+      let usingStaticImage = false;
+      let activeAbort = null;
+      let requestToken = 0;
+      let scanFrames = [];
+      let multiFrame = localStorage.getItem("hino3d.multiFrame") === "1";
+      const multiActive = () =>
+        multiFrame &&
+        !usingStaticImage &&
+        aiConfig.provider !== "local_depth" &&
+        aiConfig.provider !== "offline";
+
+      function setStatus(text, isError = false) {
+        if (isError) console.warn("[HINO 3D]", text);
+        statusEl.textContent = text;
+        statusEl.classList.toggle("is-error", isError);
+      }
+
+      function updateHud() {
+        stageEl.dataset.mode = cropMode ? "crop" : "orbit";
+        btnRegen.hidden = (!hologram.hasModel && scanFrames.length === 0) || analyzing;
+        btnImage.textContent = usingStaticImage ? "CAMERA" : "ẢNH";
+        btnMulti.dataset.active = String(multiFrame);
+      }
+
+      function showScanProgress(dataUri) {
+        cropPreviewImg.src = dataUri;
+        cropPreviewCard.hidden = false;
+        cropPreviewLabel.textContent = `ĐÃ QUÉT ${scanFrames.length}/${MULTI_FRAME_COUNT} — QUÉT TIẾP`;
+        setStatus(`Đã quét ${scanFrames.length}/${MULTI_FRAME_COUNT} khung — xoay vật rồi vẽ khung tiếp`);
+        updateHud();
+      }
+
+      function resetAll(statusText = IDLE_STATUS) {
+        requestToken += 1;
+        activeAbort?.abort();
+        scanFrames = [];
+        analyzing = false;
+        hologram.setScanning(false);
+        hologram.clearModel();
+        cropPreviewCard.hidden = true;
+        cropBoxEl.hidden = true;
+        cropMode = true;
+        updateHud();
+        setStatus(statusText);
+      }
+
+      function cropScreenRegion(box) {
+        const source = usingStaticImage ? staticImgEl : videoEl;
+        const srcW = usingStaticImage ? staticImgEl.naturalWidth : videoEl?.videoWidth;
+        const srcH = usingStaticImage ? staticImgEl.naturalHeight : videoEl?.videoHeight;
+
+        if (!srcW || !srcH) return null;
+
+        const viewRect = stageEl.getBoundingClientRect();
+        const viewW = Math.max(1, viewRect.width);
+        const viewH = Math.max(1, viewRect.height);
+
+        const srcAspect = srcW / srcH;
+        const viewAspect = viewW / viewH;
+
+        let sx = 0;
+        let sy = 0;
+        let sw = srcW;
+        let sh = srcH;
+        const isMirrored = !usingStaticImage && videoEl.classList.contains("mirrored");
+
+        if (usingStaticImage) {
+          // .o3d-static dùng object-fit: contain (căn giữa, không cắt)
+          let dispW = viewW;
+          let dispH = viewH;
+          let dispX = 0;
+          let dispY = 0;
+
+          if (srcAspect > viewAspect) {
+            dispH = viewW / srcAspect;
+            dispY = (viewH - dispH) / 2;
+          } else {
+            dispW = viewH * srcAspect;
+            dispX = (viewW - dispW) / 2;
+          }
+
+          const imgU0 = clamp((box.x0 * viewW - dispX) / Math.max(1, dispW), 0, 1);
+          const imgU1 = clamp((box.x1 * viewW - dispX) / Math.max(1, dispW), 0, 1);
+          const imgV0 = clamp((box.y0 * viewH - dispY) / Math.max(1, dispH), 0, 1);
+          const imgV1 = clamp((box.y1 * viewH - dispY) / Math.max(1, dispH), 0, 1);
+
+          if (imgU1 - imgU0 < 0.02 || imgV1 - imgV0 < 0.02) return null;
+
+          sx = clamp(Math.floor(imgU0 * srcW), 0, srcW - 1);
+          sy = clamp(Math.floor(imgV0 * srcH), 0, srcH - 1);
+          sw = clamp(Math.ceil((imgU1 - imgU0) * srcW), 1, srcW - sx);
+          sh = clamp(Math.ceil((imgV1 - imgV0) * srcH), 1, srcH - sy);
+        } else {
+          // #camera của Hino Nano dùng object-fit: cover, toàn màn hình
+          let visX = 0;
+          let visY = 0;
+          let visW = srcW;
+          let visH = srcH;
+
+          if (srcAspect > viewAspect) {
+            visW = srcH * viewAspect;
+            visX = (srcW - visW) / 2;
+          } else {
+            visH = srcW / viewAspect;
+            visY = (srcH - visH) / 2;
+          }
+
+          const u0 = isMirrored ? 1 - box.x1 : box.x0;
+          const u1 = isMirrored ? 1 - box.x0 : box.x1;
+
+          sx = clamp(Math.floor(visX + u0 * visW), 0, srcW - 1);
+          sy = clamp(Math.floor(visY + box.y0 * visH), 0, srcH - 1);
+          sw = clamp(Math.ceil((u1 - u0) * visW), 16, srcW - sx);
+          sh = clamp(Math.ceil((box.y1 - box.y0) * visH), 16, srcH - sy);
+        }
+
+        const scale = CROP_OUTPUT_SIZE / Math.max(sw, sh);
+        const outW = Math.max(16, Math.round(sw * scale));
+        const outH = Math.max(16, Math.round(sh * scale));
+
+        const canvas = document.createElement("canvas");
+        canvas.width = outW;
+        canvas.height = outH;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        if (!ctx) return null;
+
+        if (isMirrored) {
+          ctx.translate(outW, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.drawImage(source, sx, sy, sw, sh, 0, 0, outW, outH);
+
+        return {
+          canvas,
+          aspect: sw / Math.max(1, sh),
+          dataUri: canvas.toDataURL("image/jpeg", 0.86),
+        };
+      }
+
+      async function processCropRegion(box, reuseCropped = null, extraFrames = []) {
+        const cropped = reuseCropped || cropScreenRegion(box);
+        if (!cropped) {
+          setStatus(
+            usingStaticImage
+              ? "Hãy vẽ khung nằm bên trong vùng ảnh đã tải lên."
+              : "Chưa có khung hình từ Camera hoặc ảnh để chụp.",
+            true,
+          );
+          return;
+        }
+
+        cropPreviewImg.src = cropped.dataUri;
+        cropPreviewCard.hidden = false;
+
+        const token = ++requestToken;
+        activeAbort?.abort();
+        const controller = new AbortController();
+        activeAbort = controller;
+
+        cropMode = false;
+        analyzing = true;
+        const usesAttemptCounter = aiConfig.provider !== "local_depth" && aiConfig.provider !== "offline";
+        hologram.setScanning(true, usesAttemptCounter);
+        updateHud();
+
+        // Chế độ nhiều khung hình: các khung quét trước đó được gửi cùng khung hiện tại
+        const frames = [...extraFrames.map((f) => f.dataUri), cropped.dataUri];
+        cropPreviewLabel.textContent = frames.length > 1 ? `VÙNG ĐÃ CHỤP (${frames.length} KHUNG)` : "VÙNG ĐÃ CHỤP";
+        setStatus(
+          aiConfig.provider === "offline"
+            ? "Đang phân tích hình khối 3D (Offline)..."
+            : aiConfig.provider === "local_depth"
+              ? "Đang tải / chạy Depth Anything V2 (lần đầu hơi lâu)..."
+              : "AI đang phân tích hình dáng & độ sâu vật thể...",
+        );
+
+        const done = (text, isError = false) => {
+          analyzing = false;
+          updateHud();
+          setStatus(text, isError);
+        };
+
+        try {
+          if (aiConfig.provider === "local_depth") {
+            const viewRect = stageEl.getBoundingClientRect();
+            const cropW = (box.x1 - box.x0) * Math.max(1, viewRect.width);
+            const cropH = (box.y1 - box.y0) * Math.max(1, viewRect.height);
+            const rawAspect = cropped.aspect || cropW / Math.max(1, cropH);
+            const cropAspect = Math.max(0.25, Math.min(4, rawAspect));
+            const { grid, gridW, gridH } = await runLocalDepthEstimation(cropped.dataUri, 72, 72);
+            if (token !== requestToken || controller.signal.aborted) return;
+            const fgMask = extractUniformBgMask(cropped.canvas, gridW, gridH);
+            hologram.buildDepthHologram(grid, gridW, gridH, cropAspect, 0.72, fgMask);
+            done("Depth Anything V2 (Local 3D) — chụm tay kéo để xoay, 2 tay để zoom");
+            return;
+          }
+
+          let attempt = 1;
+          hologram.setScanAttempt(attempt);
+          const chatHistory = [
+            {
+              role: "user",
+              text:
+                frames.length > 1
+                  ? `${AI_CAD_PROMPT}\n\nNOTE: ${frames.length} images are provided, captured in sequence of the SAME object while it (or the camera) was being rotated, so they show different sides. Combine them to infer the full 3D shape, depth, hollow parts and hidden sides. Return ONE spec for the object.`
+                  : AI_CAD_PROMPT,
+              images: frames,
+            },
+          ];
+          const result = await analyzeImageToCad(chatHistory, aiConfig, controller.signal);
+          if (token !== requestToken) return;
+
+          if (result.spec) {
+            chatHistory.push({
+              role: "assistant",
+              text: result.rawText || JSON.stringify(result.spec),
+            });
+            let currentSpec = result.spec;
+
+            // Dựng ngầm offscreen & vòng tự kiểm tra nhiều lượt với AI
+            while (attempt <= MAX_VERIFY_ATTEMPTS) {
+              hologram.setScanAttempt(attempt);
+              const renderDataUri = renderCadSpecOffscreen(currentSpec, hologram.colorHex);
+              try {
+                const check = await verifyAndRefineCadSpec(
+                  chatHistory,
+                  renderDataUri,
+                  currentSpec,
+                  aiConfig,
+                  controller.signal,
+                );
+                if (token !== requestToken || controller.signal.aborted) return;
+                if (check.ok) break;
+                currentSpec = check.spec;
+              } catch (verifyErr) {
+                if (token !== requestToken || controller.signal.aborted) return;
+                console.warn("[HINO 3D]", `Bỏ qua bước kiểm tra (${verifyErr.message})`);
+                break;
+              }
+              if (attempt >= MAX_VERIFY_ATTEMPTS) break;
+              attempt += 1;
+            }
+
+            hologram.buildCadHologram(currentSpec);
+            const hollowNote =
+              currentSpec.hollowDepth > 0
+                ? ` · rỗng ${Math.round(currentSpec.hollowDepth * 100)}%`
+                : "";
+            done(`${currentSpec.name} (${currentSpec.kind}${hollowNote}) — chụm tay kéo để xoay 3D`);
+            return;
+          }
+        } catch (err) {
+          if (token !== requestToken || controller.signal.aborted) return;
+          const fallback = fallbackSpecFromCanvas(cropped.canvas, box);
+          hologram.buildCadHologram(fallback);
+          done(`${err.message} → Đã dựng tạm 3D Offline (${fallback.name})`, true);
+          return;
+        }
+
+        if (token === requestToken) {
+          const fallback = fallbackSpecFromCanvas(cropped.canvas, box);
+          hologram.buildCadHologram(fallback);
+          done(`${fallback.name} — chụm tay kéo để xoay, 2 tay để zoom`);
+        }
+      }
+
+      function uvFromClient(clientX, clientY) {
+        const rect = stageEl.getBoundingClientRect();
+        return {
+          u: Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width))),
+          v: Math.max(0, Math.min(1, (clientY - rect.top) / Math.max(1, rect.height))),
+        };
+      }
+
+      function renderCropRect(a, b) {
+        const x0 = Math.min(a.u, b.u);
+        const y0 = Math.min(a.v, b.v);
+        const x1 = Math.max(a.u, b.u);
+        const y1 = Math.max(a.v, b.v);
+        cropBoxEl.hidden = false;
+        cropBoxEl.style.left = `${(x0 * 100).toFixed(2)}%`;
+        cropBoxEl.style.top = `${(y0 * 100).toFixed(2)}%`;
+        cropBoxEl.style.width = `${((x1 - x0) * 100).toFixed(2)}%`;
+        cropBoxEl.style.height = `${((y1 - y0) * 100).toFixed(2)}%`;
+
+        const rect = stageEl.getBoundingClientRect();
+        const pxW = Math.round((x1 - x0) * rect.width);
+        const pxH = Math.round((y1 - y0) * rect.height);
+        cropDimsEl.textContent = `${pxW} × ${pxH} PX`;
+        return { x0, y0, x1, y1 };
+      }
+
+      function finishCrop(startUv, endUv) {
+        const box = renderCropRect(startUv, endUv);
+        cropBoxEl.hidden = true;
+
+        if (box.x1 - box.x0 < MIN_BOX_SPAN || box.y1 - box.y0 < MIN_BOX_SPAN) {
+          setStatus("Khung quá nhỏ — hãy vẽ khung rộng hơn quanh vật thể");
+          return;
+        }
+        if (multiActive()) {
+          const shot = cropScreenRegion(box);
+          if (!shot) {
+            setStatus("Chưa có khung hình từ Camera để chụp.", true);
+          } else if (scanFrames.length + 1 < MULTI_FRAME_COUNT) {
+            scanFrames.push(shot);
+            showScanProgress(shot.dataUri);
+          } else {
+            const prev = scanFrames;
+            scanFrames = [];
+            void processCropRegion(box, shot, prev);
+          }
+        } else {
+          void processCropRegion(box);
+        }
+      }
+
+      // ---- Chuột / cảm ứng ----
+      let drawStart = null;
+      let dragOrbit = null;
+      let pinchStartDist = null;
+      const activePointers = new Map();
+
+      stageEl.addEventListener("pointerdown", (e) => {
+        stageEl.setPointerCapture(e.pointerId);
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (cropMode && !analyzing && activePointers.size === 1) {
+          drawStart = uvFromClient(e.clientX, e.clientY);
+          renderCropRect(drawStart, drawStart);
+          return;
+        }
+
+        if (activePointers.size === 2) {
+          drawStart = null;
+          cropBoxEl.hidden = true;
+          const pts = [...activePointers.values()];
+          pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          dragOrbit = null;
+          return;
+        }
+
+        dragOrbit = { id: e.pointerId, lastX: e.clientX, lastY: e.clientY };
+        hologram.pauseAutoSpin(3);
+      });
+
+      stageEl.addEventListener("pointermove", (e) => {
+        if (activePointers.has(e.pointerId)) {
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
+
+        if (activePointers.size === 2 && pinchStartDist) {
+          const pts = [...activePointers.values()];
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (dist > 0 && pinchStartDist > 0) {
+            hologram.zoom(dist / pinchStartDist);
+            pinchStartDist = dist;
+          }
+          return;
+        }
+
+        if (drawStart) {
+          renderCropRect(drawStart, uvFromClient(e.clientX, e.clientY));
+          return;
+        }
+
+        if (dragOrbit && dragOrbit.id === e.pointerId) {
+          const dx = e.clientX - dragOrbit.lastX;
+          const dy = e.clientY - dragOrbit.lastY;
+          dragOrbit.lastX = e.clientX;
+          dragOrbit.lastY = e.clientY;
+          hologram.rotate(dx, dy);
+        }
+      });
+
+      function handlePointerEnd(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) {
+          pinchStartDist = null;
+        }
+
+        if (drawStart) {
+          const start = drawStart;
+          drawStart = null;
+          finishCrop(start, uvFromClient(e.clientX, e.clientY));
+          return;
+        }
+
+        if (dragOrbit && dragOrbit.id === e.pointerId) {
+          dragOrbit = null;
+        }
+      }
+
+      stageEl.addEventListener("pointerup", handlePointerEnd);
+      stageEl.addEventListener("pointercancel", handlePointerEnd);
+
+      stageEl.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          hologram.zoom(e.deltaY < 0 ? 1.08 : 0.92);
+        },
+        { passive: false },
+      );
+
+      // ---- Cử chỉ tay (gọi từ __HINO_DUAL_HAND__ qua __HINO_OBJ3D_GESTURE__) ----
+      let handDraw = null;
+      let handOrbit = false;
+      const gesture = {
+        start(x, y) {
+          if (!settingsModal.hidden) return;
+          if (cropMode && !analyzing) {
+            const uv = uvFromClient(x, y);
+            handDraw = { start: uv, last: uv };
+            renderCropRect(uv, uv);
+          } else if (!cropMode) {
+            handOrbit = true;
+            hologram.pauseAutoSpin(3);
+          }
+        },
+        drag(dx, dy, x, y) {
+          if (handDraw) {
+            handDraw.last = uvFromClient(x, y);
+            renderCropRect(handDraw.start, handDraw.last);
+          } else if (handOrbit) {
+            hologram.rotate(dx, dy);
+          }
+        },
+        end() {
+          handOrbit = false;
+          if (!handDraw) return;
+          const { start, last } = handDraw;
+          handDraw = null;
+          finishCrop(start, last);
+        },
+        two({ phase, scale }) {
+          if (phase === "start") {
+            if (handDraw) {
+              handDraw = null;
+              cropBoxEl.hidden = true;
+            }
+            handOrbit = false;
+          } else if (phase === "move" && scale) {
+            hologram.zoom(scale);
+          }
+        },
+      };
+
+      // ---- Nút điều khiển ----
+      btnRegen.addEventListener("click", () => resetAll());
+
+      btnMulti.addEventListener("click", () => {
+        multiFrame = !multiFrame;
+        scanFrames = [];
+        localStorage.setItem("hino3d.multiFrame", multiFrame ? "1" : "0");
+        updateHud();
+        setStatus(
+          multiFrame
+            ? `Nhiều khung: BẬT — quét ${MULTI_FRAME_COUNT} góc (chỉ dùng với Vision AI)`
+            : "Nhiều khung: TẮT",
+        );
+      });
+
+      btnImage.addEventListener("click", () => {
+        if (usingStaticImage) {
+          usingStaticImage = false;
+          staticImgEl.hidden = true;
+          staticImgEl.removeAttribute("src");
+          resetAll();
+          return;
+        }
+        fileInput.click();
+      });
+
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          usingStaticImage = true;
+          staticImgEl.src = String(reader.result);
+          staticImgEl.hidden = false;
+          resetAll("Đã tải ảnh — vẽ khung quanh vật thể trên ảnh để tạo 3D");
+        };
+        reader.readAsDataURL(file);
+        fileInput.value = "";
+      });
+
+      btnClose.addEventListener("click", () => window.__HINO_PLUGIN_OFF__?.("obj3d"));
+
+      for (const p of AI_PROVIDERS) {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.label;
+        aiProviderEl.append(opt);
+      }
+
+      function syncProviderFields(applyPreset = false) {
+        const meta = getProviderMeta(aiProviderEl.value);
+        const noServerConfig = meta.protocol === "offline" || meta.protocol === "local_depth";
+        fieldUrlEl.hidden = noServerConfig;
+        fieldModelEl.hidden = noServerConfig;
+        fieldKeyEl.hidden = noServerConfig;
+
+        aiUrlEl.placeholder = meta.baseUrl || "https://api.example.com/v1";
+        aiModelEl.placeholder = meta.defaultModel || "model-name";
+        aiKeyEl.placeholder = meta.requiresKey ? "Nhập API key..." : "Không bắt buộc với Local server";
+
+        if (applyPreset) {
+          aiUrlEl.value = meta.baseUrl;
+          aiModelEl.value = meta.defaultModel;
+        }
+      }
+
+      aiProviderEl.addEventListener("change", () => syncProviderFields(true));
+
+      btnSettings.addEventListener("click", () => {
+        aiProviderEl.value = aiConfig.provider;
+        aiUrlEl.value = aiConfig.apiUrl;
+        aiModelEl.value = aiConfig.model;
+        aiKeyEl.value = aiConfig.apiKey;
+        syncProviderFields(false);
+        settingsModal.hidden = false;
+      });
+
+      btnCloseSettings.addEventListener("click", () => {
+        settingsModal.hidden = true;
+      });
+
+      btnSaveSettings.addEventListener("click", () => {
+        const meta = getProviderMeta(aiProviderEl.value);
+        aiConfig = {
+          provider: meta.id,
+          apiUrl: aiUrlEl.value.trim() || meta.baseUrl,
+          model: aiModelEl.value.trim() || meta.defaultModel,
+          apiKey: aiKeyEl.value.trim(),
+        };
+        saveAiConfig(aiConfig);
+        settingsModal.hidden = true;
+        setStatus(`Đã lưu AI: ${meta.label}${meta.protocol === "offline" ? "" : ` (${aiConfig.model})`}`);
+      });
+
+      settingsModal.addEventListener("click", (e) => {
+        if (e.target === settingsModal) settingsModal.hidden = true;
+      });
+
+      const onResize = () => hologram.resize();
+      window.addEventListener("resize", onResize);
+
+      updateHud();
+      setStatus(IDLE_STATUS);
+
+      return {
+        gesture,
+        dispose() {
+          requestToken += 1;
+          activeAbort?.abort();
+          window.removeEventListener("resize", onResize);
+          cancelAnimationFrame(hologram.rafId);
+          hologram.clearModel();
+          hologram.renderer.dispose();
+          hologram.renderer.forceContextLoss?.();
+        },
+      };
+}
+
+let o3dScreen = null;
+let o3dApp = null;
+
+const obj3dPlugin = {
+  id: "obj3d",
+  name: "Quét vật thể 3D",
+  icon: "",
+  description: "Vẽ khung quanh vật thể để dựng hologram 3D (Depth AI / Vision AI / Offline)",
+  intervalMs: 1000,
+  async init() {
+    if (o3dScreen) return;
+    const screen = document.createElement("div");
+    screen.className = "obj3d-screen";
+    screen.innerHTML = O3D_MARKUP;
+    document.getElementById("app").appendChild(screen);
+    o3dScreen = screen;
+    try {
+      const app = await createObj3dApp(screen);
+      if (o3dScreen !== screen) {
+        app.dispose();
+        return;
+      }
+      o3dApp = app;
+    } catch (err) {
+      screen.remove();
+      if (o3dScreen === screen) o3dScreen = null;
+      throw err;
+    }
+  },
+  async process() {
+    return { boxes: [] };
+  },
+  dispose() {
+    o3dApp?.dispose();
+    o3dApp = null;
+    o3dScreen?.remove();
+    o3dScreen = null;
+  },
+};
+
+window.__HINO_OBJ3D_GESTURE__ = {
+  isOpen: () => !!o3dApp,
+  onSingleStart(x, y) {
+    o3dApp?.gesture.start(x, y);
+  },
+  onSingleDrag(dx, dy, x, y) {
+    o3dApp?.gesture.drag(dx, dy, x, y);
+  },
+  onSingleEnd() {
+    o3dApp?.gesture.end();
+  },
+  onTap() {
+    return false;
+  },
+  onTwoHand(info) {
+    o3dApp?.gesture.two(info);
+  },
+};
+window.__HINO_OBJ3D__ = obj3dPlugin;
+    </script>
+    <script type="module">
+// =========================================================================
+// PLUGIN KEYBOARD3D — Bàn phím ảo 3D
+// - Duỗi 5 ngón tay + vuốt trái → phải: bàn phím mở dần theo tay, mặt phẳng
+//   bàn phím trùng mặt phẳng mu bàn tay (dùng cả độ sâu z của landmark).
+// - Vuốt đủ dài: bàn phím khóa cố định tại góc đó.
+// - Chụm ngón cái + ngón trỏ lên phím để bấm (qua con trỏ tay của Hino).
+// - Duỗi 5 ngón + vuốt phải → trái, hoặc phím ✕: ẩn bàn phím.
+// =========================================================================
+window.__HINO_HAND_HOOKS__ = window.__HINO_HAND_HOOKS__ || new Set();
+
+const VKB_ROWS = [
+  ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "⌫"],
+  ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "-"],
+  ["a", "s", "d", "f", "g", "h", "j", "k", "l", "↵"],
+  ["⇧", "z", "x", "c", "v", "b", "n", "m", ",", ".", "?"],
+  ["✕", "COPY", "SPACE", "XÓA"],
+];
+const VKB_WIDE = { "⌫": 1.6, "↵": 1.8, "⇧": 1.6, "✕": 1.2, COPY: 1.6, SPACE: 6, "XÓA": 1.6 };
+const VKB_HISTORY_MS = 900; // cửa sổ thời gian để nhận diện cú vuốt
+const VKB_UNROLL_TIMEOUT_MS = 1600; // vuốt chậm quá thì hủy
+const VKB_COOLDOWN_MS = 700;
+const VKB_MIN_FACING = 0.35; // không cho bàn phím nghiêng gần như nằm ngang (khó nhìn / khó bấm)
+const VKB_SMOOTH = 0.35;
+
+let vkbLayer = null;
+let vkbEl = null;
+let vkbTextEl = null;
+let vkbState = "hidden"; // hidden | unrolling | locked
+let vkbDriver = null; // tay đang vuốt mở bàn phím
+let vkbAnchorX = 0;
+let vkbUnrollStart = 0;
+let vkbCooldownUntil = 0;
+let vkbText = "";
+let vkbCaps = false;
+const vkbTracks = { left: [], right: [] };
+const vkbPose = { y: null, a: null };
+
+// ---- Vector 3D ----
+const v3 = (x, y, z) => ({ x, y, z });
+const vSub = (a, b) => v3(a.x - b.x, a.y - b.y, a.z - b.z);
+const vScale = (a, k) => v3(a.x * k, a.y * k, a.z * k);
+const vDot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+const vCross = (a, b) => v3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
+const vLen = (a) => Math.hypot(a.x, a.y, a.z);
+const vNorm = (a) => vScale(a, 1 / (vLen(a) || 1));
+const vLerp = (a, b, t) => v3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
+const vDist = (a, b) => vLen(vSub(a, b));
+const vkbClamp = (v, lo, hi) => (lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v)));
+
+// Landmark chuẩn hóa → pixel màn hình (giống cách #camera hiển thị: object-fit cover,
+// lật gương khi camera trước). z của MediaPipe âm = gần camera → đổi sang trục z CSS (hướng về người xem).
+function vkbToPx(landmarks, mirrored) {
+  const cam = document.getElementById("camera");
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const sw = cam?.videoWidth || vw;
+  const sh = cam?.videoHeight || vh;
+  const k = Math.max(vw / sw, vh / sh);
+  const g = sw * k;
+  const u = sh * k;
+  const ox = (vw - g) / 2;
+  const oy = (vh - u) / 2;
+  return landmarks.map((p) => v3(ox + (mirrored ? 1 - p.x : p.x) * g, oy + p.y * u, -(p.z || 0) * g));
+}
+
+function vkbIsOpenHand(P) {
+  const palm = (vDist(P[0], P[5]) + vDist(P[0], P[9]) + vDist(P[0], P[17])) / 3;
+  if (palm < 12) return false;
+  for (const [tip, pip] of [[8, 6], [12, 10], [16, 14], [20, 18]]) {
+    const dTip = vDist(P[0], P[tip]);
+    if (dTip < vDist(P[0], P[pip]) * 1.12 || dTip < palm * 1.35) return false;
+  }
+  // Ngón cái duỗi ra ngoài, không chụm với ngón trỏ
+  if (vDist(P[4], P[17]) < vDist(P[3], P[17])) return false;
+  if (vDist(P[4], P[5]) < palm * 0.45 || vDist(P[4], P[8]) < palm * 0.5) return false;
+  return true;
+}
+
+const vkbSwipeDistance = () => vkbClamp(window.innerWidth * 0.25, 140, 420);
+
+function vkbUpdatePose(P) {
+  // y: từ gốc ngón giữa về cổ tay (hàng phím dưới nằm phía cổ tay)
+  // a: ngang lòng bàn tay, từ gốc ngón trỏ sang gốc ngón út
+  const y = vSub(P[0], P[9]);
+  const a = vSub(P[17], P[5]);
+  vkbPose.y = vkbPose.y ? vLerp(vkbPose.y, y, VKB_SMOOTH) : y;
+  vkbPose.a = vkbPose.a ? vLerp(vkbPose.a, a, VKB_SMOOTH) : a;
+}
+
+// Ma trận xoay đưa mặt phẳng bàn phím về đúng mặt phẳng mu bàn tay.
+function vkbPoseMatrix(s = 1) {
+  if (!vkbPose.y || !vkbPose.a) return s === 1 ? "none" : `scale(${s.toFixed(4)})`;
+  for (const k of [1, 0.75, 0.5, 0.3, 0.15, 0]) {
+    const yv = vNorm(v3(vkbPose.y.x, vkbPose.y.y, vkbPose.y.z * k));
+    const av = v3(vkbPose.a.x, vkbPose.a.y, vkbPose.a.z * k);
+    let xv = vNorm(vSub(av, vScale(yv, vDot(av, yv))));
+    let zv = vCross(xv, yv);
+    // Luôn để mặt có chữ hướng về người xem (không bị lật gương), dù là mu hay lòng bàn tay
+    if (zv.z < 0) {
+      xv = vScale(xv, -1);
+      zv = vScale(zv, -1);
+    }
+    if (zv.z >= VKB_MIN_FACING || k === 0) {
+      const f = (n) => (n * s).toFixed(5);
+      return `matrix3d(${f(xv.x)},${f(xv.y)},${f(xv.z)},0,${f(yv.x)},${f(yv.y)},${f(yv.z)},0,${f(zv.x)},${f(zv.y)},${f(zv.z)},0,0,0,0,1)`;
+    }
+  }
+  return "none";
+}
+
+function vkbLayout(cy, progress) {
+  const W = vkbEl.offsetWidth;
+  const H = vkbEl.offsetHeight;
+  const need = vkbSwipeDistance();
+  const cx = vkbClamp(vkbAnchorX + need / 2, W / 2 + 8, window.innerWidth - W / 2 - 8);
+  const cyc = vkbClamp(cy, H / 2 + 56, window.innerHeight - H / 2 - 8);
+  let left = cx - W / 2;
+  let top = cyc - H / 2;
+  vkbEl.style.left = `${left.toFixed(1)}px`;
+  vkbEl.style.top = `${top.toFixed(1)}px`;
+  vkbEl.style.clipPath = progress >= 1 ? "none" : `inset(0 ${((1 - progress) * 100).toFixed(1)}% 0 0)`;
+  vkbEl.style.transform = vkbPoseMatrix();
+
+  // Khi nghiêng 3D + phối cảnh, cạnh gần camera to ra → đo khung đã chiếu,
+  // thu nhỏ nếu quá cỡ rồi dịch vào trong màn hình.
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  let r = vkbEl.getBoundingClientRect();
+  const s = Math.min(1, (vw - 16) / Math.max(1, r.width), (vh - 64) / Math.max(1, r.height));
+  if (s < 1) vkbEl.style.transform = vkbPoseMatrix(s);
+  for (let pass = 0; pass < 2; pass += 1) {
+    r = vkbEl.getBoundingClientRect();
+    const dx = r.left < 8 ? 8 - r.left : r.right > vw - 8 ? vw - 8 - r.right : 0;
+    const dy = r.top < 56 ? 56 - r.top : r.bottom > vh - 8 ? vh - 8 - r.bottom : 0;
+    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) break;
+    left += dx;
+    top += dy;
+    vkbEl.style.left = `${left.toFixed(1)}px`;
+    vkbEl.style.top = `${top.toFixed(1)}px`;
+  }
+}
+
+function vkbSetState(state, t) {
+  vkbState = state;
+  vkbEl.classList.toggle("hidden", state === "hidden");
+  vkbEl.classList.toggle("is-unrolling", state === "unrolling");
+  if (state !== "unrolling") vkbDriver = null;
+  if (state === "hidden" || state === "locked") {
+    vkbCooldownUntil = t + VKB_COOLDOWN_MS;
+    vkbTracks.left.length = 0;
+    vkbTracks.right.length = 0;
+  }
+  if (state === "locked") vkbEl.style.clipPath = "none";
+}
+
+function vkbHandleHand(side, P, t) {
+  const track = vkbTracks[side];
+  if (t < vkbCooldownUntil || !vkbIsOpenHand(P)) {
+    track.length = 0;
+    if (vkbState === "unrolling" && vkbDriver === side) vkbSetState("hidden", t);
+    return;
+  }
+
+  let cx = 0;
+  let cy = 0;
+  for (const i of [0, 5, 9, 13, 17]) {
+    cx += P[i].x / 5;
+    cy += P[i].y / 5;
+  }
+  track.push({ t, x: cx });
+  while (track.length && t - track[0].t > VKB_HISTORY_MS) track.shift();
+  const need = vkbSwipeDistance();
+
+  if (vkbState === "locked") {
+    // Vuốt phải → trái với bàn tay mở để ẩn
+    let maxX = cx;
+    for (const s of track) maxX = Math.max(maxX, s.x);
+    if (maxX - cx >= need) vkbSetState("hidden", t);
+    return;
+  }
+
+  if (vkbState === "unrolling" && vkbDriver !== side) return;
+
+  if (vkbState === "hidden") {
+    let minX = cx;
+    for (const s of track) minX = Math.min(minX, s.x);
+    if (cx - minX < need * 0.18) return;
+    vkbAnchorX = minX;
+    vkbDriver = side;
+    vkbUnrollStart = t;
+    vkbPose.y = null;
+    vkbPose.a = null;
+    vkbSetState("unrolling", t);
+  }
+
+  if (t - vkbUnrollStart > VKB_UNROLL_TIMEOUT_MS) {
+    vkbSetState("hidden", t);
+    return;
+  }
+  vkbAnchorX = Math.min(vkbAnchorX, cx);
+  const progress = Math.max(0, Math.min(1, (cx - vkbAnchorX) / need));
+  vkbUpdatePose(P);
+  vkbLayout(cy, progress);
+  if (progress >= 1) vkbSetState("locked", t);
+}
+
+function vkbOnHands(hands, t, mirrored) {
+  if (!vkbEl) return;
+  const seen = new Set();
+  for (const h of hands || []) {
+    if (!h?.landmarks || h.landmarks.length < 21) continue;
+    const side = h.hand === "left" ? "left" : "right";
+    if (seen.has(side)) continue;
+    seen.add(side);
+    vkbHandleHand(side, vkbToPx(h.landmarks, mirrored), t);
+  }
+  for (const side of ["left", "right"]) {
+    if (seen.has(side)) continue;
+    vkbTracks[side].length = 0;
+    if (vkbState === "unrolling" && vkbDriver === side) vkbSetState("hidden", t);
+  }
+}
+
+// ---- Gõ phím ----
+function vkbExternalTarget() {
+  const el = document.activeElement;
+  if (!el || vkbEl?.contains(el)) return null;
+  if (el.tagName === "TEXTAREA") return el;
+  if (el.tagName === "INPUT" && /^(text|search|url|tel|password)$/i.test(el.type || "text")) return el;
+  return null;
+}
+
+function vkbEdit(insert, backspace = false) {
+  const target = vkbExternalTarget();
+  if (target) {
+    const start = target.selectionStart ?? target.value.length;
+    const end = target.selectionEnd ?? start;
+    if (backspace) {
+      if (start === end && start > 0) target.setRangeText("", start - 1, end, "end");
+      else target.setRangeText("", start, end, "end");
+    } else {
+      target.setRangeText(insert, start, end, "end");
+    }
+    target.dispatchEvent(new Event("input", { bubbles: true }));
+    return;
+  }
+  vkbText = backspace ? Array.from(vkbText).slice(0, -1).join("") : vkbText + insert;
+  vkbRenderText();
+}
+
+function vkbRenderText() {
+  if (!vkbTextEl) return;
+  vkbTextEl.textContent = vkbText;
+  vkbTextEl.parentElement.scrollTop = vkbTextEl.parentElement.scrollHeight;
+}
+
+function vkbRenderCaps() {
+  for (const btn of vkbEl.querySelectorAll(".vkb-key")) {
+    const k = btn.dataset.key;
+    if (k.length === 1 && /[a-z]/.test(k)) btn.textContent = vkbCaps ? k.toUpperCase() : k;
+    if (k === "⇧") btn.dataset.active = String(vkbCaps);
+  }
+}
+
+function vkbPress(key, btn) {
+  btn.classList.add("is-flash");
+  setTimeout(() => btn.classList.remove("is-flash"), 140);
+  switch (key) {
+    case "⌫":
+      vkbEdit("", true);
+      break;
+    case "↵":
+      vkbEdit("\n");
+      break;
+    case "SPACE":
+      vkbEdit(" ");
+      break;
+    case "⇧":
+      vkbCaps = !vkbCaps;
+      vkbRenderCaps();
+      break;
+    case "XÓA":
+      vkbText = "";
+      vkbRenderText();
+      break;
+    case "COPY":
+      navigator.clipboard?.writeText(vkbText).catch(() => console.warn("[KEYBOARD3D] Không copy được (trình duyệt chặn clipboard)"));
+      break;
+    case "✕":
+      vkbSetState("hidden", performance.now());
+      break;
+    default:
+      vkbEdit(vkbCaps ? key.toUpperCase() : key);
+  }
+}
+
+function vkbBuild() {
+  vkbLayer = document.createElement("div");
+  vkbLayer.className = "vkb-layer";
+  vkbEl = document.createElement("div");
+  vkbEl.className = "vkb hidden";
+  const display = document.createElement("div");
+  display.className = "vkb-display";
+  vkbTextEl = document.createElement("span");
+  vkbTextEl.className = "vkb-display__text";
+  vkbTextEl.dataset.placeholder = "CHỤM CÁI + TRỎ LÊN PHÍM ĐỂ GÕ";
+  display.appendChild(vkbTextEl);
+  vkbEl.appendChild(display);
+  for (const row of VKB_ROWS) {
+    const rowEl = document.createElement("div");
+    rowEl.className = "vkb-row";
+    for (const key of row) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "vkb-key";
+      btn.dataset.interactive = "true";
+      btn.dataset.key = key;
+      btn.textContent = key;
+      if (VKB_WIDE[key]) btn.style.flexGrow = String(VKB_WIDE[key]);
+      btn.addEventListener("click", () => vkbPress(key, btn));
+      rowEl.appendChild(btn);
+    }
+    vkbEl.appendChild(rowEl);
+  }
+  vkbLayer.appendChild(vkbEl);
+  document.getElementById("app").appendChild(vkbLayer);
+  vkbRenderCaps();
+  vkbRenderText();
+}
+
+window.__HINO_KEYBOARD3D__ = {
+  id: "keyboard3d",
+  name: "Bàn phím 3D",
+  icon: "",
+  description: "Duỗi 5 ngón + vuốt trái→phải để mở bàn phím theo góc mu bàn tay, chụm cái + trỏ để bấm",
+  intervalMs: 400,
+  async init() {
+    if (vkbEl) return;
+    vkbBuild();
+    vkbState = "hidden";
+    window.__HINO_HAND_HOOKS__.add(vkbOnHands);
+  },
+  async process() {
+    if (vkbState === "hidden") return { boxes: [], banner: "DUỖI 5 NGÓN TAY & VUỐT TRÁI → PHẢI ĐỂ MỞ BÀN PHÍM" };
+    if (vkbState === "locked") return { boxes: [], banner: "CHỤM CÁI + TRỎ ĐỂ BẤM · VUỐT PHẢI → TRÁI ĐỂ ẨN" };
+    return { boxes: [] };
+  },
+  dispose() {
+    window.__HINO_HAND_HOOKS__.delete(vkbOnHands);
+    vkbLayer?.remove();
+    vkbLayer = null;
+    vkbEl = null;
+    vkbTextEl = null;
+    vkbState = "hidden";
+    vkbTracks.left.length = 0;
+    vkbTracks.right.length = 0;
+  },
+};
+    </script>
+    <script type="module">
+var oe="./data/hino-nano-models",ie="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304/+esm",N="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304/wasm",We=new URLSearchParams(window.location.search),ae=We.get("local")==="1";function G(t,e=ae){return`${e?"https://raw.githubusercontent.com/t-root/web/refs/heads/main/data/hino-nano-models":oe}/${t}`}function x(t,e,n=ae){return`${n?"https://raw.githubusercontent.com/t-root/web/refs/heads/main/data/hino-nano-models":oe}/plugins/${encodeURIComponent(t)}/${encodeURIComponent(e)}`}async function ce(t,e,n="arrayBuffer"){for(let s of[t,e])try{let o=await fetch(s,{mode:"cors"});if(!o.ok)continue;return n==="json"?await o.json():n==="text"?await o.text():await o.arrayBuffer()}catch{}throw new Error(`Failed to load asset from ${t} and fallback ${e}`)}async function A(t,e){try{if((await fetch(t,{method:"HEAD",mode:"cors"})).ok)return t}catch{}return e}var Tt=null;async function X(){return Tt||(Tt=import(ie)),Tt}var ht=class{constructor(){this.landmarker=null,this.lastTimestampMs=0,this.ready=!1}async init(){if(this.ready)return;let{FilesetResolver:e,HandLandmarker:n}=await X(),s=await e.forVisionTasks(N),o=await A(G("hand_landmarker.task",!1),G("hand_landmarker.task",!0));try{this.landmarker=await n.createFromOptions(s,{baseOptions:{modelAssetPath:o,delegate:"GPU"},runningMode:"VIDEO",numHands:2,minHandDetectionConfidence:.5,minHandPresenceConfidence:.5,minTrackingConfidence:.5})}catch{this.landmarker=await n.createFromOptions(s,{baseOptions:{modelAssetPath:o,delegate:"CPU"},runningMode:"VIDEO",numHands:2,minHandDetectionConfidence:.5,minHandPresenceConfidence:.5,minTrackingConfidence:.5})}this.ready=!0}detect(e,n,s=!1){if(!this.ready||!this.landmarker||e.readyState<2)return[];let o=Math.max(Math.round(n),this.lastTimestampMs+1);this.lastTimestampMs=o;let c=this.landmarker.detectForVideo(e,o),i=e.videoHeight>0?e.videoWidth/e.videoHeight:1,a=[];for(let d=0;d<(c.landmarks?.length||0);d+=1){let l=c.landmarks[d];if(!l||l.length<21)continue;let h=c.handedness?.[d]?.[0],p=h?.categoryName==="Left"?"left":"right",u=s?p:p==="left"?"right":"left";a.push({hand:u,landmarks:l,confidence:h?.score??0,timestampMs:o,aspect:i})}return a}dispose(){this.landmarker?.close(),this.landmarker=null,this.ready=!1}};var $=60,le=61,Ot=62,mt=64,st=67,de=68,ot=69,je=73,ft=77,it=78,Ye=81,he=83,Lt=[$,mt,le,Ot,st,de,ot,ft,it,he,Ye],ze=.42,Ge=.15,Ke=.1,Qe=.14,F=t=>Math.hypot(t[0],t[1],t[2]),at=(t,e)=>[t[0]-e[0],t[1]-e[1],t[2]-e[2]],nt=(t,e)=>t[0]*e[0]+t[1]*e[1]+t[2]*e[2],Ze=(t,e)=>[t[1]*e[2]-t[2]*e[1],t[2]*e[0]-t[0]*e[2],t[0]*e[1]-t[1]*e[0]],et=(t,e,n)=>{let s=at(t,e),o=at(n,e),c=F(s),i=F(o);return c<1e-6||i<1e-6?0:Math.max(-1,Math.min(1,nt(s,o)/(c*i)))},k=t=>{if(!t.length)return 0;let e=0;for(let n=0;n<t.length;n+=1)e+=t[n];return e/t.length},Je=t=>{if(!t.length)return 0;let e=k(t),n=0;for(let s=0;s<t.length;s+=1){let o=t[s]-e;n+=o*o}return Math.sqrt(n/t.length)},re=t=>1/(1+Math.exp(-Math.max(-30,Math.min(30,t))));function qe(t,e){let n=t[0]||[0,0,0],s=t.map(g=>at(g,n)),o=Math.max(1e-5,(F(s[5])+F(s[9])+F(s[17]))/3),c=s.map(g=>[g[0]/o,g[1]/o,g[2]/o]),i=c[9],a=F(i),d=a<1e-5?[0,-1,0]:[i[0]/a,i[1]/a,i[2]/a],l=at(c[17],c[5]),h=nt(l,d),p=[l[0]-h*d[0],l[1]-h*d[1],l[2]-h*d[2]],u=F(p),m=u<1e-5?[1,0,0]:[p[0]/u,p[1]/u,p[2]/u];e&&(m=[-m[0],-m[1],-m[2]]);let f=Ze(m,d),M=F(f);return M>1e-5&&(f=[f[0]/M,f[1]/M,f[2]/M]),{canon:c.map(g=>[nt(g,m),nt(g,d),nt(g,f)]),palmScale:o}}function tn(t,e,n){let{canon:s,palmScale:o}=qe(t,e),c=new Float32Array(n),i=0;for(let C=1;C<21;C+=1)c[i++]=s[C][0],c[i++]=s[C][1],c[i++]=s[C][2];let a=(C,xt)=>F(at(s[C],s[xt])),d=a(4,12),l=a(4,8),h=a(4,16),p=a(4,20),u=a(4,11),m=a(4,10),f=a(4,7),M=a(12,2),w=a(12,1),g=a(12,0),P=a(12,5),v=a(12,9),I=a(16,2),Y=a(4,0),D=a(8,0),z=a(16,0),b=a(20,0),O=[d,l,h,p,u,m,f,M,w,g,P,v,I,Y,D,z,b,D-g,Y-g,g-z,a(4,9)];for(let C of O)c[i++]=C;return c[i++]=et(s[1],s[2],s[4]),c[i++]=et(s[5],s[6],s[8]),c[i++]=et(s[9],s[10],s[12]),c[i++]=et(s[13],s[14],s[16]),c[i++]=et(s[17],s[18],s[20]),{feat:c,palmScale:o}}function kt(t,e,n){let s=new Float32Array(t.length),o=e.length;for(let c=0;c<t.length;c+=1){let i=t[c];if(i<=e[0]){s[c]=n[0];continue}if(i>=e[o-1]){s[c]=n[o-1];continue}let a=0;for(;a<o-2&&e[a+1]<i;)a+=1;let d=e[a],l=e[a+1],h=l>d?(i-d)/(l-d):0;s[c]=n[a]+h*(n[a+1]-n[a])}return s}function en(t,e,n,s,o){let c=e+n,i=t.filter(f=>f.t>=e-1e-4&&f.t<=c+1e-4);if(i.length<4)return null;let a=i[i.length-1].t-i[0].t;if(a<n*.55)return null;for(let f=1;f<i.length;f+=1)if(i[f].t-i[f-1].t>.26)return null;let d=i.map(f=>f.t),l=new Float32Array(s);for(let f=0;f<s;f+=1)l[f]=d[0]+f/(s-1)*a;let h=Array.from({length:s},()=>new Float32Array(o));for(let f=0;f<o;f+=1){let M=i.map(g=>g.feat[f]),w=kt(l,d,M);for(let g=0;g<s;g+=1)h[g][f]=w[g]}let p=kt(l,d,i.map(f=>f.wrist[0])),u=kt(l,d,i.map(f=>f.wrist[1])),m=[];for(let f=0;f<s;f+=1)m.push([p[f],u[f]]);return{seqFeats:h,seqWrist:m}}function nn(t,e,n,s){let o=t.length,c=Lt.length,i=new Float32Array(s),a=0;for(let r=0;r<o;r+=1)for(let _=0;_<c;_+=1)i[a++]=t[r][Lt[_]];let d=new Float32Array(c),l=new Float32Array(c),h=new Float32Array(c),p=new Float32Array(c);for(let r=0;r<c;r+=1){let _=Lt[r],y=[],R=-1/0,L=1/0,U=-1,B=0;for(let V=0;V<o-1;V+=1){let E=t[V+1][_]-t[V][_];y.push(E),E>R&&(R=E),E<L&&(L=E),Math.abs(E)>U&&(U=Math.abs(E),B=V)}d[r]=R,l[r]=L,h[r]=Je(y),p[r]=B/Math.max(1,o-2)}for(let r=0;r<c;r+=1)i[a++]=d[r];for(let r=0;r<c;r+=1)i[a++]=l[r];for(let r=0;r<c;r+=1)i[a++]=h[r];for(let r=0;r<c;r+=1)i[a++]=p[r];let u=r=>t.map(_=>_[r]),m=u($),f=u(mt),M=u(Ot),w=u(le),g=u(st),P=u(de),v=u(ot),I=u(je),Y=u(ft),D=u(it),z=u(he),b=0,O=1/0;for(let r=0;r<o-2;r+=1){let _=Math.min(m[r],f[r],M[r]*1.05);_<O&&(O=_,b=r)}let C=m.slice(b+1),xt=g.slice(b+1),Re=P.slice(b+1),He=v.slice(b+1),Ne=Y.slice(b+1),Ue=D.slice(b+1),Xe=I.slice(b+1),Fe=Math.max(...C),jt=Math.min(...xt),Yt=Math.min(...He),zt=Math.max(...Ne),Gt=Math.max(...Ue),bt=0;for(let r=0;r<o-1;r+=1){let _=Math.max(0,m[r+1]-m[r])*Math.max(0,-(v[r+1]-v[r]));_>bt&&(bt=_)}let It=0,Et=0,St=-1/0,vt=1/0,At=1/0;for(let r=0;r<o-2;r+=1){let _=m[r+2]-m[r],y=v[r+2]-v[r],R=g[r+2]-g[r],L=D[r+2]-D[r],U=Math.max(0,_)*Math.max(0,-y),B=Math.max(0,L)*Math.max(0,-R);U>It&&(It=U),B>Et&&(Et=B),L>St&&(St=L),y<vt&&(vt=y),R<At&&(At=R)}let Dt=-1/0,Pt=1/0;for(let r=b;r<o-1;r+=1){let _=m[r+1]-m[r],y=g[r+1]-g[r];_>Dt&&(Dt=_),y<Pt&&(Pt=y)}let Kt=[],Qt=[],Zt=[];for(let r=0;r<o-1;r+=1){let _=t[r],y=t[r+1];Kt.push(Math.hypot(y[9]-_[9],y[10]-_[10],y[11]-_[11])),Qt.push(Math.hypot(y[21]-_[21],y[22]-_[22],y[23]-_[23])),Zt.push(Math.hypot(y[33]-_[33],y[34]-_[34],y[35]-_[35]))}let Jt=Math.max(...Zt),Be=Math.max(...Kt),Ve=Jt/(k(Qt)+.05),T=o>>1,$e=[O,b/o,Fe-O,g[b]-jt,v[b]-Yt,jt,Math.min(...Re),Yt,zt,zt-Y[b],Gt,Gt-D[b],bt,It,Et,St,vt,At,Dt,Pt,Jt,Be,Ve,Math.min(...M),Math.min(...w),Math.max(...Xe),k(m.slice(T))-k(m.slice(0,T)),k(g.slice(T))-k(g.slice(0,T)),k(D.slice(T))-k(D.slice(0,T)),k(z.slice(T))-k(z.slice(0,T))];for(let r of $e)i[a++]=r;let qt=new Float32Array(n),te=new Float32Array(n),ee=new Float32Array(n),ne=new Float32Array(n),se=new Float32Array(n);for(let r=0;r<n;r+=1){let _=0,y=0,R=0,L=1/0,U=-1/0;for(let E=0;E<o;E+=1){let H=t[E][r];_+=H,E<T?y+=H:R+=H,H<L&&(L=H),H>U&&(U=H)}let B=_/o,V=0;for(let E=0;E<o;E+=1){let H=t[E][r]-B;V+=H*H}qt[r]=B,te[r]=Math.sqrt(V/o),ee[r]=L,ne[r]=U,se[r]=R/(o-T)-y/T}for(let r=0;r<n;r+=1)i[a++]=qt[r];for(let r=0;r<n;r+=1)i[a++]=te[r];for(let r=0;r<n;r+=1)i[a++]=ee[r];for(let r=0;r<n;r+=1)i[a++]=ne[r];for(let r=0;r<n;r+=1)i[a++]=se[r];let Ct=[];for(let r=0;r<o-1;r+=1)Ct.push(Math.hypot(e[r+1][0]-e[r][0],e[r+1][1]-e[r][1]));return i[a++]=k(Ct),i[a++]=Math.max(...Ct),i[a++]=Math.hypot(e[o-1][0]-e[0][0],e[o-1][1]-e[0][1]),i}function sn(t){let e=t.length,n=0;for(let s=0;s<e-2;s+=1){let o=t[s],c=Math.min(o[$],o[mt],o[Ot]*1.05);if(c>.75)continue;let i=Math.max(0,.8-c),a=Math.min(e,s+6),d=-1/0,l=1/0,h=1/0,p=-1/0,u=-1/0;for(let v=s+1;v<a;v+=1){let I=t[v];I[$]>d&&(d=I[$]),I[st]<l&&(l=I[st]),I[ot]<h&&(h=I[ot]),I[it]>p&&(p=I[it]),I[ft]>u&&(u=I[ft])}let m=Math.max(0,d-o[$]),f=Math.max(0,o[ot]-h),M=Math.max(0,o[st]-l),w=Math.max(0,.65-l),g=Math.max(0,p-o[it]),P=i*((f+M+w)*(.4+g+.5*m)+.25*Math.max(0,u));P>n&&(n=P)}return n}function on(t){let e=t.length;if(e<4)return!1;let n=1/0;for(let i=0;i<e-2;i+=1){let a=Math.min(t[i][$],t[i][mt]);a<n&&(n=a)}if(n>ze||sn(t)<Ge)return!1;let s=0,o=1/0,c=-1/0;for(let i=0;i<e;i+=1){let a=t[i][$];if(a<o&&(o=a),a>c&&(c=a),i<e-1){let d=t[i],l=t[i+1],h=Math.hypot(l[33]-d[33],l[34]-d[34],l[35]-d[35]);h>s&&(s=h)}}return s>=Ke&&c-o>=Qe}var ut=class{constructor({cooldownMs:e=900}={}){this.weights=null,this.cooldownMs=e,this.cooldownUntilMs=0,this.buffers={left:[],right:[]},this.lastProb=0}async init(){this.weights||(this.weights=await ce(G("snapModelWeights.json",!1),G("snapModelWeights.json",!0),"json"))}_predictHgb(e){let n=this.weights,s=n.hgbBaseline;for(let o=0;o<n.hgbTrees.length;o+=1){let c=n.hgbTrees[o],i=0;for(;i<c.length;){let a=c[i];if(a[0]===1){s+=a[1];break}i=(e[a[1]]??0)<=a[2]?a[3]:a[4]}}return re(s)}_predictMlp(e){let n=this.weights,s=new Float32Array(n.featureDimTemporal);for(let o=0;o<n.featureDimTemporal;o+=1)s[o]=((e[o]??0)-(n.scalerMean[o]??0))/(n.scalerScale[o]||1);for(let o=0;o<n.mlpCoefs.length;o+=1){let c=n.mlpCoefs[o],i=n.mlpIntercepts[o],a=o===n.mlpCoefs.length-1,d=new Float32Array(i.length);for(let l=0;l<i.length;l+=1){let h=i[l]??0;for(let p=0;p<s.length;p+=1)h+=s[p]*(c[p]?.[l]??0);d[l]=a?h:Math.max(0,h)}s=d}return re(s[0]??0)}_predict(e){let n=this.weights,s=this._predictHgb(e),o=this._predictMlp(e),c=n.weights[0]??2.2,i=n.weights[1]??1.5;return(c*s+i*o)/(c+i)}update(e,n,s=!1){if(!this.weights)return{snapped:!1,probability:0,hand:null};if(s||n<this.cooldownUntilMs)return s&&(this.buffers.left.length=0,this.buffers.right.length=0),{snapped:!1,probability:0,hand:null};let{windowSeconds:o,numSteps:c,featureDimFrame:i,featureDimTemporal:a,threshold:d}=this.weights,l=0,h=null;for(let p of e){let u=p.hand==="left"?"left":"right",m=this.buffers[u],f=p.timestampMs/1e3;for(;m.length>0&&f-m[0].t>o+.2;)m.shift();let M=p.aspect>0?p.aspect:1,w=p.landmarks.map(O=>[O.x*M,O.y,O.z*M]),{feat:g,palmScale:P}=tn(w,u==="left",i);if(P<1e-4||(m.push({t:f,feat:g,wrist:[w[0][0]/P,w[0][1]/P]}),m.length<4))continue;let v=m[0].t,I=m[m.length-1].t;if(I-v<o*.55)continue;let Y=Math.max(v,I-o),D=en(m,Y,o,c,i);if(!D||!on(D.seqFeats))continue;let z=nn(D.seqFeats,D.seqWrist,i,a),b=this._predict(z);b>l&&(l=b,h=u)}return this.lastProb=l,l>=d?(this.cooldownUntilMs=n+this.cooldownMs,this.buffers.left.length=0,this.buffers.right.length=0,{snapped:!0,probability:l,hand:h}):{snapped:!1,probability:l,hand:h}}};function pt(t,e){return Math.hypot(t.x-e.x,t.y-e.y,(t.z||0)-(e.z||0))}var gt=class{constructor({onCursorMove:e,onClick:n}={}){this.onCursorMove=e||(()=>{}),this.onClick=n||(()=>{}),this.state="idle",this.smoothX=null,this.smoothY=null,this.lastSeenMs=0,this.pinchCandSince=null,this.releaseCandSince=null,this.tightestRatio=1,this.hoveredEl=null,this.capturedEl=null}update(e,n,s=!1){if(!e||e.length<21){this.state!=="idle"&&n-this.lastSeenMs>350&&(this._clearHover(),this.state="idle",this.smoothX=null,this.smoothY=null,this.onCursorMove({visible:!1,x:0,y:0,pinching:!1,ratio:1}));return}this.lastSeenMs=n;let o=e[0],c=(pt(o,e[5])+pt(o,e[9])+pt(o,e[17]))/3||1e-4,i=e[4],a=e[8],d=pt(i,a)/c,l=s?1-(a.x+i.x)*.5:(a.x+i.x)*.5,h=(a.y+i.y)*.5,_cv=document.getElementById("camera"),_vw=_cv?.videoWidth||window.innerWidth,_vh=_cv?.videoHeight||window.innerHeight,_sw=window.innerWidth,_sh=window.innerHeight,_sc=Math.max(_sw/_vw,_sh/_vh),_rw=_vw*_sc,_rh=_vh*_sc,p=(_sw-_rw)*.5+l*_rw,u=(_sh-_rh)*.5+h*_rh;this.smoothX===null?(this.smoothX=p,this.smoothY=u):(this.smoothX+=.55*(p-this.smoothX),this.smoothY+=.55*(u-this.smoothY));let m=this._hitTest(this.smoothX,this.smoothY);if(this._setHover(m),this.state==="idle"&&(this.state="hover"),this.state==="hover")d<.34?(this.pinchCandSince===null&&(this.pinchCandSince=n),n-this.pinchCandSince>=35&&(this.state="pinching",this.tightestRatio=d,this.capturedEl=m,this.releaseCandSince=null,this.capturedEl&&this.capturedEl.classList.add("is-pressed"))):this.pinchCandSince=null;else if(this.state==="pinching")if(this.tightestRatio=Math.min(this.tightestRatio,d),d>Math.max(.1,Math.min(.48,this.tightestRatio+.1))||d>.48){if(this.releaseCandSince===null&&(this.releaseCandSince=n),n-this.releaseCandSince>=30){let M=this.capturedEl||m;this.capturedEl&&this.capturedEl.classList.remove("is-pressed"),this.capturedEl=null,this.state="hover",this.pinchCandSince=null,this.releaseCandSince=null,M&&(M.click(),this.onClick({x:this.smoothX,y:this.smoothY,element:M}))}}else this.releaseCandSince=null;this.onCursorMove({visible:!0,x:this.smoothX,y:this.smoothY,pinching:this.state==="pinching",ratio:d,overInteractive:!!m})}isPinching(){return this.state==="pinching"}_hitTest(e,n){let s=document.elementFromPoint(e,n);return s?s.closest("button, [data-interactive], a, input, label"):null}_setHover(e){this.hoveredEl!==e&&(this.hoveredEl&&this.hoveredEl.classList.remove("is-hovered"),this.hoveredEl=e,this.hoveredEl&&this.hoveredEl.classList.add("is-hovered"))}_clearHover(){this.hoveredEl&&this.hoveredEl.classList.remove("is-hovered"),this.capturedEl&&this.capturedEl.classList.remove("is-pressed"),this.hoveredEl=null,this.capturedEl=null}};var K=null,fe=0,ue={id:"object-detection",name:"V\u1EADt th\u1EC3",icon:"\u{1F4E6}",description:"Nh\u1EADn di\u1EC7n v\u1EADt th\u1EC3 quanh b\u1EA1n (EfficientDet)",intervalMs:180,async init(){if(K)return;let{FilesetResolver:t,ObjectDetector:e}=await X(),n=await t.forVisionTasks(N),s=await A(x("object-detection","efficientdet_lite0.tflite",!1),x("object-detection","efficientdet_lite0.tflite",!0));K=await e.createFromOptions(n,{baseOptions:{modelAssetPath:s,delegate:"CPU"},runningMode:"VIDEO",scoreThreshold:.42,maxResults:10,categoryDenylist:["person"]})},async process(t,e){if(!K||t.readyState<2)return{boxes:[]};let n=Math.max(Math.round(e),fe+1);fe=n;let s=K.detectForVideo(t,n),o=t.videoWidth||1,c=t.videoHeight||1,i=[];for(let a of s.detections||[]){let d=a.boundingBox,l=a.categories?.[0];!d||!l||i.push({x:d.originX/o,y:d.originY/c,w:d.width/o,h:d.height/c,label:l.categoryName,score:l.score,color:"#a9e7ff"})}return{boxes:i}},dispose(){K?.close(),K=null}};var Q=null,me=0,pe={id:"person-detection",name:"Ng\u01B0\u1EDDi",icon:"\u{1F9CD}",description:"Ph\xE1t hi\u1EC7n ng\u01B0\u1EDDi trong khung h\xECnh",intervalMs:180,async init(){if(Q)return;let{FilesetResolver:t,ObjectDetector:e}=await X(),n=await t.forVisionTasks(N),s=await A(x("person-detection","efficientdet_lite0.tflite",!1),x("person-detection","efficientdet_lite0.tflite",!0));Q=await e.createFromOptions(n,{baseOptions:{modelAssetPath:s,delegate:"CPU"},runningMode:"VIDEO",scoreThreshold:.45,maxResults:8,categoryAllowlist:["person"]})},async process(t,e){if(!Q||t.readyState<2)return{boxes:[]};let n=Math.max(Math.round(e),me+1);me=n;let s=Q.detectForVideo(t,n),o=t.videoWidth||1,c=t.videoHeight||1,i=[];for(let a of s.detections||[]){let d=a.boundingBox,l=a.categories?.[0];!d||!l||i.push({x:d.originX/o,y:d.originY/c,w:d.width/o,h:d.height/c,label:"Person",score:l.score,color:"#a9e7ff"})}return{boxes:i,banner:i.length>0?`Ph\xE1t hi\u1EC7n ${i.length} ng\u01B0\u1EDDi`:null}},dispose(){Q?.close(),Q=null}};var Z=null,ge=0,_e={id:"scene-description",name:"M\xF4 t\u1EA3 c\u1EA3nh",icon:"\u{1F441}\uFE0F",description:"T\xF3m t\u1EAFt c\xE1c \u0111\u1ED1i t\u01B0\u1EE3ng \u0111ang th\u1EA5y tr\u01B0\u1EDBc m\u1EAFt",intervalMs:250,async init(){if(Z)return;let{FilesetResolver:t,ObjectDetector:e}=await X(),n=await t.forVisionTasks(N),s=await A(x("scene-description","efficientdet_lite0.tflite",!1),x("scene-description","efficientdet_lite0.tflite",!0));Z=await e.createFromOptions(n,{baseOptions:{modelAssetPath:s,delegate:"CPU"},runningMode:"VIDEO",scoreThreshold:.4,maxResults:12})},async process(t,e){if(!Z||t.readyState<2)return{boxes:[]};let n=Math.max(Math.round(e),ge+1);ge=n;let s=Z.detectForVideo(t,n),o=t.videoWidth||1,c=t.videoHeight||1,i=new Map,a=[];for(let l of s.detections||[]){let h=l.boundingBox,p=l.categories?.[0];!h||!p||(i.set(p.categoryName,(i.get(p.categoryName)||0)+1),a.push({x:h.originX/o,y:h.originY/c,w:h.width/o,h:h.height/c,label:p.categoryName,score:p.score,color:"#a9e7ff"}))}let d=[...i.entries()].sort((l,h)=>h[1]-l[1]).slice(0,5).map(([l,h])=>h>1?`${h} ${l}`:l);return{boxes:a,banner:d.length?`Khung c\u1EA3nh: ${d.join(", ")}`:"Ch\u01B0a th\u1EA5y \u0111\u1ED1i t\u01B0\u1EE3ng n\u1ED5i b\u1EADt"}},dispose(){Z?.close(),Z=null}};var Rt=!1,W=null,_t=null;function an(t){return new Promise((e,n)=>{if(window.ZXingWASM){e();return}let s=document.createElement("script");s.src=t,s.async=!0,s.onload=()=>e(),s.onerror=()=>n(new Error(`Failed to load script: ${t}`)),document.head.appendChild(s)})}var Me={id:"code-reader",name:"Qu\xE9t QR",icon:"\u{1F533}",description:"Qu\xE9t m\xE3 QR & m\xE3 v\u1EA1ch (ZXing WASM)",intervalMs:260,async init(){if(Rt)return;let t=await A(x("code-reader","zxing-reader.iife.js",!1),x("code-reader","zxing-reader.iife.js",!0)),e=await A(x("code-reader","zxing_reader.wasm",!1),x("code-reader","zxing_reader.wasm",!0));await an(t),await window.ZXingWASM.prepareZXingModule({overrides:{locateFile:(n,s)=>n.endsWith(".wasm")?e:s+n},fireImmediately:!0}),Rt=!0},async process(t){if(!Rt||!window.ZXingWASM||t.readyState<2)return{boxes:[]};let e=t.videoWidth||640,n=t.videoHeight||480,s=Math.min(1,640/Math.max(e,n)),o=Math.max(1,Math.round(e*s)),c=Math.max(1,Math.round(n*s));(!W||W.width!==o||W.height!==c)&&(W=document.createElement("canvas"),W.width=o,W.height=c,_t=W.getContext("2d",{willReadFrequently:!0})),_t.drawImage(t,0,0,o,c);let i=_t.getImageData(0,0,o,c),a=await window.ZXingWASM.readBarcodes(i,{tryHarder:!0,maxNumberOfSymbols:4}),d=[],l=null;for(let h of a||[]){let p=h.text||"";if(!p)continue;l=p;let u=h.position;if(u){let m=[u.topLeft.x,u.topRight.x,u.bottomRight.x,u.bottomLeft.x],f=[u.topLeft.y,u.topRight.y,u.bottomRight.y,u.bottomLeft.y],M=Math.min(...m),w=Math.max(...m),g=Math.min(...f),P=Math.max(...f);d.push({x:M/o,y:g/c,w:(w-M)/o,h:(P-g)/c,label:`${h.format||"QR"}: ${p.slice(0,42)}`,score:1,color:"#a9e7ff"})}}return{boxes:d,banner:l?`QR: ${l}`:null}},dispose(){W=null,_t=null}};var xe="hino_nano_faces_v1",cn=.42,J=null,j=null,ct=null,Ht=null,we=0,Nt=null;function rn(t){return new Promise((e,n)=>{if(window.ort){e();return}let s=document.createElement("script");s.src=t,s.async=!0,s.onload=()=>e(),s.onerror=()=>n(new Error(`Failed to load script: ${t}`)),document.head.appendChild(s)})}function ye(){try{return JSON.parse(localStorage.getItem(xe)||"[]")}catch{return[]}}function ln(t){localStorage.setItem(xe,JSON.stringify(t))}function dn(t,e){let n=0,s=0,o=0;for(let c=0;c<t.length;c+=1)n+=t[c]*e[c],s+=t[c]*t[c],o+=e[c]*e[c];return n/(Math.sqrt(s)*Math.sqrt(o)+1e-8)}async function hn(t,e){if(!j||!window.ort)return null;ct||(ct=document.createElement("canvas"),ct.width=112,ct.height=112,Ht=ct.getContext("2d",{willReadFrequently:!0}));let n=e.width*.12,s=e.height*.12,o=Math.max(0,e.originX-n),c=Math.max(0,e.originY-s),i=Math.min(t.videoWidth-o,e.width+n*2),a=Math.min(t.videoHeight-c,e.height+s*2);Ht.drawImage(t,o,c,i,a,0,0,112,112);let d=Ht.getImageData(0,0,112,112).data,l=new Float32Array(336*112),h=12544;for(let w=0;w<h;w+=1){let g=w*4;l[w]=d[g+2],l[h+w]=d[g+1],l[2*h+w]=d[g]}let p=new window.ort.Tensor("float32",l,[1,3,112,112]),u=j.inputNames[0],f=(await j.run({[u]:p}))[j.outputNames[0]].data,M=0;for(let w=0;w<f.length;w+=1)M+=f[w]*f[w];return M=Math.sqrt(M)+1e-8,Array.from(f,w=>w/M)}var be={id:"face-recognition",name:"Khu\xF4n m\u1EB7t",icon:"\u{1F642}",description:"Nh\u1EADn di\u1EC7n khu\xF4n m\u1EB7t (l\u01B0u localStorage, kh\xF4ng c\u1EA7n server)",intervalMs:280,async init(){if(J)return;let{FilesetResolver:t,FaceDetector:e}=await X(),n=await t.forVisionTasks(N),s=await A(x("face-recognition","blaze_face_short_range.tflite",!1),x("face-recognition","blaze_face_short_range.tflite",!0));J=await e.createFromOptions(n,{baseOptions:{modelAssetPath:s,delegate:"CPU"},runningMode:"VIDEO",minDetectionConfidence:.55});try{let o=await A(x("face-recognition","ort.wasm.min.js",!1),x("face-recognition","ort.wasm.min.js",!0)),c=await A(x("face-recognition","face_recognition_sface_2021dec.onnx",!1),x("face-recognition","face_recognition_sface_2021dec.onnx",!0)),i=o.slice(0,o.lastIndexOf("/")+1);await rn(o),window.ort.env.wasm.wasmPaths=i,window.ort.env.wasm.numThreads=1,j=await window.ort.InferenceSession.create(c,{executionProviders:["wasm"]})}catch(o){console.warn("[face-recognition] SFace ONNX unavailable, running detection only:",o)}},async process(t,e){if(!J||t.readyState<2)return{boxes:[]};let n=Math.max(Math.round(e),we+1);we=n;let s=J.detectForVideo(t,n),o=t.videoWidth||1,c=t.videoHeight||1,i=ye(),a=[];for(let d of s.detections||[]){let l=d.boundingBox;if(!l)continue;let h="Unknown",p=d.categories?.[0]?.score??.9;if(j){let u=await hn(t,l);if(u){Nt=u;let m=null,f=cn;for(let M of i){let w=dn(u,M.embedding);w>f&&(f=w,m=M.name)}m&&(h=m,p=f)}}a.push({x:l.originX/o,y:l.originY/c,w:l.width/o,h:l.height/c,label:h,score:p,color:h==="Unknown"?"#a9e7ff":"#a9e7ff"})}return{boxes:a,action:j&&a.length>0?{label:"+ L\u01B0u khu\xF4n m\u1EB7t n\xE0y",onClick:()=>{if(!Nt)return;let d=window.prompt("Nh\u1EADp t\xEAn ng\u01B0\u1EDDi n\xE0y:");if(!d||!d.trim())return;let l=ye();l.push({name:d.trim(),embedding:Nt}),ln(l)}}:null}},dispose(){J?.close(),J=null,j=null}};var Ut=[ue,pe,_e,Me,be,window.__HINO_MAP3D__,window.__HINO_OBJ3D__,window.__HINO_KEYBOARD3D__].filter(Boolean);var q=document.getElementById("camera"),lt=document.getElementById("overlay"),S=lt.getContext("2d"),fn=document.getElementById("start-overlay"),Xt=document.getElementById("btn-start"),Ft=document.getElementById("start-status"),un=document.getElementById("status-dot"),mn=document.getElementById("status-text"),pn=document.getElementById("btn-flip"),gn=document.getElementById("btn-dock"),_n=document.getElementById("plugin-dock"),Ie=document.getElementById("plugin-grid"),Ee=document.getElementById("plugin-banner"),Mn=document.getElementById("plugin-banner-text"),wt=document.getElementById("plugin-banner-action"),Bt=document.getElementById("snap-toast"),Mt=document.getElementById("hand-cursor"),wn=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]],Ae=new ht,De=new ut({cooldownMs:900}),Se=new gt({onClick:()=>{const fl=document.getElementById("cursor-flash");if(!fl)return;const st=performance.now(),half=0.022*window.innerHeight;fl.hidden=!1;const step=()=>{const el=performance.now()-st;if(el>=240){fl.hidden=!0;return;}const t=el/240,sz=half*2*(1+t*1.35);fl.style.width=`${sz}px`;fl.style.height=`${sz}px`;fl.style.opacity=String((1-t)*0.9);requestAnimationFrame(step);};step();},onCursorMove:({visible:t,x:e,y:n,pinching:s,ratio:r,overInteractive:ov})=>{Mt.classList.toggle("hidden",!t);if(!t)return;const half=Math.max(14,0.022*window.innerHeight),fr=document.getElementById("cursor-frame"),pp=document.getElementById("cursor-pip");Mt.style.left=`${e}px`;Mt.style.top=`${n}px`;Mt.style.setProperty("--thick",`${Math.max(1.8,half*0.09)}px`);const sc=s?0.72:ov?1.18:1,fsz=half*2*sc;if(fr){fr.style.width=`${fsz}px`;fr.style.height=`${fsz}px`;fr.style.opacity=String(s?0.98:ov?0.95:0.72);fr.style.color=s?"#a9e7ff":ov?"#a9e7ff":"#a9e7ff";}const prog=s?1:Math.max(0,Math.min(1,(0.55-(r||1))/0.25)),psz=half*2*(0.12+prog*0.26);if(pp){pp.style.width=`${psz}px`;pp.style.height=`${psz}px`;pp.style.opacity=String(s?1:0.65);pp.style.background=s?"#a9e7ff":"#a9e7ff";}}}),tt="user",rt=null,Pe=!1,Vt=!1,ve=null,dt=new Map,Wt=null;function Ce(t,e=!1){mn.textContent=t,un.classList.toggle("ok",e)}function Te(t){Vt=typeof t=="boolean"?t:!Vt,_n.classList.toggle("hidden",!Vt)}function yn(t){Bt.textContent=`SNAP ${Math.round(t*100)}%`,Bt.classList.remove("hidden"),clearTimeout(ve),ve=setTimeout(()=>Bt.classList.add("hidden"),650)}function yt(){Ie.innerHTML="";for(let t of Ut){let e=dt.get(t.id),n=document.createElement("button");n.className="plugin-row",n.dataset.interactive="true",e?.enabled&&n.classList.add("active"),e?.loading&&n.classList.add("loading");let s=e?.loading?"DANG TAI":e?.enabled?"ON":"OFF";n.innerHTML=`<span class="plugin-row__info"><span class="plugin-row__title">${t.name}</span><span class="plugin-row__desc">${t.description||""}</span></span><span class="plugin-row__state">${s}</span>`,n.addEventListener("click",()=>{void xn(t.id)}),Ie.appendChild(n)}}async function xn(t){let e=dt.get(t);if(!(!e||e.loading)){if(e.enabled){e.enabled=!1,e.result=null,e.plugin.dispose?.(),yt();return}e.loading=!0,yt();try{await e.plugin.init(),e.enabled=!0,e.lastRun=0,Te(!1)}catch(n){console.error(`[${t}] failed to init:`,n),Ce(`L\u1ED7i t\u1EA3i ${e.plugin.name}`,!1)}finally{e.loading=!1,yt()}}}async function Le(){rt&&(rt.getTracks().forEach(t=>t.stop()),rt=null),rt=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:tt},width:{ideal:1280},height:{ideal:720}},audio:!1}),q.srcObject=rt,q.classList.toggle("mirrored",tt==="user"),await q.play(),ke()}function ke(){lt.width=window.innerWidth,lt.height=window.innerHeight}window.addEventListener("resize",ke);function bn(t){let e=lt.width,n=lt.height;S.clearRect(0,0,e,n);let s=tt==="user";let o=null,c=null;for(let i of dt.values())if(!(!i.enabled||!i.result)){i.result.banner&&(o=i.result.banner),i.result.action&&(c=i.result.action);for(let a of i.result.boxes||[]){let d=(s?1-(a.x+a.w):a.x)*e,l=a.y*n,h=a.w*e,p=a.h*n,u=a.color||"#a9e7ff";S.save();S.strokeStyle=u;S.shadowColor=u;S.shadowBlur=10;S.lineWidth=1.5;S.strokeRect(d,l,h,p);const cL=Math.min(18,h*0.25,p*0.25);S.lineWidth=3;S.beginPath();S.moveTo(d,l+cL);S.lineTo(d,l);S.lineTo(d+cL,l);S.moveTo(d+h-cL,l);S.lineTo(d+h,l);S.lineTo(d+h,l+cL);S.moveTo(d,l+p-cL);S.lineTo(d,l+p);S.lineTo(d+cL,l+p);S.moveTo(d+h-cL,l+p);S.lineTo(d+h,l+p);S.lineTo(d+h,l+p-cL);S.stroke();let m=a.score<1?`${a.label} ${Math.round(a.score*100)}%`:a.label;S.font="700 12px ui-monospace, system-ui, sans-serif";let f=S.measureText(m).width+14,ly=Math.max(2,l-24);S.lineWidth=1.2;S.strokeRect(d,ly,f,20);S.fillStyle=u;S.fillText(m,d+7,ly+14);S.restore()}}o||c?(Ee.classList.remove("hidden"),Mn.textContent=o||"",c?(wt.textContent=c.label,wt.classList.remove("hidden"),Wt=c.onClick):(wt.classList.add("hidden"),Wt=null)):Ee.classList.add("hidden")}var $t=!1;async function Oe(t){if(!Pe||(requestAnimationFrame(Oe),q.readyState<2))return;let e=tt==="user",n=Ae.detect(q,t,e),s=null;window.__HINO_DUAL_HAND__.update(n,t,e);for(const f of window.__HINO_HAND_HOOKS__||[])try{f(n,t,e)}catch(x){console.warn("[hand-hook]",x)}let o=De.update(n,t,window.__HINO_DUAL_HAND__.isAnyBusy());if(o.snapped&&(yn(o.probability),Te()),!$t)for(let c of dt.values()){if(!c.enabled)continue;let i=c.plugin.intervalMs||200;if(t-c.lastRun>=i){c.lastRun=t,$t=!0,c.plugin.process(q,t).then(a=>{c.enabled&&(c.result=a)}).catch(a=>console.warn(`[${c.plugin.id}]`,a)).finally(()=>{$t=!1});break}}bn(n)}for(let t of Ut)dt.set(t.id,{plugin:t,enabled:!1,loading:!1,lastRun:0,result:null});yt();window.__HINO_PLUGIN_OFF__=t=>{dt.get(t)?.enabled&&xn(t)};window.__HINO_CLOSE_MAP3D__=()=>window.__HINO_PLUGIN_OFF__("map3d");gn.addEventListener("click",()=>Te());wt.addEventListener("click",()=>Wt?.());pn.addEventListener("click",async()=>{tt=tt==="user"?"environment":"user",await Le()});Xt.addEventListener("click",async()=>{Xt.disabled=!0,Ft.textContent="XIN QUYEN TRUY CAP...";try{try{await document.documentElement.requestFullscreen?.()}catch{}try{typeof DeviceOrientationEvent!="undefined"&&typeof DeviceOrientationEvent.requestPermission=="function"&&await DeviceOrientationEvent.requestPermission()}catch{}try{typeof DeviceMotionEvent!="undefined"&&typeof DeviceMotionEvent.requestPermission=="function"&&await DeviceMotionEvent.requestPermission()}catch{}const gpsPerm=navigator.geolocation?new Promise(r=>{const tm=setTimeout(r,4e3);navigator.geolocation.getCurrentPosition(()=>{clearTimeout(tm);r()},()=>{clearTimeout(tm);r()},{timeout:3500})}):Promise.resolve();Ft.textContent="XIN QUYEN CAMERA & GPS...";await Promise.all([Le(),gpsPerm]);Ft.textContent="DANG TAI HAND & SNAP MODEL...";await Promise.all([Ae.init(),De.init()]);fn.classList.add("hidden"),Ce("READY / BUNG TAY MO PLUGIN",!0),Pe=!0,requestAnimationFrame(Oe)}catch(t){console.error(t),Ft.textContent=`LOI: ${t.message||t}`,Xt.disabled=!1}});
     </script>
   </body>
 </html>
