@@ -203,13 +203,6 @@ html, body, #app {
   background: var(--neon);
   box-shadow: 0 0 10px var(--neon-bright);
 }
-.dock-hint {
-  font-size: 10px;
-  opacity: 0.72;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-}
-
 .plugin-grid {
   display: flex;
   flex-direction: column;
@@ -706,13 +699,6 @@ html, body, #app {
   border-color: var(--ui-color);
   box-shadow: var(--o3d-glow);
 }
-.obj3d-screen .o3d-hint {
-  font-size: 11px;
-  line-height: 1.5;
-  color: var(--text-dim);
-  border-left: 2px solid var(--ui-color);
-  padding-left: 10px;
-}
 .obj3d-screen .o3d-modal__actions {
   display: flex;
   justify-content: flex-end;
@@ -888,7 +874,6 @@ html, body, #app {
       <section id="plugin-dock" class="plugin-dock hidden" aria-label="Plugins">
         <div class="strip-header">
           <span>PLUGINS</span>
-          <span class="dock-hint">CHUM DE CLICK / BUNG TAY DE DONG</span>
         </div>
         <div id="plugin-grid" class="plugin-grid"></div>
       </section>
@@ -919,9 +904,9 @@ html, body, #app {
     </div>
 
     <script type="module">
-var Nt="https://cdn.jsdelivr.net/npm/three@0.172.0/+esm",Rt="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css",Pt="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js",It=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"],m=null,y=0,S=null,dt=null,j=null,C=null,V=null,_=null,K=null,Z=null,Q=null,U=null,v=null,X=null,L=null,D=null,G=null,N=null,it=0,T=null,k=[],M=null,lt=null,H=null,O=null,z=null,st=!0,ut=0,B=.65,Y=.58,A=210,at=0,rt=0,ht=!1,c=null,ot=!1,tt=0,et=0,F=21.0285,W=105.8542;function Gt(){return new Promise((i,e)=>{if(window.L){i(window.L);return}if(!document.querySelector("link[data-leaflet]")){let s=document.createElement("link");s.rel="stylesheet",s.href=Rt,s.dataset.leaflet="1",document.head.appendChild(s)}let t=document.createElement("script");t.src=Pt,t.async=!0,t.onload=()=>i(window.L),t.onerror=()=>e(new Error("Leaflet load failed")),document.head.appendChild(t)})}function vt(i,e,t,s){let a=Math.cos(t*Math.PI/180);return[(e-s)*111320*a,-(i-t)*110540]}function J(i,e){if(!_||!j)return null;let t=j.getBoundingClientRect();return _.containerPointToLatLng([i-t.left,e-t.top])}function Et(i,e){if(!_||!window.L)return;let t=window.L.divIcon({className:"holo-beacon-wrap",html:'<span class="holo-location-beacon"></span>',iconSize:[24,24],iconAnchor:[12,12]});Z?Z.setLatLng([i,e]):Z=window.L.marker([i,e],{icon:t,interactive:!1}).addTo(_)}function Ct(i,e){if(!_||!window.L||!i||!e)return;let t=window.L.latLngBounds(i,e),s=t.getSouthWest(),a=t.getNorthEast();if(Q={south:s.lat,west:s.lng,north:a.lat,east:a.lng},K?K.setBounds(t):K=window.L.rectangle(t,{color:"#a9e7ff",weight:3,opacity:1,fillColor:"#a9e7ff",fillOpacity:.22,interactive:!1}).addTo(_),V&&(V.disabled=!1,V.classList.add("ready")),S){let o=Math.round(Math.abs(a.lng-s.lng)*111320*Math.cos(s.lat*Math.PI/180)),l=Math.round(Math.abs(a.lat-s.lat)*110540);S.textContent=`${o}M x ${l}M \xB7 BAM NEXT DE RENDER 3D`}}async function Bt(i,e,t,s){let a=`https://api.openstreetmap.org/api/0.6/map?bbox=${e},${i},${s},${t}`,o=new AbortController,l=setTimeout(()=>o.abort(),12e3);try{let d=await fetch(a,{signal:o.signal});if(clearTimeout(l),!d.ok)throw new Error(`OSM ${d.status}`);let g=new DOMParser().parseFromString(await d.text(),"application/xml"),u=new Map;g.querySelectorAll("node").forEach(r=>{u.set(r.getAttribute("id")||"",{lat:Number(r.getAttribute("lat")),lon:Number(r.getAttribute("lon"))})});let n=[];return g.querySelectorAll("way").forEach(r=>{let h={};if(r.querySelectorAll(":scope > tag").forEach(p=>{h[p.getAttribute("k")||""]=p.getAttribute("v")||""}),!h.building&&!h["building:part"]&&!h.highway)return;let f=[];r.querySelectorAll(":scope > nd").forEach(p=>{let x=u.get(p.getAttribute("ref")||"");x&&f.push(x)}),f.length>=2&&n.push({id:Number(r.getAttribute("id")),tags:h,geometry:f})}),{elements:n}}catch{return clearTimeout(l),null}}async function $t(i,e,t,s){let a=await Bt(i,e,t,s);if(a&&a.elements.length>0)return a;let o=`${i},${e},${t},${s}`,l=`[out:json][timeout:14];(way["building"](${o});way["building:part"](${o});way["highway"](${o}););out geom;`;for(let d of It)try{let g=new AbortController,u=setTimeout(()=>g.abort(),12e3),n=await fetch(d,{method:"POST",body:"data="+encodeURIComponent(l),headers:{"Content-Type":"application/x-www-form-urlencoded"},signal:g.signal});if(clearTimeout(u),n.ok)return await n.json()}catch{}return null}function wt(){if(D){for(;D.children.length>0;){let i=D.children.pop();i.traverse?.(e=>{e.geometry?.dispose?.(),e.material?.dispose?.()}),i.geometry?.dispose?.(),i.material?.dispose?.()}G=null,N=null,k=[],M=null,H=null,O=null}}function Tt(i){let e=Math.max(240,Math.min(900,i*1.4));G=new c.GridHelper(e,30,11134975,11134975),G.material.transparent=!0,G.material.opacity=.24,G.visible=st,D.add(G);let t=new c.RingGeometry(.92,1,48),s=new c.MeshBasicMaterial({color:11134975,transparent:!0,opacity:.45,side:c.DoubleSide});N=new c.Mesh(t,s),N.rotation.x=-Math.PI/2,N.position.y=.25,N.userData.maxR=e*.5,D.add(N)}function zt(i,e,t,s){wt(),Tt(s);let a=new c.MeshStandardMaterial({color:11134975,emissive:11134975,emissiveIntensity:.18,transparent:!0,opacity:.13,roughness:.12,metalness:.35,side:c.DoubleSide}),o=new c.LineBasicMaterial({color:11134975,transparent:!0,opacity:.9}),l=new c.LineBasicMaterial({color:11134975,transparent:!0,opacity:.36}),d=new c.LineBasicMaterial({color:11134975,transparent:!0,opacity:.82}),g=0,u=0;for(let n of i.elements||[]){let r=n.geometry;if(!r||r.length<2)continue;let h=n.tags||{};if(h.building||h["building:part"]){let f=r.map(w=>vt(w.lat,w.lon,e,t)),p=new c.Shape;p.moveTo(f[0][0],-f[0][1]);for(let w=1;w<f.length;w+=1)p.lineTo(f[w][0],-f[w][1]);let x=Number(h.min_height)||0,b=Number(h["building:levels"])||3,E=Math.min(140,Math.max(6,Number(h.height)||b*3.6)),P=Math.max(3,E-x);try{let w=new c.ExtrudeGeometry(p,{depth:P,steps:1,bevelEnabled:!1});w.rotateX(-Math.PI/2),x>0&&w.translate(0,x,0);let I=a.clone(),R=o.clone(),$=new c.Mesh(w,I),yt=new c.LineSegments(new c.EdgesGeometry(w,12),R);if(yt.raycast=()=>{},$.add(yt),$.userData={isBuilding:!0,name:h.name||h["addr:housename"]||`BUILDING #${g+1}`,levels:b,height:Math.round(E),myWall:I,myEdge:R},k.push($),E>=24){let Ot=Math.min(8,E*.12);w.computeBoundingBox();let xt=(w.boundingBox.min.x+w.boundingBox.max.x)*.5,Mt=(w.boundingBox.min.z+w.boundingBox.max.z)*.5,q=new c.ExtrudeGeometry(p,{depth:Ot,steps:1,bevelEnabled:!1});q.rotateX(-Math.PI/2),q.translate(-xt,0,-Mt),q.scale(.76,1,.76),q.translate(xt,E,Mt);let _t=new c.LineSegments(new c.EdgesGeometry(q,12),R);_t.raycast=()=>{},$.add(_t),q.dispose()}D.add($),g+=1}catch{}}else if(h.highway){let f=r.map(x=>{let[b,E]=vt(x.lat,x.lon,e,t);return new c.Vector3(b,.35,E)}),p=["primary","secondary","trunk","tertiary"].includes(h.highway);D.add(new c.Line(new c.BufferGeometry().setFromPoints(f),p?d:l)),u+=1}}return it=performance.now(),{bCount:g,rCount:u}}function mt(){m&&(m.dataset.step=String(y),dt&&dt.classList.toggle("hidden",y!==0),C&&C.classList.toggle("hidden",y!==1),m.querySelector("#m3d-next").classList.toggle("hidden",y!==0),m.querySelector("#m3d-back").classList.toggle("hidden",y!==1),m.querySelector("#m3d-spin").classList.toggle("hidden",y!==1),m.querySelector("#m3d-grid").classList.toggle("hidden",y!==1),m.querySelector("#m3d-in").classList.toggle("hidden",y!==1),m.querySelector("#m3d-out").classList.toggle("hidden",y!==1),y===0&&_&&setTimeout(()=>_.invalidateSize(),60))}function Dt(i){if(!v||!X||!L||(ut=requestAnimationFrame(Dt),y!==1))return;if(ht&&!ot&&(B+=.004),it>0&&D){let a=Math.min(1,(performance.now()-it)/650),o=1-Math.pow(1-a,3);D.scale.y=Math.max(.02,o),a>=1&&(it=0)}if(N){let a=(i||0)%3600/3600,o=4+a*(N.userData.maxR||180);N.scale.set(o,o,1),N.material.opacity=(1-a)*.42}let e=at+Math.cos(B)*Math.cos(Y)*A,t=Math.sin(Y)*A,s=rt+Math.sin(B)*Math.cos(Y)*A;L.position.set(e,Math.max(12,t),s),L.lookAt(at,12,rt),v.render(X,L)}function ft(i,e){if(!v||!L||!c)return null;T||(T=new c.Raycaster),lt||(lt=new c.Plane(new c.Vector3(0,1,0),0));let t=v.domElement.getBoundingClientRect(),s=new c.Vector2((i-t.left)/t.width*2-1,-((e-t.top)/t.height)*2+1);T.setFromCamera(s,L);let a=new c.Vector3;return T.ray.intersectPlane(lt,a)?a:null}function Xt(i,e){if(y!==1||!v||!L||!k.length)return null;T||(T=new c.Raycaster);let t=v.domElement.getBoundingClientRect();if(i<t.left||i>t.right||e<t.top||e>t.bottom)return null;let s=new c.Vector2((i-t.left)/t.width*2-1,-((e-t.top)/t.height)*2+1);T.setFromCamera(s,L);let a=T.intersectObjects(k,!1);return a.length>0?a[0].object:null}function pt(i){if(M&&M.userData&&(M.userData.myWall.opacity=.13,M.userData.myWall.emissiveIntensity=.18,M.userData.myEdge.opacity=.9),M=i,M&&M.userData){M.userData.myWall.opacity=.42,M.userData.myWall.emissiveIntensity=.65,M.userData.myEdge.opacity=1;let e=M.userData;S&&(S.textContent=`SELECTED: ${e.name} (${e.levels}F \xB7 ${e.height}M) \xB7 1 TAY DI CHUYEN \xB7 2 TAY PHONG TO`)}else S&&y===1&&(S.textContent=`${k.length} TOA NHA \xB7 CLICK TOA NHA DE CHON \xB7 1 TAY XOAY \xB7 2 TAY ZOOM`)}function Ht(i,e){if(y!==1||!v||!L||!k.length)return!1;T||(T=new c.Raycaster);let t=v.domElement.getBoundingClientRect();if(i<t.left||i>t.right||e<t.top||e>t.bottom)return!1;let s=new c.Vector2((i-t.left)/t.width*2-1,-((e-t.top)/t.height)*2+1);T.setFromCamera(s,L);let a=T.intersectObjects(k,!1);if(a.length>0){let o=a[0].object;return pt(o===M?null:o),!0}return M?(pt(null),!0):!1}async function Yt(){if(v)return;c||(c=await import(Nt));let i=C.clientWidth||window.innerWidth,e=C.clientHeight||window.innerHeight;v=new c.WebGLRenderer({antialias:!0,alpha:!0}),v.setClearColor(0,0),v.setPixelRatio(Math.min(window.devicePixelRatio||1,2)),v.setSize(i,e),C.appendChild(v.domElement),X=new c.Scene,X.add(new c.AmbientLight(11134975,.7));let t=new c.DirectionalLight(11134975,.9);t.position.set(120,260,140),X.add(t),L=new c.PerspectiveCamera(48,i/e,1,2600),D=new c.Group,X.add(D);let s=0,a=0;C.addEventListener("pointerdown",o=>{ot=!0,s=tt=o.clientX,a=et=o.clientY,window.__HINO_MAP3D_GESTURE__?.onSingleStart(o.clientX,o.clientY)}),C.addEventListener("pointerup",o=>{Math.hypot(o.clientX-s,o.clientY-a)<8&&Ht(o.clientX,o.clientY)}),window.addEventListener("pointerup",()=>{ot=!1,window.__HINO_MAP3D_GESTURE__?.onSingleEnd()}),window.addEventListener("pointermove",o=>{if(!(!ot||y!==1)){if(H&&O){let l=ft(o.clientX,o.clientY);l&&(H.position.x=l.x+O.x,H.position.z=l.z+O.z),tt=o.clientX,et=o.clientY;return}B+=(o.clientX-tt)*.009,Y=Math.max(.12,Math.min(1.42,Y+(o.clientY-et)*.007)),tt=o.clientX,et=o.clientY}}),C.addEventListener("wheel",o=>{y===1&&(A=Math.max(45,Math.min(720,A+o.deltaY*.25)))},{passive:!0}),Dt(0)}async function kt(){if(!Q)return;let{south:i,west:e,north:t,east:s}=Q,a=(i+t)*.5,o=(e+s)*.5,l=Math.max(Math.abs(s-e)*111320*Math.cos(a*Math.PI/180),Math.abs(t-i)*110540);if(y=1,at=0,rt=0,A=Math.max(120,Math.min(480,l*.85)),mt(),await Yt(),v&&C){let g=C.clientWidth||window.innerWidth,u=C.clientHeight||window.innerHeight;v.setSize(g,u),L.aspect=g/u,L.updateProjectionMatrix()}wt(),Tt(l),S&&(S.textContent=`DANG TAI DU LIEU OSM THUC (${a.toFixed(4)}, ${o.toFixed(4)})...`);let d=await $t(i,e,t,s);if(d&&d.elements&&d.elements.length>0){let{bCount:g,rCount:u}=zt(d,a,o,l);S&&(S.textContent=`${g} TOA NHA / ${u} DUONG \xB7 1 TAY XOAY \xB7 2 TAY ZOOM`)}else S&&(S.textContent="KHONG CO DU LIEU OSM TRONG VUNG NAY \xB7 BAM BACK CHON LAI")}function qt(){navigator.geolocation&&navigator.geolocation.getCurrentPosition(i=>{F=i.coords.latitude,W=i.coords.longitude,_?.setView([F,W],16,{animate:!1}),Et(F,W)},()=>{Et(F,W)},{enableHighAccuracy:!0,timeout:8e3,maximumAge:6e4})}window.__HINO_MAP3D_GESTURE__={isOpen:()=>!!m,onSingleStart(i,e){if(!m||y!==1)return;let t=Xt(i,e);if(t){t!==M&&pt(t),H=t;let s=ft(i,e);O=s?{x:t.position.x-s.x,z:t.position.z-s.z}:null}else H=null,O=null},onSingleEnd(){H=null,O=null},onTap(i,e){return Ht(i,e)},onSingleDrag(i,e,t,s){if(!m)return!1;if(y===0&&_)return _.panBy([-i,-e],{animate:!1}),!0;if(y===1){if(H&&O&&typeof t=="number"&&typeof s=="number"){let a=ft(t,s);if(a)return H.position.x=a.x+O.x,H.position.z=a.z+O.z,!0}return B+=i*.009,Y=Math.max(.12,Math.min(1.42,Y+e*.007)),!0}return!1},onTwoHand({phase:i,left:e,right:t,center:s,dist:a,scale:o,rotation:l,panX:d,panY:g}){if(!m)return!1;if(y===0&&_){if(i==="start"&&(U=a/Math.max(window.innerWidth,1)<.24?"draw":"zoom"),U==="draw"){let u=J(e.x,e.y),n=J(t.x,t.y);u&&n&&Ct(u,n)}else if(U==="zoom"&&i==="move"&&o&&o!==1){let u=Math.min(18,Math.max(3,_.getZoom()+Math.log2(o))),n=J(s.x,s.y);n&&_.setZoomAround(n,u,{animate:!1})}return i==="end"&&(U=null),!0}if(y===1){if(M){let u=Math.max(24,Math.abs(t.x-e.x)),n=Math.max(24,Math.abs(t.y-e.y));if(i==="start")return z={spanX:u,spanY:n,sx:M.scale.x,sy:M.scale.y,sz:M.scale.z},!0;if(i==="move"&&z){let r=u/z.spanX,h=n/z.spanY,f=Math.max(.35,Math.min(3.5,z.sx*r)),p=Math.max(.3,Math.min(6,z.sy*h));return M.scale.set(f,p,f),S&&M.userData&&(S.textContent=`${M.userData.name} \xB7 RONG ${f.toFixed(2)}X \xB7 CAO ${p.toFixed(2)}X`),!0}if(i==="end")return z=null,!0}if(i==="move"&&(o&&o>0&&(A=Math.max(45,Math.min(720,A/Math.pow(o,1.25)))),l&&(B-=l*1.1),d||g)){let u=A*.0018,n=Math.cos(B),r=Math.sin(B);at+=(-d*r-g*n)*u,rt+=(d*n-g*r)*u}return!0}return!1}};var Ut={id:"map3d",name:"BAN DO 3D",icon:"",description:"Chum 2 tay ve vung tren ban do 2D roi bam NEXT de render 3D",intervalMs:1e3,async init(){if(!m){y=0,Q=null,K=null,Z=null,U=null,m=document.createElement("div"),m.className="map3d-screen",m.innerHTML=`
+var Nt="https://cdn.jsdelivr.net/npm/three@0.172.0/+esm",Rt="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css",Pt="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js",It=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"],m=null,y=0,S=null,dt=null,j=null,C=null,V=null,_=null,K=null,Z=null,Q=null,U=null,v=null,X=null,L=null,D=null,G=null,N=null,it=0,T=null,k=[],M=null,lt=null,H=null,O=null,z=null,st=!0,ut=0,B=.65,Y=.58,A=210,at=0,rt=0,ht=!1,c=null,ot=!1,tt=0,et=0,F=21.0285,W=105.8542;function Gt(){return new Promise((i,e)=>{if(window.L){i(window.L);return}if(!document.querySelector("link[data-leaflet]")){let s=document.createElement("link");s.rel="stylesheet",s.href=Rt,s.dataset.leaflet="1",document.head.appendChild(s)}let t=document.createElement("script");t.src=Pt,t.async=!0,t.onload=()=>i(window.L),t.onerror=()=>e(new Error("Leaflet load failed")),document.head.appendChild(t)})}function vt(i,e,t,s){let a=Math.cos(t*Math.PI/180);return[(e-s)*111320*a,-(i-t)*110540]}function J(i,e){if(!_||!j)return null;let t=j.getBoundingClientRect();return _.containerPointToLatLng([i-t.left,e-t.top])}function Et(i,e){if(!_||!window.L)return;let t=window.L.divIcon({className:"holo-beacon-wrap",html:'<span class="holo-location-beacon"></span>',iconSize:[24,24],iconAnchor:[12,12]});Z?Z.setLatLng([i,e]):Z=window.L.marker([i,e],{icon:t,interactive:!1}).addTo(_)}function Ct(i,e){if(!_||!window.L||!i||!e)return;let t=window.L.latLngBounds(i,e),s=t.getSouthWest(),a=t.getNorthEast();if(Q={south:s.lat,west:s.lng,north:a.lat,east:a.lng},K?K.setBounds(t):K=window.L.rectangle(t,{color:"#a9e7ff",weight:3,opacity:1,fillColor:"#a9e7ff",fillOpacity:.22,interactive:!1}).addTo(_),V&&(V.disabled=!1,V.classList.add("ready")),S){let o=Math.round(Math.abs(a.lng-s.lng)*111320*Math.cos(s.lat*Math.PI/180)),l=Math.round(Math.abs(a.lat-s.lat)*110540);S.textContent=`${o}M x ${l}M`}}async function Bt(i,e,t,s){let a=`https://api.openstreetmap.org/api/0.6/map?bbox=${e},${i},${s},${t}`,o=new AbortController,l=setTimeout(()=>o.abort(),12e3);try{let d=await fetch(a,{signal:o.signal});if(clearTimeout(l),!d.ok)throw new Error(`OSM ${d.status}`);let g=new DOMParser().parseFromString(await d.text(),"application/xml"),u=new Map;g.querySelectorAll("node").forEach(r=>{u.set(r.getAttribute("id")||"",{lat:Number(r.getAttribute("lat")),lon:Number(r.getAttribute("lon"))})});let n=[];return g.querySelectorAll("way").forEach(r=>{let h={};if(r.querySelectorAll(":scope > tag").forEach(p=>{h[p.getAttribute("k")||""]=p.getAttribute("v")||""}),!h.building&&!h["building:part"]&&!h.highway)return;let f=[];r.querySelectorAll(":scope > nd").forEach(p=>{let x=u.get(p.getAttribute("ref")||"");x&&f.push(x)}),f.length>=2&&n.push({id:Number(r.getAttribute("id")),tags:h,geometry:f})}),{elements:n}}catch{return clearTimeout(l),null}}async function $t(i,e,t,s){let a=await Bt(i,e,t,s);if(a&&a.elements.length>0)return a;let o=`${i},${e},${t},${s}`,l=`[out:json][timeout:14];(way["building"](${o});way["building:part"](${o});way["highway"](${o}););out geom;`;for(let d of It)try{let g=new AbortController,u=setTimeout(()=>g.abort(),12e3),n=await fetch(d,{method:"POST",body:"data="+encodeURIComponent(l),headers:{"Content-Type":"application/x-www-form-urlencoded"},signal:g.signal});if(clearTimeout(u),n.ok)return await n.json()}catch{}return null}function wt(){if(D){for(;D.children.length>0;){let i=D.children.pop();i.traverse?.(e=>{e.geometry?.dispose?.(),e.material?.dispose?.()}),i.geometry?.dispose?.(),i.material?.dispose?.()}G=null,N=null,k=[],M=null,H=null,O=null}}function Tt(i){let e=Math.max(240,Math.min(900,i*1.4));G=new c.GridHelper(e,30,11134975,11134975),G.material.transparent=!0,G.material.opacity=.24,G.visible=st,D.add(G);let t=new c.RingGeometry(.92,1,48),s=new c.MeshBasicMaterial({color:11134975,transparent:!0,opacity:.45,side:c.DoubleSide});N=new c.Mesh(t,s),N.rotation.x=-Math.PI/2,N.position.y=.25,N.userData.maxR=e*.5,D.add(N)}function zt(i,e,t,s){wt(),Tt(s);let a=new c.MeshStandardMaterial({color:11134975,emissive:11134975,emissiveIntensity:.18,transparent:!0,opacity:.13,roughness:.12,metalness:.35,side:c.DoubleSide}),o=new c.LineBasicMaterial({color:11134975,transparent:!0,opacity:.9}),l=new c.LineBasicMaterial({color:11134975,transparent:!0,opacity:.36}),d=new c.LineBasicMaterial({color:11134975,transparent:!0,opacity:.82}),g=0,u=0;for(let n of i.elements||[]){let r=n.geometry;if(!r||r.length<2)continue;let h=n.tags||{};if(h.building||h["building:part"]){let f=r.map(w=>vt(w.lat,w.lon,e,t)),p=new c.Shape;p.moveTo(f[0][0],-f[0][1]);for(let w=1;w<f.length;w+=1)p.lineTo(f[w][0],-f[w][1]);let x=Number(h.min_height)||0,b=Number(h["building:levels"])||3,E=Math.min(140,Math.max(6,Number(h.height)||b*3.6)),P=Math.max(3,E-x);try{let w=new c.ExtrudeGeometry(p,{depth:P,steps:1,bevelEnabled:!1});w.rotateX(-Math.PI/2),x>0&&w.translate(0,x,0);let I=a.clone(),R=o.clone(),$=new c.Mesh(w,I),yt=new c.LineSegments(new c.EdgesGeometry(w,12),R);if(yt.raycast=()=>{},$.add(yt),$.userData={isBuilding:!0,name:h.name||h["addr:housename"]||`BUILDING #${g+1}`,levels:b,height:Math.round(E),myWall:I,myEdge:R},k.push($),E>=24){let Ot=Math.min(8,E*.12);w.computeBoundingBox();let xt=(w.boundingBox.min.x+w.boundingBox.max.x)*.5,Mt=(w.boundingBox.min.z+w.boundingBox.max.z)*.5,q=new c.ExtrudeGeometry(p,{depth:Ot,steps:1,bevelEnabled:!1});q.rotateX(-Math.PI/2),q.translate(-xt,0,-Mt),q.scale(.76,1,.76),q.translate(xt,E,Mt);let _t=new c.LineSegments(new c.EdgesGeometry(q,12),R);_t.raycast=()=>{},$.add(_t),q.dispose()}D.add($),g+=1}catch{}}else if(h.highway){let f=r.map(x=>{let[b,E]=vt(x.lat,x.lon,e,t);return new c.Vector3(b,.35,E)}),p=["primary","secondary","trunk","tertiary"].includes(h.highway);D.add(new c.Line(new c.BufferGeometry().setFromPoints(f),p?d:l)),u+=1}}return it=performance.now(),{bCount:g,rCount:u}}function mt(){m&&(m.dataset.step=String(y),dt&&dt.classList.toggle("hidden",y!==0),C&&C.classList.toggle("hidden",y!==1),m.querySelector("#m3d-next").classList.toggle("hidden",y!==0),m.querySelector("#m3d-back").classList.toggle("hidden",y!==1),m.querySelector("#m3d-spin").classList.toggle("hidden",y!==1),m.querySelector("#m3d-grid").classList.toggle("hidden",y!==1),m.querySelector("#m3d-in").classList.toggle("hidden",y!==1),m.querySelector("#m3d-out").classList.toggle("hidden",y!==1),y===0&&_&&setTimeout(()=>_.invalidateSize(),60))}function Dt(i){if(!v||!X||!L||(ut=requestAnimationFrame(Dt),y!==1))return;if(ht&&!ot&&(B+=.004),it>0&&D){let a=Math.min(1,(performance.now()-it)/650),o=1-Math.pow(1-a,3);D.scale.y=Math.max(.02,o),a>=1&&(it=0)}if(N){let a=(i||0)%3600/3600,o=4+a*(N.userData.maxR||180);N.scale.set(o,o,1),N.material.opacity=(1-a)*.42}let e=at+Math.cos(B)*Math.cos(Y)*A,t=Math.sin(Y)*A,s=rt+Math.sin(B)*Math.cos(Y)*A;L.position.set(e,Math.max(12,t),s),L.lookAt(at,12,rt),v.render(X,L)}function ft(i,e){if(!v||!L||!c)return null;T||(T=new c.Raycaster),lt||(lt=new c.Plane(new c.Vector3(0,1,0),0));let t=v.domElement.getBoundingClientRect(),s=new c.Vector2((i-t.left)/t.width*2-1,-((e-t.top)/t.height)*2+1);T.setFromCamera(s,L);let a=new c.Vector3;return T.ray.intersectPlane(lt,a)?a:null}function Xt(i,e){if(y!==1||!v||!L||!k.length)return null;T||(T=new c.Raycaster);let t=v.domElement.getBoundingClientRect();if(i<t.left||i>t.right||e<t.top||e>t.bottom)return null;let s=new c.Vector2((i-t.left)/t.width*2-1,-((e-t.top)/t.height)*2+1);T.setFromCamera(s,L);let a=T.intersectObjects(k,!1);return a.length>0?a[0].object:null}function pt(i){if(M&&M.userData&&(M.userData.myWall.opacity=.13,M.userData.myWall.emissiveIntensity=.18,M.userData.myEdge.opacity=.9),M=i,M&&M.userData){M.userData.myWall.opacity=.42,M.userData.myWall.emissiveIntensity=.65,M.userData.myEdge.opacity=1;let e=M.userData;S&&(S.textContent=`SELECTED: ${e.name} (${e.levels}F \xB7 ${e.height}M)`)}else S&&y===1&&(S.textContent=`${k.length} TOA NHA`)}function Ht(i,e){if(y!==1||!v||!L||!k.length)return!1;T||(T=new c.Raycaster);let t=v.domElement.getBoundingClientRect();if(i<t.left||i>t.right||e<t.top||e>t.bottom)return!1;let s=new c.Vector2((i-t.left)/t.width*2-1,-((e-t.top)/t.height)*2+1);T.setFromCamera(s,L);let a=T.intersectObjects(k,!1);if(a.length>0){let o=a[0].object;return pt(o===M?null:o),!0}return M?(pt(null),!0):!1}async function Yt(){if(v)return;c||(c=await import(Nt));let i=C.clientWidth||window.innerWidth,e=C.clientHeight||window.innerHeight;v=new c.WebGLRenderer({antialias:!0,alpha:!0}),v.setClearColor(0,0),v.setPixelRatio(Math.min(window.devicePixelRatio||1,2)),v.setSize(i,e),C.appendChild(v.domElement),X=new c.Scene,X.add(new c.AmbientLight(11134975,.7));let t=new c.DirectionalLight(11134975,.9);t.position.set(120,260,140),X.add(t),L=new c.PerspectiveCamera(48,i/e,1,2600),D=new c.Group,X.add(D);let s=0,a=0;C.addEventListener("pointerdown",o=>{ot=!0,s=tt=o.clientX,a=et=o.clientY,window.__HINO_MAP3D_GESTURE__?.onSingleStart(o.clientX,o.clientY)}),C.addEventListener("pointerup",o=>{Math.hypot(o.clientX-s,o.clientY-a)<8&&Ht(o.clientX,o.clientY)}),window.addEventListener("pointerup",()=>{ot=!1,window.__HINO_MAP3D_GESTURE__?.onSingleEnd()}),window.addEventListener("pointermove",o=>{if(!(!ot||y!==1)){if(H&&O){let l=ft(o.clientX,o.clientY);l&&(H.position.x=l.x+O.x,H.position.z=l.z+O.z),tt=o.clientX,et=o.clientY;return}B+=(o.clientX-tt)*.009,Y=Math.max(.12,Math.min(1.42,Y+(o.clientY-et)*.007)),tt=o.clientX,et=o.clientY}}),C.addEventListener("wheel",o=>{y===1&&(A=Math.max(45,Math.min(720,A+o.deltaY*.25)))},{passive:!0}),Dt(0)}async function kt(){if(!Q)return;let{south:i,west:e,north:t,east:s}=Q,a=(i+t)*.5,o=(e+s)*.5,l=Math.max(Math.abs(s-e)*111320*Math.cos(a*Math.PI/180),Math.abs(t-i)*110540);if(y=1,at=0,rt=0,A=Math.max(120,Math.min(480,l*.85)),mt(),await Yt(),v&&C){let g=C.clientWidth||window.innerWidth,u=C.clientHeight||window.innerHeight;v.setSize(g,u),L.aspect=g/u,L.updateProjectionMatrix()}wt(),Tt(l),S&&(S.textContent=`DANG TAI DU LIEU OSM THUC (${a.toFixed(4)}, ${o.toFixed(4)})...`);let d=await $t(i,e,t,s);if(d&&d.elements&&d.elements.length>0){let{bCount:g,rCount:u}=zt(d,a,o,l);S&&(S.textContent=`${g} TOA NHA / ${u} DUONG`)}else S&&(S.textContent="KHONG CO DU LIEU OSM TRONG VUNG NAY")}function qt(){navigator.geolocation&&navigator.geolocation.getCurrentPosition(i=>{F=i.coords.latitude,W=i.coords.longitude,_?.setView([F,W],16,{animate:!1}),Et(F,W)},()=>{Et(F,W)},{enableHighAccuracy:!0,timeout:8e3,maximumAge:6e4})}window.__HINO_MAP3D_GESTURE__={isOpen:()=>!!m,onSingleStart(i,e){if(!m||y!==1)return;let t=Xt(i,e);if(t){t!==M&&pt(t),H=t;let s=ft(i,e);O=s?{x:t.position.x-s.x,z:t.position.z-s.z}:null}else H=null,O=null},onSingleEnd(){H=null,O=null},onTap(i,e){return Ht(i,e)},onSingleDrag(i,e,t,s){if(!m)return!1;if(y===0&&_)return _.panBy([-i,-e],{animate:!1}),!0;if(y===1){if(H&&O&&typeof t=="number"&&typeof s=="number"){let a=ft(t,s);if(a)return H.position.x=a.x+O.x,H.position.z=a.z+O.z,!0}return B+=i*.009,Y=Math.max(.12,Math.min(1.42,Y+e*.007)),!0}return!1},onTwoHand({phase:i,left:e,right:t,center:s,dist:a,scale:o,rotation:l,panX:d,panY:g}){if(!m)return!1;if(y===0&&_){if(i==="start"&&(U=a/Math.max(window.innerWidth,1)<.24?"draw":"zoom"),U==="draw"){let u=J(e.x,e.y),n=J(t.x,t.y);u&&n&&Ct(u,n)}else if(U==="zoom"&&i==="move"&&o&&o!==1){let u=Math.min(18,Math.max(3,_.getZoom()+Math.log2(o))),n=J(s.x,s.y);n&&_.setZoomAround(n,u,{animate:!1})}return i==="end"&&(U=null),!0}if(y===1){if(M){let u=Math.max(24,Math.abs(t.x-e.x)),n=Math.max(24,Math.abs(t.y-e.y));if(i==="start")return z={spanX:u,spanY:n,sx:M.scale.x,sy:M.scale.y,sz:M.scale.z},!0;if(i==="move"&&z){let r=u/z.spanX,h=n/z.spanY,f=Math.max(.35,Math.min(3.5,z.sx*r)),p=Math.max(.3,Math.min(6,z.sy*h));return M.scale.set(f,p,f),S&&M.userData&&(S.textContent=`${M.userData.name} \xB7 RONG ${f.toFixed(2)}X \xB7 CAO ${p.toFixed(2)}X`),!0}if(i==="end")return z=null,!0}if(i==="move"&&(o&&o>0&&(A=Math.max(45,Math.min(720,A/Math.pow(o,1.25)))),l&&(B-=l*1.1),d||g)){let u=A*.0018,n=Math.cos(B),r=Math.sin(B);at+=(-d*r-g*n)*u,rt+=(d*n-g*r)*u}return!0}return!1}};var Ut={id:"map3d",name:"BAN DO 3D",icon:"",description:"Ban do 3D tu OpenStreetMap",intervalMs:1e3,async init(){if(!m){y=0,Q=null,K=null,Z=null,U=null,m=document.createElement("div"),m.className="map3d-screen",m.innerHTML=`
       <div class="map3d-bar">
-        <span class="map3d-status" id="m3d-status">CHUM 2 TAY GAN NHAU KEO DE VE VUNG \xB7 CHUM XA DE ZOOM</span>
+        <span class="map3d-status" id="m3d-status"></span>
       </div>
       <div class="map3d-body">
         <div class="map3d-2d" id="m3d-2d">
@@ -996,9 +981,6 @@ const O3D_MARKUP = `
           <span>API Key (lưu tại trình duyệt)</span>
           <input data-o3d="key" type="password" placeholder="Nhập API key..." autocomplete="off" />
         </label>
-        <div class="o3d-hint">
-          Mẹo: Nếu không nhập API Key hoặc API lỗi, plugin vẫn tự dựng vật thể 3D theo đường viền ảnh (chế độ Offline của Hino).
-        </div>
         <div class="o3d-modal__actions">
           <button class="m3d-btn m3d-btn--primary" data-interactive data-o3d="settings-save" type="button">LƯU CẤU HÌNH</button>
         </div>
@@ -2547,7 +2529,7 @@ Output raw JSON only.`;
       const CROP_OUTPUT_SIZE = 384;
       const MULTI_FRAME_COUNT = 4;
       const MAX_VERIFY_ATTEMPTS = 4;
-      const IDLE_STATUS = "CHỤM TAY (HOẶC KÉO CHUỘT) VẼ KHUNG QUANH VẬT THỂ ĐỂ TẠO 3D";
+      const IDLE_STATUS = "";
 
       const $ = (sel) => root.querySelector(sel);
       const videoEl = document.getElementById("camera");
@@ -2609,7 +2591,7 @@ Output raw JSON only.`;
         cropPreviewImg.src = dataUri;
         cropPreviewCard.hidden = false;
         cropPreviewLabel.textContent = `ĐÃ QUÉT ${scanFrames.length}/${MULTI_FRAME_COUNT} — QUÉT TIẾP`;
-        setStatus(`Đã quét ${scanFrames.length}/${MULTI_FRAME_COUNT} khung — xoay vật rồi vẽ khung tiếp`);
+        setStatus(`Đã quét ${scanFrames.length}/${MULTI_FRAME_COUNT} khung`);
         updateHud();
       }
 
@@ -2774,7 +2756,7 @@ Output raw JSON only.`;
             if (token !== requestToken || controller.signal.aborted) return;
             const fgMask = extractUniformBgMask(cropped.canvas, gridW, gridH);
             hologram.buildDepthHologram(grid, gridW, gridH, cropAspect, 0.72, fgMask);
-            done("Depth Anything V2 (Local 3D) — chụm tay kéo để xoay, 2 tay để zoom");
+            done("Depth Anything V2 (Local 3D)");
             return;
           }
 
@@ -2829,7 +2811,7 @@ Output raw JSON only.`;
               currentSpec.hollowDepth > 0
                 ? ` · rỗng ${Math.round(currentSpec.hollowDepth * 100)}%`
                 : "";
-            done(`${currentSpec.name} (${currentSpec.kind}${hollowNote}) — chụm tay kéo để xoay 3D`);
+            done(`${currentSpec.name} (${currentSpec.kind}${hollowNote})`);
             return;
           }
         } catch (err) {
@@ -2843,7 +2825,7 @@ Output raw JSON only.`;
         if (token === requestToken) {
           const fallback = fallbackSpecFromCanvas(cropped.canvas, box);
           hologram.buildCadHologram(fallback);
-          done(`${fallback.name} — chụm tay kéo để xoay, 2 tay để zoom`);
+          done(fallback.name);
         }
       }
 
@@ -2878,7 +2860,7 @@ Output raw JSON only.`;
         cropBoxEl.hidden = true;
 
         if (box.x1 - box.x0 < MIN_BOX_SPAN || box.y1 - box.y0 < MIN_BOX_SPAN) {
-          setStatus("Khung quá nhỏ — hãy vẽ khung rộng hơn quanh vật thể");
+          setStatus("Khung quá nhỏ");
           return;
         }
         if (multiActive()) {
@@ -3063,7 +3045,7 @@ Output raw JSON only.`;
           usingStaticImage = true;
           staticImgEl.src = String(reader.result);
           staticImgEl.hidden = false;
-          resetAll("Đã tải ảnh — vẽ khung quanh vật thể trên ảnh để tạo 3D");
+          resetAll("Đã tải ảnh");
         };
         reader.readAsDataURL(file);
         fileInput.value = "";
@@ -3154,7 +3136,7 @@ const obj3dPlugin = {
   id: "obj3d",
   name: "Quét vật thể 3D",
   icon: "",
-  description: "Vẽ khung quanh vật thể để dựng hologram 3D (Depth AI / Vision AI / Offline)",
+  description: "Dựng hologram 3D từ vật thể (Depth AI / Vision AI / Offline)",
   intervalMs: 1000,
   async init() {
     if (o3dScreen) return;
@@ -3227,10 +3209,15 @@ const VKB_ROWS = [
 ];
 const VKB_WIDE = { "⌫": 1.6, "↵": 1.8, "⇧": 1.6, "✕": 1.2, COPY: 1.6, SPACE: 6, "XÓA": 1.6 };
 const VKB_HISTORY_MS = 1000; // cửa sổ thời gian để nhận diện cú vuốt
-const VKB_GRACE_MS = 220; // bỏ qua vài khung hình nhận sai "tay mở" (ngón bị che khi úp tay) mà không hủy cú vuốt
+const VKB_GRACE_MS = 320; // bỏ qua vài khung hình nhận sai "tay mở" (ngón bị che khi úp tay) mà không hủy cú vuốt
 const VKB_COOLDOWN_MS = 700;
-const VKB_MIN_FACING = 0.35; // không cho bàn phím nghiêng gần như nằm ngang (khó nhìn / khó bấm)
-const VKB_SMOOTH = 0.35;
+const VKB_MIN_FACING = 0.2; // nghiêng tối đa ~78° (nằm hẳn ngang thì không nhìn / bấm được)
+const VKB_DEPTH_GAIN = 1.7; // độ sâu (z) MediaPipe ước lượng bị "dẹt" → khuếch đại để góc nghiêng giống tay thật
+const VKB_KB_WIDTH_M = 0.27; // bề ngang bàn phím ngoài đời (m) ≈ 3 lần bề ngang bàn tay
+const VKB_HAND_SCALE_MIN = 0.3;
+const VKB_HAND_SCALE_MAX = 1.8;
+const VKB_POSE_TAU = 90; // ms – làm mượt góc nghiêng / vị trí mỗi khung hình
+const VKB_SIZE_TAU = 160; // ms – làm mượt cỡ bàn phím khi tay tiến / lùi
 
 let vkbLayer = null;
 let vkbEl = null;
@@ -3243,7 +3230,10 @@ let vkbText = "";
 let vkbCaps = false;
 const vkbTracks = { left: [], right: [] };
 const vkbLastOpen = { left: -1e9, right: -1e9 };
-const vkbPose = { y: null, a: null };
+const vkbPose = { y: null, a: null }; // góc đang hiển thị (đã làm mượt)
+const vkbGoal = { y: null, a: null, cy: 0, s: 1 }; // góc / độ cao / cỡ đo được từ tay
+let vkbCy = 0;
+let vkbHandScale = 1;
 
 // ---- Vector 3D ----
 const v3 = (x, y, z) => ({ x, y, z });
@@ -3292,7 +3282,7 @@ function vkbFingerOpen(P, palm, mcp, pip, tip) {
   );
 }
 
-function vkbIsOpenHand(P) {
+function vkbIsOpenHand(P, relaxed = false) {
   const palm = (vDist(P[0], P[5]) + vDist(P[0], P[9]) + vDist(P[0], P[17])) / 3;
   if (!(palm > 0)) return false;
   // Không phải đang chụm (để không lẫn với thao tác bấm phím)
@@ -3304,19 +3294,41 @@ function vkbIsOpenHand(P) {
   if (vkbFingerOpen(P, palm, 13, 14, 16)) open += 1;
   if (vkbFingerOpen(P, palm, 17, 18, 20)) open += 1;
   if (vkbStraight(P, 2, 3, 4) > 0.5 && vDist(P[4], P[5]) > palm * 0.4) open += 1;
-  // Cho phép 1 ngón bị che / nhận sai (thường gặp khi úp tay)
-  return open >= 4;
+  // Cho phép 1 ngón bị che / nhận sai (thường gặp khi úp tay); đang vuốt mở thì dễ hơn (2 ngón)
+  return open >= (relaxed ? 3 : 4);
 }
 
 const vkbSwipeDistance = () => vkbClamp(window.innerWidth * 0.2, 120, 380);
 
+const vkbDeep = (v) => v3(v.x, v.y, v.z * VKB_DEPTH_GAIN);
 function vkbUpdatePose(P) {
   // y: từ gốc ngón giữa về cổ tay (hàng phím dưới nằm phía cổ tay)
-  // a: ngang lòng bàn tay, từ gốc ngón trỏ sang gốc ngón út
-  const y = vSub(P[0], P[9]);
-  const a = vSub(P[17], P[5]);
-  vkbPose.y = vkbPose.y ? vLerp(vkbPose.y, y, VKB_SMOOTH) : y;
-  vkbPose.a = vkbPose.a ? vLerp(vkbPose.a, a, VKB_SMOOTH) : a;
+  // a: ngang lòng bàn tay, từ gốc ngón trỏ sang gốc ngón út (lấy trung bình 2 đường cho đỡ rung)
+  vkbGoal.y = vNorm(vkbDeep(vSub(P[0], vLerp(P[9], P[13], 0.35))));
+  vkbGoal.a = vNorm(vkbDeep(vLerp(vSub(P[17], P[5]), vSub(P[13], P[9]), 0.3)));
+}
+
+// Số px trên màn hình cho 1 mét ở độ sâu của bàn tay: so độ dài xương trên ảnh với độ dài thật
+// (worldLandmarks, mét). Chỉ dùng thành phần x/y của world nên không bị sai khi tay nghiêng.
+// Tay gần camera → số lớn → bàn phím to; tay xa → bàn phím nhỏ.
+const VKB_SEGS = [[0, 5], [0, 9], [0, 13], [0, 17], [5, 9], [9, 13], [13, 17], [5, 17], [1, 5]];
+function vkbHandPxPerM(P, Wd) {
+  if (Wd) {
+    let q = 0;
+    let w = 0;
+    for (const [a, b] of VKB_SEGS) {
+      q += Math.hypot(P[b].x - P[a].x, P[b].y - P[a].y);
+      w += Math.hypot(Wd[b].x - Wd[a].x, Wd[b].y - Wd[a].y);
+    }
+    if (w > 0.02) return q / w;
+  }
+  // Không có tọa độ thật: cổ tay → gốc ngón giữa ≈ 9 cm
+  return Math.hypot(P[9].x - P[0].x, P[9].y - P[0].y) / 0.09;
+}
+
+function vkbMeasureSize(P, Wd) {
+  const W = vkbEl.offsetWidth || 1;
+  vkbGoal.s = vkbClamp((vkbHandPxPerM(P, Wd) * VKB_KB_WIDTH_M) / W, VKB_HAND_SCALE_MIN, VKB_HAND_SCALE_MAX);
 }
 
 // Ma trận xoay đưa mặt phẳng bàn phím về đúng mặt phẳng mu bàn tay.
@@ -3387,13 +3399,22 @@ function vkbAnimate(now) {
   if (!vkbEl || vkbState !== "unrolling") return;
   const dt = vkbAnimLast ? Math.min(64, now - vkbAnimLast) : 16;
   vkbAnimLast = now;
+  // Góc nghiêng, độ cao, cỡ: nội suy mỗi khung hình (60 fps) thay vì nhảy theo nhịp nhận diện tay
+  const kp = 1 - Math.exp(-dt / VKB_POSE_TAU);
+  if (vkbGoal.y && vkbPose.y) {
+    vkbPose.y = vLerp(vkbPose.y, vkbGoal.y, kp);
+    vkbPose.a = vLerp(vkbPose.a, vkbGoal.a, kp);
+  }
+  vkbCy += (vkbGoal.cy - vkbCy) * kp;
+  vkbHandScale += (vkbGoal.s - vkbHandScale) * (1 - Math.exp(-dt / VKB_SIZE_TAU));
+  vkbLayout(vkbCy);
   const tau = vkbFinish ? 120 : 70;
   vkbShownP += (vkbTargetP - vkbShownP) * (1 - Math.exp(-dt / tau));
   if (Math.abs(vkbTargetP - vkbShownP) < 0.003) vkbShownP = vkbTargetP;
   vkbSetReveal(vkbShownP);
   if (vkbFinish === "lock" && vkbShownP >= 1) return vkbSetState("locked", performance.now());
   if (vkbFinish === "cancel" && vkbShownP <= 0) return vkbSetState("hidden", performance.now());
-  if (vkbShownP !== vkbTargetP || vkbFinish) vkbAnimRaf = requestAnimationFrame(vkbAnimate);
+  vkbAnimRaf = requestAnimationFrame(vkbAnimate);
 }
 
 function vkbFinishUnroll(complete) {
@@ -3411,20 +3432,24 @@ function vkbLayout(cy) {
   const H = vkbEl.offsetHeight;
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const cx = vkbClamp(vkbAnchorX - 24 + W / 2, W / 2 + 8, vw - W / 2 - 8);
-  const cyc = vkbClamp(cy, H / 2 + 56, vh - H / 2 - 8);
+  // cỡ theo khoảng cách tay (tâm co giãn ở giữa → tính lại để cạnh trái vẫn ở chỗ bắt đầu vuốt)
+  const hs = vkbHandScale;
+  const sw = W * hs;
+  const sh = H * hs;
+  const cx = vkbClamp(vkbAnchorX - 24 * hs + sw / 2, sw / 2 + 8, vw - sw / 2 - 8);
+  const cyc = vkbClamp(cy, sh / 2 + 56, vh - sh / 2 - 8);
   let left = cx - W / 2;
   let top = cyc - H / 2;
   vkbEl.style.left = `${left.toFixed(1)}px`;
   vkbEl.style.top = `${top.toFixed(1)}px`;
-  vkbEl.style.transform = vkbPoseMatrix();
+  vkbEl.style.transform = vkbPoseMatrix(hs);
 
   // Khi nghiêng 3D + phối cảnh, cạnh gần camera to ra → đo khung đã chiếu,
   // thu nhỏ nếu quá cỡ rồi dịch vào trong màn hình.
   let r = vkbEl.getBoundingClientRect();
   const s = Math.min(1, (vw - 16) / Math.max(1, r.width), (vh - 64) / Math.max(1, r.height));
-  if (s < 1) vkbEl.style.transform = vkbPoseMatrix(s);
-  vkbFitScale = s;
+  if (s < 1) vkbEl.style.transform = vkbPoseMatrix(hs * s);
+  vkbFitScale = hs * s;
   for (let pass = 0; pass < 2; pass += 1) {
     r = vkbEl.getBoundingClientRect();
     const dx = r.left < 8 ? 8 - r.left : r.right > vw - 8 ? vw - 8 - r.right : 0;
@@ -3673,13 +3698,13 @@ window.__HINO_KEYBOARD3D_GESTURE__ = {
 };
 
 // P: landmark theo pixel màn hình (vị trí cú vuốt); W: landmark 3D (nhận diện ngón + góc mu bàn tay)
-function vkbHandleHand(side, P, W, t) {
+function vkbHandleHand(side, P, W, t, Wd) {
   const track = vkbTracks[side];
   if (t < vkbCooldownUntil) {
     track.length = 0;
     return;
   }
-  if (!vkbIsOpenHand(W)) {
+  if (!vkbIsOpenHand(W, vkbState === "unrolling" && vkbDriver === side)) {
     // Nhận sai trong thoáng chốc (ngón bị che khi úp tay) → bỏ qua khung này, chưa hủy
     if (t - vkbLastOpen[side] < VKB_GRACE_MS) return;
     track.length = 0;
@@ -3718,17 +3743,22 @@ function vkbHandleHand(side, P, W, t) {
     vkbShownP = 0;
     vkbTargetP = 0;
     vkbLastForward = t;
-    vkbPose.y = null;
-    vkbPose.a = null;
     vkbSetState("unrolling", t);
     vkbUpdatePose(W);
+    vkbMeasureSize(P, Wd);
+    vkbPose.y = vkbGoal.y;
+    vkbPose.a = vkbGoal.a;
+    vkbCy = vkbGoal.cy = cy;
+    vkbHandScale = vkbGoal.s;
     vkbLayout(cy);
     vkbCacheReveal();
     vkbSetReveal(0);
   }
 
+  // Chỉ cập nhật mục tiêu; vkbAnimate nội suy & vẽ mỗi khung hình
   vkbUpdatePose(W);
-  vkbLayout(cy);
+  vkbMeasureSize(P, Wd);
+  vkbGoal.cy = cy;
   // Mép phải bàn phím = vị trí tay
   const r = vkbEl.getBoundingClientRect();
   const target = vkbClamp((cx - r.left) / Math.max(1, r.width), 0, 1);
@@ -3748,7 +3778,8 @@ function vkbOnHands(hands, t, mirrored) {
     if (seen.has(side)) continue;
     seen.add(side);
     const P = vkbToPx(h.landmarks, mirrored);
-    vkbHandleHand(side, P, vkbToWorld(h.world, mirrored) || P, t);
+    const Wd = vkbToWorld(h.world, mirrored);
+    vkbHandleHand(side, P, Wd || P, t, Wd);
   }
   for (const side of ["left", "right"]) {
     // Mất dấu tay vài khung (vuốt nhanh bị nhòe) → chờ hết thời gian ân hạn mới xử lý
@@ -3846,7 +3877,7 @@ function vkbBuild() {
   display.className = "vkb-display";
   vkbTextEl = document.createElement("span");
   vkbTextEl.className = "vkb-display__text";
-  vkbTextEl.dataset.placeholder = "CHỤM CÁI + TRỎ LÊN PHÍM ĐỂ GÕ";
+  vkbTextEl.dataset.placeholder = "";
   display.appendChild(vkbTextEl);
   vkbEl.appendChild(display);
   for (const row of VKB_ROWS) {
@@ -3905,7 +3936,7 @@ window.__HINO_KEYBOARD3D__ = {
   id: "keyboard3d",
   name: "Bàn phím 3D",
   icon: "",
-  description: "Duỗi 5 ngón + vuốt trái→phải để mở bàn phím theo góc mu bàn tay, chụm cái + trỏ để bấm",
+  description: "Bàn phím ảo 3D theo góc mu bàn tay",
   intervalMs: 400,
   async init() {
     if (vkbEl) return;
@@ -3915,8 +3946,6 @@ window.__HINO_KEYBOARD3D__ = {
     window.addEventListener("deviceorientation", vkbOnOrientation);
   },
   async process() {
-    if (vkbState === "hidden") return { boxes: [], banner: "DUỖI 5 NGÓN TAY & VUỐT TRÁI → PHẢI ĐỂ MỞ BÀN PHÍM" };
-    if (vkbState === "locked") return { boxes: [], banner: "CHỤM CÁI + TRỎ ĐỂ BẤM · 2 TAY CHỤM: PHÓNG / XOAY / DỜI · CHỤM KÉO KHUNG: LẬT 3D · VUỐT PHẢI → TRÁI ĐỂ ẨN" };
     return { boxes: [] };
   },
   dispose() {
