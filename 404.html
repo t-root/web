@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>web</title>
+  <script>
+    // GitHub Pages trả file này cho mọi đường dẫn không có trong bản build.
+    // Bản build chỉ chứa index.html, 404.html và data/, nên mọi trang con
+    // (vd https://t-root.github.io/web/code-universe.html) đều đi qua đây và
+    // được lấy bản MỚI NHẤT trực tiếp từ repo (raw.githubusercontent) → upload trang
+    // mới / sửa trang KHÔNG cần build lại Pages.
+    // URL vẫn nằm dưới /web/ nên đường dẫn tương đối (./data/..., login.html ↔ register.html),
+    // localStorage, cookie giữ nguyên như khi mở trực tiếp.
+    (function () {
+      var m = /^(.*\/)([\w.-]+?)(\.html)?$/i.exec(location.pathname);
+      var page = m && m[2] ? m[2] + '.html' : '';
+      function fail(msg) {
+        document.open();
+        document.write('<!doctype html><meta charset="utf-8"><title>404</title>' +
+          '<body style="font-family:system-ui;padding:24px;background:#000;color:#eee">' +
+          '<p>' + msg + '</p><p><a style="color:#8cf" href="' + (m ? m[1] : '/') + '">← Trang chủ</a></p>');
+        document.close();
+      }
+      // Chỉ nhận trang ở thư mục gốc /web/ (không phải data/..., không phải file .js/.png thiếu).
+      if (!page || m[1] !== '/web/' || (!m[3] && m[2].indexOf('.') >= 0) ||
+          page.toLowerCase() === 'index.html' || page.toLowerCase() === '404.html') {
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { fail('Không tìm thấy trang.'); });
+        else fail('Không tìm thấy trang.');
+        return;
+      }
+      // Bỏ đuôi .html trong URL vẫn mở được: /web/code-universe → /web/code-universe.html
+      if (!m[3]) { location.replace(m[1] + page + location.search + location.hash); return; }
+      var src = 'https://raw.githubusercontent.com/t-root/web/refs/heads/main/' + page + '?t=' + Date.now();
+      fetch(src, { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error(r.status === 404 ? 'không có trong repo' : r.status + ' ' + r.statusText); return r.text(); })
+        .then(function (html) { document.open(); document.write(html); document.close(); })
+        .catch(function (e) { fail('Không tải được <b>' + page + '</b> (' + String(e.message || e).replace(/</g, '&lt;') + ').'); });
+    })();
+  </script>
+</head>
+<body style="background:#000"></body>
+</html>

@@ -1,12 +1,20 @@
 name: Deploy Pages
 
-# Deploy lại GitHub Pages mỗi khi có push lên main (kể cả khi index.html upload trang mới),
-# để mọi trang đều truy cập trực tiếp được, vd https://t-root.github.io/web/code-universe.html.
-# Cách mở qua index (?p=ten-trang.html) vẫn lấy bản mới nhất từ raw.githubusercontent
-# nên dùng được ngay cả khi Pages đang build dở.
+# Chỉ deploy khi index.html, 404.html hoặc thư mục data/ thay đổi.
+# Bản build CHỈ chứa index.html, 404.html và data/. Mọi trang con khác
+# (vd https://t-root.github.io/web/code-universe.html) không có trong bản build nên
+# GitHub Pages trả 404.html, file này tự lấy bản mới nhất từ raw.githubusercontent
+# → upload / sửa trang từ index KHÔNG cần build lại Pages.
+# data/ vẫn deploy vì file JS/WASM trong đó cần đúng MIME type
+# (raw.githubusercontent trả text/plain nên trình duyệt không chạy được).
 on:
   push:
     branches: [main]
+    paths:
+      - "index.html"
+      - "404.html"
+      - "data/**"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -24,9 +32,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Gom file cần deploy
+        run: |
+          mkdir _site
+          cp index.html 404.html _site/
+          cp -r data _site/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
 
   deploy:
     needs: build
