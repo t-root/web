@@ -948,7 +948,7 @@ html, body, #app {
 }
 .hk6-last { min-width: 52px; }
 /* các điểm ở đầu ngón tay (vẽ đè lên camera, không chặn chuột) */
-.hk6-dots { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 21; pointer-events: none; }
+.hk6-dots { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 21; pointer-events: none; }
 .hk6-bits { display: flex; gap: 4px; }
 .hk6-bits i {
   width: 30px;
@@ -4293,7 +4293,9 @@ const HK_TH = {
   ring: { on: 0.44, off: 0.54, deep: 0.36 },
   pinky: { on: 0.42, off: 0.52, deep: 0.34 },
 };
-const HK_TC = { frames: 2, holdOk: 0.7 };
+// frames: số khung cần để xác nhận chạm; release: số khung hở liên tiếp mới tính là nhả (chống rung landmark);
+// flash: thời gian (giây) ô ngón còn sáng sau khi nhả để báo đã nhận bit
+const HK_TC = { frames: 2, release: 2, holdOk: 0.7, flash: 0.22 };
 
 // tỉ lệ khoảng cách đầu ngón cái ↔ đầu từng ngón (lm: 21 điểm [x, y, z] chuẩn hoá của MediaPipe)
 function hkRatios(lm) {
@@ -4320,12 +4322,42 @@ class HkTouchRecognizer {
     this.bestFrames = 0;
     this.pinkyHoldT0 = 0;
     this.firedHold = false;
+    this.miss = 0; // số khung hở liên tiếp khi đang chạm
+    this.now = 0;
+    this.flash = this.flash || null; // { f, t, a }: ngón vừa nhả ra bit (giữ qua reset để còn sáng)
+  }
+  // chạm đã đủ chắc để gõ (đèn chỉ sáng hẳn khi đã xác nhận → khớp với bit sẽ ra)
+  get confirmed() {
+    const f = this.bestFinger;
+    return !!f && (this.bestFrames >= HK_TC.frames || this.bestMin < HK_TH[f].deep);
+  }
+  // 0..1: ngón vừa nhả ra bit còn sáng bao nhiêu
+  flashLevel(f, now) {
+    const fl = this.flash;
+    if (!fl || fl.f !== f) return 0;
+    const k = 1 - (now - fl.t) / HK_TC.flash;
+    return k > 0 ? k : 0;
+  }
+  release() {
+    const out = this.flushRelease();
+    if (out.length) this.flash = { f: this.bestFinger, t: this.now, a: out[0] };
+    this.bestFinger = null;
+    this.bestMin = Infinity;
+    this.bestFrames = 0;
+    this.pinkyHoldT0 = 0;
+    this.firedHold = false;
+    this.miss = 0;
+    return out;
   }
   // lm: 21 điểm (null = mất tay); now: giây. Trả về các thao tác "bit1" | "bit0" | "del" | "ok".
   update(lm, now, immediateDel = false) {
+    this.now = now;
     if (!lm) {
-      const out = this.flushRelease();
-      this.reset();
+      // mất tay 1–2 khung (MediaPipe hay rớt) → giữ nguyên, chưa tính là nhả
+      if (this.bestFinger && ++this.miss < HK_TC.release) return [];
+      const out = this.release();
+      this.touch = { index: false, middle: false, ring: false, pinky: false };
+      this.ratio = null;
       return out;
     }
     const ratio = (this.ratio = hkRatios(lm));
@@ -4334,14 +4366,11 @@ class HkTouchRecognizer {
     const touching = HK_ORDER.filter((f) => this.touch[f]).sort((a, b) => ratio[a] / HK_TH[a].on - ratio[b] / HK_TH[b].on);
 
     if (!touching.length) {
-      const out = this.flushRelease();
-      this.bestFinger = null;
-      this.bestMin = Infinity;
-      this.bestFrames = 0;
-      this.pinkyHoldT0 = 0;
-      this.firedHold = false;
-      return out;
+      // phải hở đủ HK_TC.release khung liên tiếp mới tính là nhả (tránh 1 khung rung → tắt đèn / ra bit đôi)
+      if (this.bestFinger && ++this.miss < HK_TC.release) return [];
+      return this.release();
     }
+    this.miss = 0;
 
     const f = touching[0];
     // ngón cái lướt qua ngón giữa rồi chạm áp út / út → ghi đè sang ngón xa hơn
@@ -4527,11 +4556,11 @@ function hkApply(a) {
 // sáng lên và có đường nối với nhau. Giữ ngón út: viền ngoài ô ngón út chạy dần tới lúc ra dấu cách.
 const HK_DOT_RGB = "169, 231, 255";
 
-// landmark chuẩn hoá → pixel màn hình, giống cách #camera hiển thị (object-fit: cover, lật gương khi camera trước)
-function hkToPx(lm, mirrored) {
+// landmark chuẩn hoá → pixel trên lớp vẽ, giống cách #camera hiển thị (object-fit: cover, lật gương khi camera trước).
+// Lấy kích thước THẬT của #camera (clientWidth/Height) thay vì innerWidth/innerHeight: trên điện thoại
+// 100vh ≠ innerHeight (thanh địa chỉ) nên trước đây ô bị lệch dọc so với đầu ngón.
+function hkToPx(lm, mirrored, vw, vh) {
   const cam = document.getElementById("camera");
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
   const sw = cam?.videoWidth || vw;
   const sh = cam?.videoHeight || vh;
   const k = Math.max(vw / sw, vh / sh);
@@ -4542,14 +4571,46 @@ function hkToPx(lm, mirrored) {
   return lm.map((p) => [ox + (mirrored ? 1 - p[0] : p[0]) * g, oy + p[1] * u]);
 }
 
-// 1 ô vuông tâm (x, y), nửa cạnh h; near: 0..1 độ đậm; on: đang chạm
-function hkSquare(g, x, y, h, near, on) {
+// ---------- Làm mượt vị trí ô (One Euro filter) ----------
+// Tay đứng yên: lọc mạnh → ô không rung. Tay di chuyển nhanh: lọc nhẹ → ô bám sát, không bị trễ.
+const HK_EURO = { minCutoff: 1.7, beta: 0.012, dCutoff: 1.0 };
+const hkAlpha = (cutoff, dt) => 1 / (1 + 1 / (2 * Math.PI * cutoff * dt));
+let hkSmooth = null; // { t, x: [], dx: [] }
+
+function hkSmoothPts(P, now) {
+  const s = hkSmooth;
+  const dt = s ? now - s.t : 0;
+  // lần đầu, khung cách quá xa, hoặc tay nhảy chỗ (đổi tay) → lấy thẳng điểm mới
+  const jump = s && Math.hypot(P[0][0] - s.x[0][0], P[0][1] - s.x[0][1]) > 200;
+  if (!s || !(dt > 0) || dt > 0.25 || jump) {
+    hkSmooth = { t: now, x: P.map((p) => p.slice()), dx: P.map(() => [0, 0]) };
+    return hkSmooth.x;
+  }
+  const ad = hkAlpha(HK_EURO.dCutoff, dt);
+  for (let i = 0; i < P.length; i++) {
+    for (let j = 0; j < 2; j++) {
+      const d = (P[i][j] - s.x[i][j]) / dt;
+      s.dx[i][j] += ad * (d - s.dx[i][j]);
+      const a = hkAlpha(HK_EURO.minCutoff + HK_EURO.beta * Math.abs(s.dx[i][j]), dt);
+      s.x[i][j] += a * (P[i][j] - s.x[i][j]);
+    }
+  }
+  s.t = now;
+  return s.x;
+}
+
+// độ đậm từng ô cũng làm mượt nhẹ để không nhấp nháy theo nhiễu landmark
+const hkNearS = { index: 0, middle: 0, ring: 0, pinky: 0 };
+
+// 1 ô vuông tâm (x, y), nửa cạnh h; near: 0..1 độ đậm; glow: 0..1 mức sáng "đang chạm"
+function hkSquare(g, x, y, h, near, glow) {
   g.shadowColor = `rgba(${HK_DOT_RGB}, 1)`;
-  g.shadowBlur = on ? 22 : 4 + 10 * near;
-  g.fillStyle = on ? "rgba(255, 255, 255, 0.95)" : `rgba(${HK_DOT_RGB}, ${0.15 + 0.6 * near})`;
+  g.shadowBlur = 4 + 10 * near + 10 * glow;
+  const base = 0.15 + 0.5 * near;
+  g.fillStyle = glow > 0 ? `rgba(255, 255, 255, ${base + (0.95 - base) * glow})` : `rgba(${HK_DOT_RGB}, ${base})`;
   g.fillRect(x - h, y - h, h * 2, h * 2);
   g.shadowBlur = 0;
-  g.lineWidth = on ? 3 : 2;
+  g.lineWidth = glow > 0.5 ? 3 : 2;
   g.strokeStyle = `rgba(${HK_DOT_RGB}, 1)`;
   g.strokeRect(x - h, y - h, h * 2, h * 2);
 }
@@ -4558,14 +4619,16 @@ function hkDrawDots(hand, mirrored, now) {
   const c = hkCanvas;
   if (!c) return;
   const g = hkCtx;
-  const w = window.innerWidth;
-  const h = window.innerHeight;
   const show = !!hand && !hkPaused() && !!hkRec.ratio;
   if (!show) {
     if (hkDotsDrawn) g.clearRect(0, 0, c.width, c.height);
     hkDotsDrawn = false;
+    hkSmooth = null;
+    for (const f of HK_ORDER) hkNearS[f] = 0;
     return;
   }
+  const w = c.clientWidth || window.innerWidth;
+  const h = c.clientHeight || window.innerHeight;
   const dpr = window.devicePixelRatio || 1;
   const cw = Math.round(w * dpr);
   const ch = Math.round(h * dpr);
@@ -4577,16 +4640,25 @@ function hkDrawDots(hand, mirrored, now) {
   g.clearRect(0, 0, w, h);
   hkDotsDrawn = true;
 
-  const P = hkToPx(hand.lm, mirrored);
+  const cam = document.getElementById("camera");
+  const P = hkSmoothPts(hkToPx(hand.lm, mirrored, cam?.clientWidth || w, cam?.clientHeight || h), now);
   const handPx = Math.hypot(P[9][0] - P[0][0], P[9][1] - P[0][1]);
   const r = Math.min(12, Math.max(5, handPx * 0.06)); // nửa cạnh ô vuông
+  // chỉ sáng hẳn khi chạm đã được xác nhận (khớp với bit sẽ gõ ra), chưa xác nhận thì sáng mờ
   const best = hkRec.bestFinger;
+  const level = {};
+  for (const f of HK_ORDER) {
+    const live = best === f ? (hkRec.confirmed ? 1 : 0.35) : 0;
+    level[f] = Math.max(live, hkRec.flashLevel(f, now)); // vừa nhả ra bit → còn sáng chút rồi tắt dần
+  }
   const thumb = P[4];
+  let lineF = null;
+  for (const f of HK_ORDER) if (level[f] > 0 && (!lineF || level[f] > level[lineF])) lineF = f;
 
   // đường nối ngón cái → ngón đang chạm (vẽ trước để nằm dưới các ô)
-  if (best) {
-    const tip = P[HK_FINGERS[best]];
-    g.strokeStyle = `rgba(${HK_DOT_RGB}, 0.9)`;
+  if (lineF) {
+    const tip = P[HK_FINGERS[lineF]];
+    g.strokeStyle = `rgba(${HK_DOT_RGB}, ${0.9 * level[lineF]})`;
     g.lineWidth = 3;
     g.shadowColor = `rgba(${HK_DOT_RGB}, 1)`;
     g.shadowBlur = 12;
@@ -4598,16 +4670,18 @@ function hkDrawDots(hand, mirrored, now) {
   }
 
   let thumbNear = 0;
+  let thumbGlow = 0;
   for (const f of HK_ORDER) {
     const [x, y] = P[HK_FINGERS[f]];
-    const on = best === f;
-    const near = hkNear(f, hkRec.ratio[f]);
+    const near = (hkNearS[f] += 0.5 * (hkNear(f, hkRec.ratio[f]) - hkNearS[f]));
+    const glow = level[f];
     thumbNear = Math.max(thumbNear, near);
-    const hh = on ? r * 1.5 : r * (0.85 + 0.25 * near);
-    hkSquare(g, x, y, hh, near, on);
+    thumbGlow = Math.max(thumbGlow, glow);
+    const hh = r * (0.85 + 0.25 * near) * (1 + 0.5 * glow);
+    hkSquare(g, x, y, hh, near, glow);
 
     // giữ ngón út (khi chưa có bit nào) → viền ngoài chạy dần tới lúc ra dấu cách
-    const hold = f === "pinky" && on && !hkSession.bits.length ? hkRec.holdProgress(now) : 0;
+    const hold = f === "pinky" && best === f && !hkSession.bits.length ? hkRec.holdProgress(now) : 0;
     if (hold > 0) {
       const o = hh + 5;
       const per = o * 8;
@@ -4619,11 +4693,13 @@ function hkDrawDots(hand, mirrored, now) {
     }
   }
 
-  // ô ngón cái: cùng màu, sáng theo ngón gần nhất
-  hkSquare(g, thumb[0], thumb[1], best ? r * 1.5 : r * (0.85 + 0.25 * thumbNear), thumbNear, !!best);
+  // ô ngón cái: cùng màu, sáng theo ngón gần nhất / ngón đang chạm
+  hkSquare(g, thumb[0], thumb[1], r * (0.85 + 0.25 * thumbNear) * (1 + 0.5 * thumbGlow), thumbNear, thumbGlow);
 }
 
 // ---------- Nhận dữ liệu bàn tay từ Hino mỗi khung hình ----------
+let hkLastHand = null; // tay của khung trước: MediaPipe rớt tay 1–2 khung thì vẫn vẽ ô ở đó, không nhấp nháy
+let hkLostFrames = 0;
 function hkOnHands(hands, t, mirrored) {
   if (!hkEl) return;
   const now = t / 1000;
@@ -4636,11 +4712,21 @@ function hkOnHands(hands, t, mirrored) {
   let hand = null;
   if (hkPaused()) {
     hkRec.reset();
+    hkLastHand = null;
   } else {
     hand = hkPickHand(list);
-    hkWrist = hand ? [hand.lm[0][0], hand.lm[0][1]] : null;
+    if (hand) hkWrist = [hand.lm[0][0], hand.lm[0][1]];
     for (const a of hkRec.update(hand?.lm || null, now, hkSession.bits.length > 0)) hkApply(a);
     hkSync();
+    if (hand) {
+      hkLastHand = hand;
+      hkLostFrames = 0;
+    } else if (hkLastHand && ++hkLostFrames < HK_TC.release) {
+      hand = hkLastHand;
+    } else {
+      hkLastHand = null;
+      hkWrist = null;
+    }
   }
   hkDrawDots(hand, mirrored, now);
   hkRender(t);
@@ -4663,7 +4749,8 @@ function hkRender(t) {
   const s = hkSession;
   const paused = hkPaused();
   const hold = hkRec.holdProgress(t / 1000);
-  const touch = hkRec.bestFinger || "";
+  const now = t / 1000;
+  const touch = (hkRec.confirmed && hkRec.bestFinger) || HK_ORDER.find((f) => hkRec.flashLevel(f, now) > 0) || "";
   const key = [s.bitsText, s.last, s.buffer.lang, paused, touch, hold.toFixed(2), hkText, s.buffer.composing, hkTarget ? 1 : 0, hkHandVisible].join("|");
   if (key === hkRenderKey) return;
   hkRenderKey = key;
