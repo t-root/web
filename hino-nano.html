@@ -917,7 +917,7 @@ html, body, #app {
 .vkb-key:active { transform: translateZ(1px); box-shadow: 0 1px 0 rgba(169, 231, 255, 0.5), 0 0 12px rgba(169, 231, 255, 0.85); }
 .vkb-key.is-flash,
 .vkb-key[data-active="true"] { background: rgba(169, 231, 255, 0.3); }
-/* Plugin HANDKEY6 — Gõ chữ bằng mã 6-bit (ngón cái chạm ngón giữa / áp út / út) */
+/* Plugin HANDKEY6 — Gõ chữ bằng mã 6-bit (ngón cái chạm ngón trỏ / giữa / áp út / út) */
 .hk6 {
   position: fixed;
   left: 50%;
@@ -947,30 +947,8 @@ html, body, #app {
   letter-spacing: 0.1em;
 }
 .hk6-last { min-width: 52px; }
-.hk6-mode {
-  min-width: 46px;
-  padding: 4px 6px;
-  border: 1px solid var(--neon-bright);
-  background: rgba(169, 231, 255, 0.16);
-  text-align: center;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-}
-.hk6-ai { font-size: 11px; letter-spacing: 0.08em; }
-.hk6-ai.hidden { display: none; }
-.hk6-ask {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px;
-  border: 1px solid var(--neon-bright);
-  background: rgba(169, 231, 255, 0.08);
-  box-shadow: 0 0 14px rgba(169, 231, 255, 0.35);
-}
-.hk6-ask.hidden { display: none; }
-.hk6-ask__q { font-size: 14px; font-weight: 700; letter-spacing: 0.04em; }
-.hk6-ask__sub, .hk6-ask__note { font-size: 11px; opacity: 0.8; }
-.hk6-ask__note:empty { display: none; }
+/* các điểm ở đầu ngón tay (vẽ đè lên camera, không chặn chuột) */
+.hk6-dots { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 21; pointer-events: none; }
 .hk6-bits { display: flex; gap: 4px; }
 .hk6-bits i {
   width: 30px;
@@ -4175,7 +4153,10 @@ window.__HINO_KEYBOARD3D__ = {
     <script type="module">
 // =========================================================================
 // PLUGIN HANDKEY6 — Gõ chữ bằng mã 6-bit (port từ hino-git: src/hand/text.js)
+// - Chỉ dùng logic khoảng cách đầu ngón (không model), nhận 4 ngón: trỏ / giữa / áp út / út.
 // - Ngón cái chạm ngón GIỮA = bit 1, chạm ngón ÁP ÚT = bit 0 (tính khi nhả ra).
+// - Chạm ngón TRỎ = bỏ qua (chụm ngón trỏ là click của Hino).
+// - 5 ô vuông cùng màu ở đầu ngón cái + 4 ngón trên camera; ngón đang được xác định là chạm thì ô sáng lên.
 // - Đủ 6 bit → 1 ký tự: 0-25 a-z | 26-51 A-Z | 52-61 0-9 | 62 = VI | 63 = EN.
 // - Chạm ngón ÚT = xoá bit vừa nhập (chưa có bit nào thì xoá ký tự).
 // - Giữ ngón cái chạm ngón út ~0.7s (khi chưa nhập bit nào) = dấu cách.
@@ -4296,45 +4277,61 @@ class HkTextBuffer {
   clear() { this.committed = this.raw = ""; }
 }
 
-// ---------- Nhận diện ngón cái chạm ngón khác ----------
-// Ngưỡng riêng từng ngón (tỉ lệ khoảng cách đầu ngón cái ↔ đầu ngón / cỡ bàn tay), giữ nguyên hiệu chỉnh của hino-git:
-// ngón giữa sát ngón cái nên siết chặt; áp út & út xa hơn, dễ bị che nên nới rộng.
-const HK_FINGERS = { middle: 12, ring: 16, pinky: 20 };
-const HK_ACTIONS = { middle: "bit1", ring: "bit0", pinky: "del" };
+// ---------- Nhận diện ngón cái chạm 4 ngón (chỉ logic, không dùng model) ----------
+// Tỉ lệ = khoảng cách đầu ngón cái ↔ đầu ngón / cỡ bàn tay (cổ tay → gốc ngón giữa).
+// Mỗi ngón có ngưỡng riêng (giữ hiệu chỉnh của hino-git cho giữa / áp út / út):
+//   on = bắt đầu chạm, off = nhả (lớn hơn on để không chập chờn), deep = chạm sâu (chỉ 1 khung cũng nhận).
+// Ngón TRỎ được nhận như 1 ngón riêng để chụm trỏ (click của Hino) không bị nhận nhầm thành ngón giữa,
+// nhưng chạm ngón trỏ KHÔNG gõ gì.
+const HK_FINGERS = { index: 8, middle: 12, ring: 16, pinky: 20 };
+const HK_ORDER = ["index", "middle", "ring", "pinky"]; // từ gần đến xa ngón cái
+const HK_ACTIONS = { index: null, middle: "bit1", ring: "bit0", pinky: "del" };
+const HK_TYPING = HK_ORDER.filter((f) => HK_ACTIONS[f]); // các ngón có gõ
 const HK_TH = {
+  index: { on: 0.25, off: 0.35, deep: 0.2 },
   middle: { on: 0.26, off: 0.36, deep: 0.21 },
   ring: { on: 0.44, off: 0.54, deep: 0.36 },
   pinky: { on: 0.42, off: 0.52, deep: 0.34 },
 };
-const HK_TC = { frames: 2, holdOk: 0.7, idxDeep: 0.25 };
+const HK_TC = { frames: 2, holdOk: 0.7 };
+
+// tỉ lệ khoảng cách đầu ngón cái ↔ đầu từng ngón (lm: 21 điểm [x, y, z] chuẩn hoá của MediaPipe)
+function hkRatios(lm) {
+  const size = Math.max(hkDist3(lm[0], lm[9]), 1e-6);
+  const r = {};
+  for (const [f, id] of Object.entries(HK_FINGERS)) r[f] = hkDist3(lm[4], lm[id]) / size;
+  return r;
+}
+
+// 0 = ngón ở xa ngón cái, 1 = đã tới ngưỡng chạm (để làm đậm điểm đầu ngón)
+function hkNear(f, ratio) {
+  const th = HK_TH[f];
+  const far = th.off * 2;
+  return Math.min(1, Math.max(0, (far - ratio) / (far - th.on)));
+}
 
 class HkTouchRecognizer {
   constructor() { this.reset(); }
   reset() {
-    this.touch = { middle: false, ring: false, pinky: false };
-    this.bestFinger = null;
+    this.touch = { index: false, middle: false, ring: false, pinky: false };
+    this.ratio = null;
+    this.bestFinger = null; // ngón đang được xác định là CHẠM
     this.bestMin = Infinity;
     this.bestFrames = 0;
     this.pinkyHoldT0 = 0;
     this.firedHold = false;
   }
-  // lm: 21 điểm [x, y, z] chuẩn hoá của MediaPipe (null = mất tay); now: giây
+  // lm: 21 điểm (null = mất tay); now: giây. Trả về các thao tác "bit1" | "bit0" | "del" | "ok".
   update(lm, now, immediateDel = false) {
     if (!lm) {
       const out = this.flushRelease();
       this.reset();
       return out;
     }
-    const size = Math.max(hkDist3(lm[0], lm[9]), 1e-6);
-    const rIndex = hkDist3(lm[4], lm[8]) / size;
-    const ratio = {};
-    for (const [f, id] of Object.entries(HK_FINGERS)) ratio[f] = hkDist3(lm[4], lm[id]) / size;
-    this.ratio = ratio;
-    for (const f of Object.keys(HK_FINGERS)) this.touch[f] = ratio[f] < (this.touch[f] ? HK_TH[f].off : HK_TH[f].on);
+    const ratio = (this.ratio = hkRatios(lm));
+    for (const f of HK_ORDER) this.touch[f] = ratio[f] < (this.touch[f] ? HK_TH[f].off : HK_TH[f].on);
     // so theo tỉ lệ chuẩn hoá (ratio / on) để các ngón công bằng nhau
-    const touching = Object.keys(HK_FINGERS)
-      .filter((f) => this.touch[f])
-      .sort((a, b) => ratio[a] / HK_TH[a].on - ratio[b] / HK_TH[b].on);
+    const touching = HK_ORDER.filter((f) => this.touch[f]).sort((a, b) => ratio[a] / HK_TH[a].on - ratio[b] / HK_TH[b].on);
 
     if (!touching.length) {
       const out = this.flushRelease();
@@ -4347,10 +4344,8 @@ class HkTouchRecognizer {
     }
 
     const f = touching[0];
-    // đang chụm rõ vào ngón trỏ (click của Hino): không nhận nhầm thành gõ phím
-    if (rIndex < HK_TC.idxDeep && rIndex * 1.4 < ratio[f]) return [];
-
     // ngón cái lướt qua ngón giữa rồi chạm áp út / út → ghi đè sang ngón xa hơn
+    // (trỏ → giữa thì KHÔNG ghi đè: phải gần ngón giữa hơn thật mới đổi, tránh click thành bit 1)
     const isFurther = (this.bestFinger === "middle" && (f === "ring" || f === "pinky")) || (this.bestFinger === "ring" && f === "pinky");
     const score = ratio[f] / HK_TH[f].on;
     const bestScore = this.bestFinger ? this.bestMin / HK_TH[this.bestFinger].on : Infinity;
@@ -4382,7 +4377,8 @@ class HkTouchRecognizer {
   }
   flushRelease() {
     if (this.firedHold || !this.bestFinger) return [];
-    if (this.bestFrames >= HK_TC.frames || this.bestMin < HK_TH[this.bestFinger].deep) return [HK_ACTIONS[this.bestFinger]];
+    const a = HK_ACTIONS[this.bestFinger]; // ngón trỏ: null → bỏ qua
+    if (a && (this.bestFrames >= HK_TC.frames || this.bestMin < HK_TH[this.bestFinger].deep)) return [a];
     return [];
   }
   holdProgress(now) {
@@ -4420,209 +4416,8 @@ class HkSession {
   newContext() { this.bits = []; this.buffer.commit(); this.buffer.clear(); }
 }
 
-// ---------- Model AI (air_keys_dual / air_keys_quad) ----------
-// Cả 2 model nhận 86 đặc trưng của 1 khung hình và chỉ trả lời "ngón cái đang chạm ngón nào",
-// KHÔNG có lớp "không chạm" (thử trên dữ liệu: ngón cái ở xa mọi đầu ngón model vẫn chắc 100%)
-// → vẫn cần biết lúc chạm / lúc nhả bằng khoảng cách, model quyết định ngón nào.
-// - dual (giua, aput): logic như bản gốc phát hiện chạm; chạm giữa / áp út thì model quyết định bit 1 / 0. Ngón út bằng logic.
-// - quad (tro, giua, aput, ut): bỏ toàn bộ logic phân biệt ngón; chỉ còn "cổng" ngón cái gần đầu ngón giữa / áp út / út
-//   để biết lúc chạm / nhả. Model quyết định: giua = 1, aput = 0, ut = DEL (giữ = dấu cách), tro = bỏ qua (click của Hino).
-const HK_MODEL_DIR_LOCAL = "./data/hino-nano-models";
-const HK_MODEL_DIR_REMOTE = "https://raw.githubusercontent.com/t-root/web/refs/heads/main/data/hino-nano-models";
-const HK_ORT_PATH = "plugins/face-recognition/ort.wasm.min.js"; // onnxruntime-web 1.20.1 có sẵn của plugin Khuôn mặt
-const HK_MODEL_REC_ASPECT = 720 / 1280; // dữ liệu huấn luyện quay dọc 720x1280, toạ độ chuẩn hoá theo khung đó
-const HK_MODELS = {
-  dual: { file: "air_keys_dual_model.onnx", classes: ["giua", "aput"], session: null, promise: null },
-  quad: { file: "air_keys_quad-model.onnx", classes: ["tro", "giua", "aput", "ut"], session: null, promise: null },
-};
-const HK_CLASS_LABEL = { tro: "TRỎ", giua: "GIỮA", aput: "ÁP ÚT", ut: "ÚT" };
-const HK_CLASS_ACT = { giua: "bit1", aput: "bit0", ut: "del", tro: null };
-const HK_CLASS_FINGER = { giua: "middle", aput: "ring", ut: "pinky" }; // để sáng ô ngón trên bảng
-
-let hkInferBusy = false; // tối đa 1 lượt suy luận đang chạy
-let hkTouch = null; // lần chạm hiện tại { votes: [[p...]...], pending, t0, frames, fired }
-let hkAiLive = null; // { cls, p } của khung gần nhất (để hiển thị)
-let hkAiLast = null; // kết quả lần nhả gần nhất { cls, p, n }
-let hkGateOn = false; // cổng chạm của chế độ quad
-
-const hkNewTouch = (t0 = 0) => ({ votes: [], pending: null, t0, frames: 0, fired: false });
-
-async function hkPickUrl(local, remote) {
-  try {
-    if ((await fetch(local, { method: "HEAD" })).ok) return local;
-  } catch {
-    /* thử bản trên GitHub */
-  }
-  return remote;
-}
-
-function hkLoadScript(src) {
-  return new Promise((resolve, reject) => {
-    if (window.ort) return resolve();
-    const s = document.createElement("script");
-    s.src = src;
-    s.async = true;
-    s.onload = () => resolve();
-    s.onerror = () => reject(new Error(`Không tải được ${src}`));
-    document.head.appendChild(s);
-  });
-}
-
-async function hkLoadModel(name) {
-  const m = HK_MODELS[name];
-  if (m.session) return m.session;
-  m.promise ||= (async () => {
-    const ortSrc = await hkPickUrl(`${HK_MODEL_DIR_LOCAL}/${HK_ORT_PATH}`, `${HK_MODEL_DIR_REMOTE}/${HK_ORT_PATH}`);
-    await hkLoadScript(ortSrc);
-    const ort = window.ort;
-    if (!/^(https?:|blob:)/.test(String(ort.env.wasm.wasmPaths || ""))) {
-      // phải là URL tuyệt đối: đường dẫn tương đối bị ort ghép thêm vào thư mục của script
-      const abs = new URL(ortSrc, location.href).href;
-      ort.env.wasm.wasmPaths = abs.slice(0, abs.lastIndexOf("/") + 1);
-      ort.env.wasm.numThreads = 1;
-    }
-    const url = await hkPickUrl(`${HK_MODEL_DIR_LOCAL}/${m.file}`, `${HK_MODEL_DIR_REMOTE}/${m.file}`);
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`Không tải được ${m.file} (${res.status})`);
-    return ort.InferenceSession.create(new Uint8Array(await res.arrayBuffer()), { executionProviders: ["wasm"] });
-  })();
-  try {
-    m.session = await m.promise;
-    return m.session;
-  } finally {
-    m.promise = null;
-  }
-}
-// 86 đặc trưng giống hệt core/pipelines/hand_features.py (extract_frame_features):
-// đưa 21 điểm về hệ toạ độ lòng bàn tay (gốc cổ tay, chia cỡ bàn tay, trục y = cổ tay → gốc ngón giữa,
-// trục x = gốc trỏ → gốc út, tay trái lật trục x) + 60 toạ độ + 21 khoảng cách / độ lệch + 5 độ co ngón.
-const hkSub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const hkDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const hkNorm = (a) => Math.hypot(a[0], a[1], a[2]);
-const hkCross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-
-function hkAngleCos(a, b, c) {
-  const u = hkSub(a, b);
-  const v = hkSub(c, b);
-  const nu = hkNorm(u);
-  const nv = hkNorm(v);
-  if (nu < 1e-6 || nv < 1e-6) return 0;
-  return Math.min(1, Math.max(-1, hkDot(u, v) / (nu * nv)));
-}
-
-// lm: 21 điểm [x, y, z] chuẩn hoá gốc của MediaPipe; isLeft: nhãn MediaPipe trên ảnh gốc (chưa lật gương);
-// k: hệ số co giãn trục x/z để giống tỉ lệ khung hình lúc quay dữ liệu huấn luyện
-function hkFeatures(lm, isLeft, k = 1) {
-  const pts = lm.map((p) => [p[0] * k, p[1], (p[2] || 0) * k]);
-  const wrist = pts[0];
-  const centered = pts.map((p) => hkSub(p, wrist));
-  let scale = (hkNorm(centered[5]) + hkNorm(centered[9]) + hkNorm(centered[17])) / 3;
-  if (scale < 1e-5) scale = 1e-5;
-  const S = centered.map((p) => [p[0] / scale, p[1] / scale, p[2] / scale]);
-  let ey = S[9].slice();
-  const ny = hkNorm(ey);
-  ey = ny < 1e-5 ? [0, -1, 0] : ey.map((v) => v / ny);
-  const across = hkSub(S[17], S[5]);
-  const d = hkDot(across, ey);
-  let ex = [across[0] - d * ey[0], across[1] - d * ey[1], across[2] - d * ey[2]];
-  const nx = hkNorm(ex);
-  ex = nx < 1e-5 ? [1, 0, 0] : ex.map((v) => v / nx);
-  if (isLeft) ex = ex.map((v) => -v);
-  let ez = hkCross(ex, ey);
-  const nz = hkNorm(ez);
-  if (nz > 1e-5) ez = ez.map((v) => v / nz);
-  const C = S.map((p) => [hkDot(p, ex), hkDot(p, ey), hkDot(p, ez)]);
-
-  const out = new Float32Array(86);
-  let o = 0;
-  for (let i = 1; i < 21; i++) {
-    out[o++] = C[i][0];
-    out[o++] = C[i][1];
-    out[o++] = C[i][2];
-  }
-  const dist = (i, j) => hkNorm(hkSub(C[i], C[j]));
-  const d120 = dist(12, 0);
-  const extra = [
-    dist(4, 12), dist(4, 8), dist(4, 16), dist(4, 20),
-    dist(4, 11), dist(4, 10), dist(4, 7),
-    dist(12, 2), dist(12, 1), d120, dist(12, 5), dist(12, 9), dist(16, 2),
-    dist(4, 0), dist(8, 0), dist(16, 0), dist(20, 0),
-    dist(8, 0) - d120, dist(4, 0) - d120, d120 - dist(16, 0), dist(4, 9),
-    hkAngleCos(C[1], C[2], C[4]),
-    hkAngleCos(C[5], C[6], C[8]),
-    hkAngleCos(C[9], C[10], C[12]),
-    hkAngleCos(C[13], C[14], C[16]),
-    hkAngleCos(C[17], C[18], C[20]),
-  ];
-  for (const v of extra) out[o++] = v;
-  return out;
-}
-
-// trung bình xác suất các khung của 1 lần chạm → { cls, p }
-function hkVote(m, votes) {
-  if (!votes.length) return null;
-  const n = m.classes.length;
-  const avg = new Array(n).fill(0);
-  for (const v of votes) for (let i = 0; i < n; i++) avg[i] += v[i] / votes.length;
-  let best = 0;
-  for (let i = 1; i < n; i++) if (avg[i] > avg[best]) best = i;
-  return { cls: m.classes[best], p: avg[best], n: votes.length };
-}
-
-function hkRunModel(hand, touch, m) {
-  const session = m.session;
-  if (!session || hkInferBusy) return;
-  hkInferBusy = true;
-  const k = (hand.aspect || 16 / 9) / HK_MODEL_REC_ASPECT;
-  const feats = hkFeatures(hand.lm, hand.rawLeft, k);
-  const inName = session.inputNames.includes("features") ? "features" : session.inputNames[0];
-  const outName = session.outputNames.includes("probabilities") ? "probabilities" : session.outputNames[0];
-  touch.pending = session
-    .run({ [inName]: new window.ort.Tensor("float32", feats, [1, 86]) })
-    .then((res) => {
-      const p = Array.from(res[outName].data);
-      touch.votes.push(p);
-      if (touch === hkTouch) {
-        const v = hkVote(m, [p]);
-        hkAiLive = { cls: v.cls, p: v.p };
-      }
-    })
-    .catch((err) => console.warn("[HANDKEY6] model:", err))
-    .finally(() => {
-      hkInferBusy = false;
-      touch.pending = null;
-    });
-}
-
-// lúc nhả: đợi lượt suy luận cuối (nếu còn) rồi bỏ phiếu.
-// dual: model chỉ chọn 1 / 0, không có phiếu thì dùng kết quả logic. quad: model quyết định hết, không có phiếu thì bỏ qua.
-async function hkDecide(touch, logicAct) {
-  if (touch.pending) await touch.pending;
-  const m = HK_MODELS[hkMode];
-  if (!m) return logicAct;
-  const v = hkVote(m, touch.votes);
-  if (!v) return hkMode === "quad" ? null : logicAct;
-  hkAiLast = v;
-  return HK_CLASS_ACT[v.cls];
-}
-
-// cổng chạm của chế độ quad: ngón cái gần đầu ngón giữa / áp út / út (có trễ để không chập chờn).
-// Chỉ để biết LÚC chạm / nhả — chạm ngón nào do model quyết định.
-function hkGate(lm) {
-  if (!lm) return (hkGateOn = false);
-  const size = Math.max(hkDist3(lm[0], lm[9]), 1e-6);
-  let on = false;
-  for (const [f, id] of Object.entries(HK_FINGERS)) {
-    const r = hkDist3(lm[4], lm[id]) / size;
-    if (r < (hkGateOn ? HK_TH[f].off : HK_TH[f].on)) on = true;
-  }
-  return (hkGateOn = on);
-}
 // ---------- Trạng thái plugin ----------
 const hkSysLang = () => ((navigator.languages?.[0] || navigator.language || "en").toLowerCase().startsWith("vi") ? "vi" : "en");
-let hkMode = null; // null = đang hỏi | "model" | "logic"
-let hkModelStatus = ""; // "" | "loading" | "ready" | "error"
-let hkChain = Promise.resolve(); // xử lý thao tác theo đúng thứ tự (bit từ model phải đợi suy luận xong)
 let hkEl = null;
 let hkUi = null;
 let hkSession = null;
@@ -4636,6 +4431,10 @@ let hkAutoPause = false;
 let hkOrigBusy = null;
 let hkRenderKey = "";
 let hkHandVisible = false;
+let hkCanvas = null; // lớp vẽ điểm đầu ngón
+let hkCtx = null;
+let hkDotsDrawn = false;
+
 
 const hkPaused = () => hkManualPause || hkAutoPause;
 const hkEsc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -4699,13 +4498,13 @@ function hkClear() {
 
 // ---------- Chọn tay gõ ----------
 function hkMinTouch(lm) {
-  const size = Math.max(hkDist3(lm[0], lm[9]), 1e-6);
+  const r = hkRatios(lm);
   let best = Infinity;
-  for (const [f, id] of Object.entries(HK_FINGERS)) best = Math.min(best, hkDist3(lm[4], lm[id]) / size / HK_TH[f].on);
-  return best; // < 1 nghĩa là đang chạm
+  for (const f of HK_TYPING) best = Math.min(best, r[f] / HK_TH[f].on);
+  return best; // < 1 nghĩa là đang chạm (chỉ tính các ngón có gõ, không tính ngón trỏ)
 }
 
-// hands: [{ lm, rawLeft, aspect }]
+// hands: [{ lm }]
 function hkPickHand(hands) {
   if (!hands.length) return null;
   if (hands.length === 1) return hands[0];
@@ -4718,62 +4517,110 @@ function hkPickHand(hands) {
   return cur;
 }
 
-// áp dụng thao tác theo đúng thứ tự; bit ở chế độ model được quyết định khi suy luận của lần chạm đó xong
-function hkQueue(act, touch) {
-  hkChain = hkChain
-    .then(async () => {
-      const a = touch ? await hkDecide(touch, act) : act;
-      if (!hkSession || !a) return; // a = null: model quad thấy ngón trỏ (click của Hino) hoặc không có phiếu
-      if (hkSession.apply(a) === "del-out") hkBackspaceOut();
-      hkSync();
-      hkRender(performance.now());
-    })
-    .catch((err) => console.warn("[HANDKEY6]", err));
+function hkApply(a) {
+  if (hkSession.apply(a) === "del-out") hkBackspaceOut();
 }
 
-// chế độ dual (hoặc model chưa tải xong = logic thuần): logic phát hiện chạm, model chọn 1 / 0 cho giữa / áp út
-function hkStepLogic(hand, now, t) {
-  const m = hkMode === "dual" ? HK_MODELS.dual : null;
-  const useModel = !!m?.session;
-  const acts = hkRec.update(hand?.lm || null, now, hkSession.bits.length > 0);
-  for (const a of acts) {
-    if (useModel && (a === "bit1" || a === "bit0") && hkTouch) {
-      hkQueue(a, hkTouch); // lần chạm này kết thúc → model quyết định 1 hay 0
-      hkTouch = null;
-    } else hkQueue(a);
-  }
-  const f = hkRec.bestFinger;
-  if (useModel && hand && (f === "middle" || f === "ring")) {
-    hkTouch ||= hkNewTouch(now);
-    hkRunModel(hand, hkTouch, m);
-  } else if (!acts.length) {
-    hkTouch = null; // không chạm / chuyển sang ngón út: bỏ phiếu của lần chạm dở
-    if (!f) hkAiLive = null;
-  }
+// ---------- Điểm ở đầu ngón tay ----------
+// Vẽ 5 ô vuông cùng màu ở đầu ngón cái và đầu 4 ngón của tay đang gõ (không có chữ).
+// Ngón càng gần ngón cái thì ô càng đậm; ngón được xác định là CHẠM thì ô đó và ô ngón cái phóng to,
+// sáng lên và có đường nối với nhau. Giữ ngón út: viền ngoài ô ngón út chạy dần tới lúc ra dấu cách.
+const HK_DOT_RGB = "169, 231, 255";
+
+// landmark chuẩn hoá → pixel màn hình, giống cách #camera hiển thị (object-fit: cover, lật gương khi camera trước)
+function hkToPx(lm, mirrored) {
+  const cam = document.getElementById("camera");
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const sw = cam?.videoWidth || vw;
+  const sh = cam?.videoHeight || vh;
+  const k = Math.max(vw / sw, vh / sh);
+  const g = sw * k;
+  const u = sh * k;
+  const ox = (vw - g) / 2;
+  const oy = (vh - u) / 2;
+  return lm.map((p) => [ox + (mirrored ? 1 - p[0] : p[0]) * g, oy + p[1] * u]);
 }
 
-// chế độ quad: cổng khoảng cách chỉ báo đang chạm hay không, model quyết định chạm ngón nào
-function hkStepQuad(hand, now, t) {
-  const m = HK_MODELS.quad;
-  hkRec.reset();
-  if (hkGate(hand?.lm || null)) {
-    if (!hkTouch) hkTouch = hkNewTouch(now);
-    const touch = hkTouch;
-    touch.frames++;
-    hkRunModel(hand, touch, m);
-    // giữ ngón út đủ lâu khi chưa có bit nào → dấu cách (ngay lúc đang giữ, như logic)
-    const v = hkVote(m, touch.votes);
-    if (!touch.fired && !hkSession.bits.length && v?.cls === "ut" && now - touch.t0 >= HK_TC.holdOk) {
-      touch.fired = true;
-      hkAiLast = { ...v, hold: true };
-      hkQueue("ok");
+// 1 ô vuông tâm (x, y), nửa cạnh h; near: 0..1 độ đậm; on: đang chạm
+function hkSquare(g, x, y, h, near, on) {
+  g.shadowColor = `rgba(${HK_DOT_RGB}, 1)`;
+  g.shadowBlur = on ? 22 : 4 + 10 * near;
+  g.fillStyle = on ? "rgba(255, 255, 255, 0.95)" : `rgba(${HK_DOT_RGB}, ${0.15 + 0.6 * near})`;
+  g.fillRect(x - h, y - h, h * 2, h * 2);
+  g.shadowBlur = 0;
+  g.lineWidth = on ? 3 : 2;
+  g.strokeStyle = `rgba(${HK_DOT_RGB}, 1)`;
+  g.strokeRect(x - h, y - h, h * 2, h * 2);
+}
+
+function hkDrawDots(hand, mirrored, now) {
+  const c = hkCanvas;
+  if (!c) return;
+  const g = hkCtx;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const show = !!hand && !hkPaused() && !!hkRec.ratio;
+  if (!show) {
+    if (hkDotsDrawn) g.clearRect(0, 0, c.width, c.height);
+    hkDotsDrawn = false;
+    return;
+  }
+  const dpr = window.devicePixelRatio || 1;
+  const cw = Math.round(w * dpr);
+  const ch = Math.round(h * dpr);
+  if (c.width !== cw || c.height !== ch) {
+    c.width = cw;
+    c.height = ch;
+  }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+  hkDotsDrawn = true;
+
+  const P = hkToPx(hand.lm, mirrored);
+  const handPx = Math.hypot(P[9][0] - P[0][0], P[9][1] - P[0][1]);
+  const r = Math.min(12, Math.max(5, handPx * 0.06)); // nửa cạnh ô vuông
+  const best = hkRec.bestFinger;
+  const thumb = P[4];
+
+  // đường nối ngón cái → ngón đang chạm (vẽ trước để nằm dưới các ô)
+  if (best) {
+    const tip = P[HK_FINGERS[best]];
+    g.strokeStyle = `rgba(${HK_DOT_RGB}, 0.9)`;
+    g.lineWidth = 3;
+    g.shadowColor = `rgba(${HK_DOT_RGB}, 1)`;
+    g.shadowBlur = 12;
+    g.beginPath();
+    g.moveTo(thumb[0], thumb[1]);
+    g.lineTo(tip[0], tip[1]);
+    g.stroke();
+    g.shadowBlur = 0;
+  }
+
+  let thumbNear = 0;
+  for (const f of HK_ORDER) {
+    const [x, y] = P[HK_FINGERS[f]];
+    const on = best === f;
+    const near = hkNear(f, hkRec.ratio[f]);
+    thumbNear = Math.max(thumbNear, near);
+    const hh = on ? r * 1.5 : r * (0.85 + 0.25 * near);
+    hkSquare(g, x, y, hh, near, on);
+
+    // giữ ngón út (khi chưa có bit nào) → viền ngoài chạy dần tới lúc ra dấu cách
+    const hold = f === "pinky" && on && !hkSession.bits.length ? hkRec.holdProgress(now) : 0;
+    if (hold > 0) {
+      const o = hh + 5;
+      const per = o * 8;
+      g.setLineDash([per * hold, per]);
+      g.lineWidth = 3;
+      g.strokeStyle = "rgba(255, 255, 255, 0.95)";
+      g.strokeRect(x - o, y - o, o * 2, o * 2);
+      g.setLineDash([]);
     }
-  } else if (hkTouch) {
-    const touch = hkTouch;
-    hkTouch = null;
-    hkAiLive = null;
-    if (!touch.fired && touch.frames >= HK_TC.frames) hkQueue(null, touch); // nhả → model quyết định
   }
+
+  // ô ngón cái: cùng màu, sáng theo ngón gần nhất
+  hkSquare(g, thumb[0], thumb[1], best ? r * 1.5 : r * (0.85 + 0.25 * thumbNear), thumbNear, !!best);
 }
 
 // ---------- Nhận dữ liệu bàn tay từ Hino mỗi khung hình ----------
@@ -4783,22 +4630,19 @@ function hkOnHands(hands, t, mirrored) {
   const list = [];
   for (const h of hands || []) {
     if (!(h?.landmarks?.length >= 21)) continue;
-    // Hino đã đổi nhãn trái/phải theo gương; model cần nhãn MediaPipe gốc trên ảnh chưa lật (như lúc quay dữ liệu)
-    const left = h.hand === "left";
-    list.push({ lm: h.landmarks.map((p) => [p.x, p.y, p.z || 0]), rawLeft: mirrored ? left : !left, aspect: h.aspect });
+    list.push({ lm: h.landmarks.map((p) => [p.x, p.y, p.z || 0]) });
   }
   hkHandVisible = list.length > 0;
-  if (hkPaused() || !hkMode) {
+  let hand = null;
+  if (hkPaused()) {
     hkRec.reset();
-    hkTouch = null;
-    hkGateOn = false;
   } else {
-    const hand = hkPickHand(list);
+    hand = hkPickHand(list);
     hkWrist = hand ? [hand.lm[0][0], hand.lm[0][1]] : null;
-    if (hkMode === "quad" && HK_MODELS.quad.session) hkStepQuad(hand, now, t);
-    else hkStepLogic(hand, now, t);
+    for (const a of hkRec.update(hand?.lm || null, now, hkSession.bits.length > 0)) hkApply(a);
     hkSync();
   }
+  hkDrawDots(hand, mirrored, now);
   hkRender(t);
 }
 
@@ -4808,37 +4652,6 @@ function hkBusy() {
   return !!hkEl;
 }
 
-// ---------- Chọn chế độ: logic / model dual / model quad ----------
-async function hkChooseMode(mode) {
-  hkTouch = null;
-  hkAiLive = null;
-  hkAiLast = null;
-  hkGateOn = false;
-  hkRec?.reset();
-  hkMode = mode;
-  if (mode === "logic") {
-    hkModelStatus = "";
-    hkRender(performance.now());
-    return;
-  }
-  const m = HK_MODELS[mode];
-  hkModelStatus = m.session ? "ready" : "loading";
-  hkRenderKey = "";
-  hkRender(performance.now());
-  if (m.session) return;
-  try {
-    await hkLoadModel(mode);
-    if (hkMode === mode) hkModelStatus = "ready";
-  } catch (err) {
-    console.warn(`[HANDKEY6] Không tải được ${m.file}, chuyển sang logic:`, err);
-    if (hkMode === mode) {
-      hkModelStatus = "error";
-      hkMode = "logic";
-    }
-  }
-  hkRenderKey = "";
-  hkRender(performance.now());
-}
 // ---------- Giao diện ----------
 const HK_TABLE = Array.from({ length: 64 }, (_, code) => {
   const [kind, v] = hkDecode(code);
@@ -4849,40 +4662,13 @@ function hkRender(t) {
   if (!hkUi) return;
   const s = hkSession;
   const paused = hkPaused();
-  const quadOn = hkMode === "quad" && !!HK_MODELS.quad.session;
-  const sec = t / 1000;
-  let hold = hkRec.holdProgress(sec);
-  let touch = hkRec.bestFinger || "";
-  if (quadOn) {
-    touch = hkTouch ? HK_CLASS_FINGER[hkAiLive?.cls] || "" : "";
-    hold = hkTouch && !hkTouch.fired && touch === "pinky" && !s.bits.length ? Math.min(1, (sec - hkTouch.t0) / HK_TC.holdOk) : 0;
-  }
-  const ai = hkAiLive ? `${hkAiLive.cls}${Math.round(hkAiLive.p * 100)}` : hkAiLast ? `L${hkAiLast.cls}${Math.round(hkAiLast.p * 100)}${hkAiLast.n}` : "";
-  const key = [s.bitsText, s.last, s.buffer.lang, paused, touch, hold.toFixed(2), hkText, s.buffer.composing, hkTarget ? 1 : 0, hkHandVisible, hkMode, hkModelStatus, ai].join("|");
+  const hold = hkRec.holdProgress(t / 1000);
+  const touch = hkRec.bestFinger || "";
+  const key = [s.bitsText, s.last, s.buffer.lang, paused, touch, hold.toFixed(2), hkText, s.buffer.composing, hkTarget ? 1 : 0, hkHandVisible].join("|");
   if (key === hkRenderKey) return;
   hkRenderKey = key;
 
   hkEl.classList.toggle("is-paused", paused);
-  hkUi.ask.classList.toggle("hidden", !!hkMode);
-  const modelOn = hkMode === "dual" || hkMode === "quad";
-  const loading = hkModelStatus === "loading";
-  hkUi.mode.textContent = !hkMode ? "?" : modelOn ? `${hkMode.toUpperCase()}${loading ? "…" : ""}` : "LOGIC";
-  hkUi.mode.title =
-    hkMode === "quad"
-      ? "Model air_keys_quad quyết định cả 4 ngón"
-      : hkMode === "dual"
-        ? "Giữa / áp út do model air_keys_dual quyết định, ngón út bằng logic"
-        : "Toàn bộ bằng logic khoảng cách ngón";
-  hkUi.ai.classList.toggle("hidden", !modelOn);
-  if (modelOn) {
-    const pct = (p) => `${Math.round(p * 100)}%`;
-    const act = (cls) => ({ giua: "1", aput: "0", ut: "DEL", tro: "bỏ qua" })[cls];
-    if (loading) hkUi.ai.textContent = "ĐANG TẢI MODEL… (tạm dùng logic)";
-    else if (hkAiLive) hkUi.ai.textContent = `AI: ${HK_CLASS_LABEL[hkAiLive.cls]} ${pct(hkAiLive.p)}`;
-    else if (hkAiLast) hkUi.ai.textContent = `AI vừa rồi: ${HK_CLASS_LABEL[hkAiLast.cls]} → ${hkAiLast.hold ? "␣" : act(hkAiLast.cls)} · ${pct(hkAiLast.p)} · ${hkAiLast.n} khung`;
-    else hkUi.ai.textContent = hkMode === "quad" ? "AI SẴN SÀNG · chạm giữa / áp út / út" : "AI SẴN SÀNG · chạm giữa / áp út";
-  }
-  hkUi.askNote.textContent = hkModelStatus === "error" ? "Không tải được model lần trước — đang dùng logic. Có thể thử lại." : "";
   hkUi.lang.textContent = s.buffer.lang.toUpperCase();
   hkUi.last.textContent = s.last;
   hkUi.pause.textContent = paused ? "TIẾP TỤC" : "TẠM DỪNG";
@@ -4901,7 +4687,7 @@ function hkRender(t) {
     hkUi.text.textContent = s.buffer.text;
     hkUi.compose.textContent = "";
   } else {
-    hkUi.target.textContent = paused ? "ĐÃ TẠM DỪNG (F8)" : !hkMode ? "CHỌN CHẾ ĐỘ Ở TRÊN ĐỂ BẮT ĐẦU" : hkHandVisible ? "VĂN BẢN RIÊNG" : "ĐƯA TAY VÀO CAMERA";
+    hkUi.target.textContent = paused ? "ĐÃ TẠM DỪNG (F8)" : hkHandVisible ? "VĂN BẢN RIÊNG" : "ĐƯA TAY VÀO CAMERA";
     const comp = s.buffer.composing;
     const tail = comp && hkText.endsWith(comp) ? comp : "";
     hkUi.text.textContent = hkText.slice(0, hkText.length - tail.length);
@@ -4920,37 +4706,29 @@ function hkRender(t) {
 }
 
 function hkBuild() {
+  hkCanvas = document.createElement("canvas");
+  hkCanvas.className = "hk6-dots";
+  hkCtx = hkCanvas.getContext("2d");
+  hkDotsDrawn = false;
+  document.getElementById("app").appendChild(hkCanvas);
+
   hkEl = document.createElement("div");
   hkEl.className = "hk6";
   hkEl.innerHTML = `
-    <div class="hk6-ask">
-      <div class="hk6-ask__q">Dùng model AI nào để nhận ngón?</div>
-      <div class="hk6-ask__sub"><b>QUAD</b> (air_keys_quad): model nhận cả 4 ngón — giữa = 1, áp út = 0, út = xoá / giữ = dấu cách, trỏ = bỏ qua.</div>
-      <div class="hk6-ask__sub"><b>DUAL</b> (air_keys_dual): model chỉ chọn giữa = 1 / áp út = 0; ngón út vẫn bằng logic.</div>
-      <div class="hk6-ask__sub"><b>CHỈ LOGIC</b>: không dùng model, toàn bộ theo khoảng cách đầu ngón.</div>
-      <div class="hk6-ask__note"></div>
-      <div class="hk6-actions">
-        <button class="m3d-btn m3d-btn--primary" data-interactive data-act="use-quad" type="button">MODEL QUAD</button>
-        <button class="m3d-btn" data-interactive data-act="use-dual" type="button">MODEL DUAL</button>
-        <button class="m3d-btn" data-interactive data-act="use-logic" type="button">CHỈ LOGIC</button>
-      </div>
-    </div>
     <div class="hk6-row">
-      <b class="hk6-mode" title="Chế độ"></b>
       <b class="hk6-lang" title="Ngôn ngữ"></b>
       <span class="hk6-bits"></span>
       <b class="hk6-last" title="Ký tự / thao tác vừa nhận"></b>
       <span class="hk6-fingers">
+        <span class="hk6-finger" data-f="index" title="Chụm ngón trỏ là click của Hino nên không gõ">TRỎ = BỎ QUA</span>
         <span class="hk6-finger" data-f="middle">GIỮA = 1</span>
         <span class="hk6-finger" data-f="ring">ÁP ÚT = 0</span>
         <span class="hk6-finger" data-f="pinky">ÚT = DEL · GIỮ = ␣</span>
       </span>
     </div>
     <div class="hk6-target"></div>
-    <div class="hk6-ai hidden"></div>
     <div class="hk6-display"><span class="hk6-display__text"><span class="hk6-t"></span><span class="hk6-display__compose"></span></span></div>
     <div class="hk6-actions">
-      <button class="m3d-btn" data-interactive data-act="mode" type="button">CHẾ ĐỘ</button>
       <button class="m3d-btn" data-interactive data-act="lang" type="button">EN / VI</button>
       <button class="m3d-btn" data-interactive data-act="table" type="button">BẢNG MÃ</button>
       <button class="m3d-btn" data-interactive data-act="space" type="button">␣</button>
@@ -4962,10 +4740,6 @@ function hkBuild() {
     <div class="hk6-table hidden">${HK_TABLE.map((c) => `<span><code>${c.bits}</code><b>${hkEsc(c.label)}</b></span>`).join("")}</div>`;
   const q = (sel) => hkEl.querySelector(sel);
   hkUi = {
-    ask: q(".hk6-ask"),
-    askNote: q(".hk6-ask__note"),
-    mode: q(".hk6-mode"),
-    ai: q(".hk6-ai"),
     lang: q(".hk6-lang"),
     bits: q(".hk6-bits"),
     last: q(".hk6-last"),
@@ -4986,20 +4760,6 @@ function hkBuild() {
     const btn = e.target.closest("[data-act]");
     if (!btn) return;
     switch (btn.dataset.act) {
-      case "use-quad":
-        void hkChooseMode("quad");
-        break;
-      case "use-dual":
-        void hkChooseMode("dual");
-        break;
-      case "use-logic":
-        void hkChooseMode("logic");
-        break;
-      case "mode": // hỏi lại dùng model hay không
-        hkMode = null;
-        hkRec.reset();
-        hkTouch = null;
-        break;
       case "lang":
         hkSession.buffer.setLang(hkSession.buffer.lang === "vi" ? "en" : "vi");
         hkSession.last = hkSession.buffer.lang.toUpperCase();
@@ -5036,6 +4796,7 @@ function hkBuild() {
   document.getElementById("app").appendChild(hkEl);
 }
 
+
 function hkOnKey(e) {
   if (e.key === "F8" && hkEl) {
     e.preventDefault();
@@ -5068,13 +4829,6 @@ window.__HINO_HANDKEY6__ = {
     hkManualPause = false;
     hkAutoPause = document.hidden;
     hkRenderKey = "";
-    hkMode = null; // mỗi lần bật plugin đều hỏi dùng model hay không
-    hkModelStatus = "";
-    hkGateOn = false;
-    hkTouch = null;
-    hkAiLive = null;
-    hkAiLast = null;
-    hkChain = Promise.resolve();
     hkBuild();
     const dual = window.__HINO_DUAL_HAND__;
     if (dual && !hkOrigBusy) {
@@ -5100,13 +4854,14 @@ window.__HINO_HANDKEY6__ = {
     if (hkOrigBusy && window.__HINO_DUAL_HAND__) window.__HINO_DUAL_HAND__.isAnyBusy = hkOrigBusy;
     hkOrigBusy = null;
     hkEl?.remove();
+    hkCanvas?.remove();
     hkEl = null;
     hkUi = null;
+    hkCanvas = null;
+    hkCtx = null;
     hkRec = null;
     hkSession = null;
     hkTarget = null;
-    hkTouch = null;
-    hkMode = null; // model (nếu đã tải) vẫn giữ trong bộ nhớ để lần sau bật nhanh
   },
 };
     </script>
@@ -5266,14 +5021,13 @@ window.__HINO_HANDKEY6__ = {
       what: "Gõ chữ không cần bàn phím: chạm đầu ngón cái vào các ngón khác để nhập từng bit, đủ 6 bit thành 1 ký tự. Hỗ trợ tiếng Việt kiểu Telex. Cơ chế lấy từ Hand Control của hino-git.",
       steps: [
         {
-          h: "Chế độ: model AI hay logic",
+          h: "Nhận ngón (logic 4 ngón)",
           items: [
-            "Mỗi lần bật plugin sẽ hỏi dùng chế độ nào. Model (khoảng 80 KB) tải từ data/hino-nano-models.",
-            "MODEL QUAD (air_keys_quad): model nhận cả 4 ngón — GIỮA = bit 1, ÁP ÚT = bit 0, ÚT = xoá (giữ ~0,7 giây = dấu cách), TRỎ = bỏ qua (vì chụm ngón trỏ là click của Hino). Model không có lớp \"không chạm\" nên vẫn dùng khoảng cách ngón cái ↔ đầu ngón để biết lúc chạm / nhả, còn chạm ngón nào hoàn toàn do model quyết định.",
-            "MODEL DUAL (air_keys_dual): logic phát hiện chạm như bản gốc; khi chạm giữa / áp út, model quyết định bit 1 hay 0. Ngón út vẫn bằng logic.",
-            "CHỈ LOGIC: toàn bộ dựa vào khoảng cách đầu ngón như bản gốc.",
-            "Dòng AI hiện ngón model đang thấy và kết quả lần nhả vừa rồi. Đang tải model thì tạm dùng logic; tải lỗi thì tự chuyển sang logic.",
-            "Nút CHẾ ĐỘ: hỏi lại để đổi chế độ bất cứ lúc nào.",
+            "Chỉ dùng logic khoảng cách đầu ngón, không tải model: bật plugin là gõ được ngay.",
+            "Nhận cả 4 ngón TRỎ, GIỮA, ÁP ÚT, ÚT. Mỗi ngón có ngưỡng riêng; ngón gần đầu ngón cái nhất (so theo ngưỡng của ngón đó) là ngón đang chạm.",
+            "Chạm ngón TRỎ không gõ gì (chụm ngón trỏ là click của Hino). Nhờ nhận riêng ngón trỏ nên click không bị nhầm thành bit 1.",
+            "Trên camera có 5 ô vuông cùng màu ở đầu ngón cái và đầu 4 ngón. Ngón càng gần ngón cái thì ô càng đậm.",
+            "Ngón được xác định là CHẠM: ô của ngón đó và ô ngón cái phóng to, sáng trắng và có đường nối với nhau. Nhả ra lúc đó là thao tác được tính.",
           ],
         },
         {
@@ -5282,7 +5036,7 @@ window.__HINO_HANDKEY6__ = {
             "Ngón cái chạm ngón GIỮA rồi nhả = bit 1.",
             "Ngón cái chạm ngón ÁP ÚT rồi nhả = bit 0.",
             "Ngón cái chạm ngón ÚT rồi nhả = xoá bit vừa nhập; chưa có bit nào thì xoá 1 ký tự.",
-            "Giữ ngón cái chạm ngón ÚT khoảng 0,7 giây (khi chưa nhập bit nào) = dấu cách. Nút ÚT trên bảng đầy dần khi đang giữ.",
+            "Giữ ngón cái chạm ngón ÚT khoảng 0,7 giây (khi chưa nhập bit nào) = dấu cách. Nút ÚT trên bảng và viền ngoài ô ngón út chạy dần khi đang giữ.",
           ],
         },
         {
