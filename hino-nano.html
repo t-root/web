@@ -1001,6 +1001,10 @@ html, body, #app {
 .hk6-display__text::after { content: "_"; animation: vkb-blink 1s steps(1) infinite; }
 .hk6-display__compose { text-decoration: underline; text-underline-offset: 3px; }
 .hk6-target { font-size: 10px; letter-spacing: 0.1em; opacity: 0.75; }
+/* số đo trực tiếp: khoảng cách / ngưỡng từng ngón (≤ 1.00 = đang chạm) */
+.hk6-meter { display: flex; gap: 10px; flex-wrap: wrap; font-size: 10px; letter-spacing: 0.06em; opacity: 0.7; font-variant-numeric: tabular-nums; }
+.hk6-meter b { font-weight: 700; }
+.hk6-meter .is-in { opacity: 1; color: #fff; }
 .hk6-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .hk6-actions .m3d-btn { padding: 7px 12px; }
 .hk6-actions .m3d-btn[data-active="true"] { background: rgba(169, 231, 255, 0.25); }
@@ -4278,32 +4282,38 @@ class HkTextBuffer {
 }
 
 // ---------- Nhận diện ngón cái chạm 4 ngón (chỉ logic, không dùng model) ----------
-// Tỉ lệ = khoảng cách đầu ngón cái ↔ đầu ngón / cỡ bàn tay (cổ tay → gốc ngón giữa).
-// Mỗi ngón có ngưỡng riêng (giữ hiệu chỉnh của hino-git cho giữa / áp út / út):
-//   on = bắt đầu chạm, off = nhả (lớn hơn on để không chập chờn), deep = chạm sâu (chỉ 1 khung cũng nhận).
+// CHẠM = Ô VUÔNG ngón cái chạm Ô VUÔNG của ngón — đúng các ô vẽ trên camera (toạ độ pixel màn hình).
+//   k = max(|dx|, |dy|) giữa tâm 2 ô / cạnh ô  →  k ≤ 1: 2 ô chạm nhau.
+//   Đang chạm thì 2 ô phóng to HK_BOX.grow lần → phải tách nhau ở cỡ đó (k > grow) mới tính là nhả,
+//   nên ô không chập chờn ở mép và hình nhìn thấy luôn khớp với trạng thái chạm.
+//   Chạm nhiều ô cùng lúc → chọn ô chồng lên ô ngón cái nhiều nhất (k nhỏ nhất).
+//   deep: 2 tâm ô gần sát (chồng quá nửa ô) → chỉ 1 khung cũng nhận.
 // Ngón TRỎ được nhận như 1 ngón riêng để chụm trỏ (click của Hino) không bị nhận nhầm thành ngón giữa,
 // nhưng chạm ngón trỏ KHÔNG gõ gì.
 const HK_FINGERS = { index: 8, middle: 12, ring: 16, pinky: 20 };
 const HK_ORDER = ["index", "middle", "ring", "pinky"]; // từ gần đến xa ngón cái
 const HK_ACTIONS = { index: null, middle: "bit1", ring: "bit0", pinky: "del" };
 const HK_TYPING = HK_ORDER.filter((f) => HK_ACTIONS[f]); // các ngón có gõ
-const HK_TH = {
-  index: { on: 0.25, off: 0.35, deep: 0.2 },
-  middle: { on: 0.26, off: 0.36, deep: 0.21 },
-  ring: { on: 0.44, off: 0.54, deep: 0.36 },
-  pinky: { on: 0.42, off: 0.52, deep: 0.34 },
-};
+const HK_BOX = { grow: 1.2, min: 6, max: 16, k: 0.07 }; // nửa cạnh ô = cỡ bàn tay trên màn hình × k (giới hạn min..max px)
+const HK_TH = Object.fromEntries(HK_ORDER.map((f) => [f, { on: 1, off: HK_BOX.grow, deep: 0.5 }]));
 // frames: số khung cần để xác nhận chạm; release: số khung hở liên tiếp mới tính là nhả (chống rung landmark);
 // flash: thời gian (giây) ô ngón còn sáng sau khi nhả để báo đã nhận bit
 // switchRatio / switchFrames: đang chạm 1 ngón, ngón khác phải gần hơn (khoảng cách < 80%) trong 2 khung liền mới đổi
 const HK_TC = { frames: 2, release: 2, holdOk: 0.7, flash: 0.22, switchRatio: 0.8, switchFrames: 2 };
 
-// tỉ lệ khoảng cách đầu ngón cái ↔ đầu từng ngón (lm: 21 điểm [x, y, z] chuẩn hoá của MediaPipe)
-function hkRatios(lm) {
-  const size = Math.max(hkDist3(lm[0], lm[9]), 1e-6);
-  const r = {};
-  for (const [f, id] of Object.entries(HK_FINGERS)) r[f] = hkDist3(lm[4], lm[id]) / size;
-  return r;
+// nửa cạnh ô vuông (px) theo cỡ bàn tay trên màn hình (cổ tay → gốc ngón giữa); P: 21 điểm pixel
+function hkBoxHalf(P) {
+  const handPx = Math.hypot(P[9][0] - P[0][0], P[9][1] - P[0][1]);
+  return Math.min(HK_BOX.max, Math.max(HK_BOX.min, handPx * HK_BOX.k));
+}
+
+// k: ô ngón cái ↔ ô từng ngón (≤ 1 = 2 ô chạm nhau, càng nhỏ càng chồng nhiều)
+function hkRatios(P, half = hkBoxHalf(P)) {
+  const side = 2 * half;
+  const t = P[4];
+  const k = {};
+  for (const [f, id] of Object.entries(HK_FINGERS)) k[f] = Math.max(Math.abs(P[id][0] - t[0]), Math.abs(P[id][1] - t[1])) / side;
+  return k;
 }
 
 // 0 = ngón ở xa ngón cái, 1 = đã tới ngưỡng chạm (để làm đậm điểm đầu ngón)
@@ -4354,10 +4364,10 @@ class HkTouchRecognizer {
     this.switchFrames = 0;
     return out;
   }
-  // lm: 21 điểm (null = mất tay); now: giây. Trả về các thao tác "bit1" | "bit0" | "del" | "ok".
-  update(lm, now, immediateDel = false) {
+  // box: kết quả hkRatios của tay đang gõ (null = mất tay); now: giây. Trả về "bit1" | "bit0" | "del" | "ok".
+  update(box, now, immediateDel = false) {
     this.now = now;
-    if (!lm) {
+    if (!box) {
       // mất tay 1–2 khung (MediaPipe hay rớt) → giữ nguyên, chưa tính là nhả
       if (this.bestFinger && ++this.miss < HK_TC.release) return [];
       const out = this.release();
@@ -4365,11 +4375,9 @@ class HkTouchRecognizer {
       this.ratio = null;
       return out;
     }
-    const ratio = (this.ratio = hkRatios(lm));
+    const ratio = (this.ratio = box);
     for (const f of HK_ORDER) this.touch[f] = ratio[f] < (this.touch[f] ? HK_TH[f].off : HK_TH[f].on);
-    // Ngưỡng riêng từng ngón chỉ dùng để biết ngón đó CÓ đang chạm không.
-    // Chọn ngón nào thì theo khoảng cách THẬT gần ngón cái nhất: khi chạm ngón giữa, đầu áp út nằm sát bên
-    // thường cũng lọt ngưỡng (0.44, rộng gần gấp đôi ngón giữa) — so theo ratio / on thì áp út hay "thắng" sai.
+    // các ô đang chạm ô ngón cái, ô chồng nhiều nhất đứng đầu
     const touching = HK_ORDER.filter((f) => this.touch[f]).sort((a, b) => ratio[a] - ratio[b]);
 
     if (!touching.length) {
@@ -4381,7 +4389,9 @@ class HkTouchRecognizer {
 
     let f = touching[0];
     const cur = this.bestFinger;
-    if (cur && f !== cur && this.touch[cur]) {
+    if (cur === "index") {
+      f = cur; // chụm ngón trỏ = click của Hino: giữ là ngón trỏ tới khi nhả hẳn, không đổi sang ngón giữa
+    } else if (cur && f !== cur && this.touch[cur]) {
       // ngón đang chọn vẫn còn chạm → chỉ đổi khi ngón kia gần hơn RÕ RỆT trong HK_TC.switchFrames khung liền
       // (cũng giữ cho chụm ngón trỏ không bị đổi thành ngón giữa)
       if (ratio[f] < ratio[cur] * HK_TC.switchRatio) this.switchFrames = (this.switchTo === f ? this.switchFrames : 0) + 1;
@@ -4538,10 +4548,10 @@ function hkClear() {
 }
 
 // ---------- Chọn tay gõ ----------
-function hkMinTouch(lm) {
-  const r = hkRatios(lm);
+function hkMinTouch(P) {
+  const r = hkRatios(P);
   let best = Infinity;
-  for (const f of HK_TYPING) best = Math.min(best, r[f] / HK_TH[f].on);
+  for (const f of HK_TYPING) best = Math.min(best, r[f]);
   return best; // < 1 nghĩa là đang chạm (chỉ tính các ngón có gõ, không tính ngón trỏ)
 }
 
@@ -4550,11 +4560,11 @@ function hkPickHand(hands) {
   if (!hands.length) return null;
   if (hands.length === 1) return hands[0];
   const near = (h) => (hkWrist ? Math.hypot(h.lm[0][0] - hkWrist[0], h.lm[0][1] - hkWrist[1]) : 0);
-  const byTouch = [...hands].sort((a, b) => hkMinTouch(a.lm) - hkMinTouch(b.lm));
+  const byTouch = [...hands].sort((a, b) => hkMinTouch(a.P) - hkMinTouch(b.P));
   if (!hkWrist) return byTouch[0];
   const cur = [...hands].sort((a, b) => near(a) - near(b))[0];
   // tay đang gõ chưa chạm gì mà tay kia chạm rõ → chuyển sang tay kia
-  if (!hkRec.bestFinger && byTouch[0] !== cur && hkMinTouch(byTouch[0].lm) < 0.9) return byTouch[0];
+  if (!hkRec.bestFinger && byTouch[0] !== cur && hkMinTouch(byTouch[0].P) < 0.9) return byTouch[0];
   return cur;
 }
 
@@ -4652,10 +4662,9 @@ function hkDrawDots(hand, mirrored, now) {
   g.clearRect(0, 0, w, h);
   hkDotsDrawn = true;
 
-  const cam = document.getElementById("camera");
-  const P = hkSmoothPts(hkToPx(hand.lm, mirrored, cam?.clientWidth || w, cam?.clientHeight || h), now);
-  const handPx = Math.hypot(P[9][0] - P[0][0], P[9][1] - P[0][1]);
-  const r = Math.min(12, Math.max(5, handPx * 0.06)); // nửa cạnh ô vuông
+  const P = hand.S; // điểm đã làm mượt — cũng là điểm dùng để tính chạm
+  const r = hand.half; // nửa cạnh ô vuông (cùng cỡ với vùng tính chạm)
+  const grow = (glow) => r * (1 + (HK_BOX.grow - 1) * Math.min(1, glow)); // đang chạm: to đúng bằng cỡ dùng để tính nhả
   // chỉ sáng hẳn khi chạm đã được xác nhận (khớp với bit sẽ gõ ra), chưa xác nhận thì sáng mờ
   const best = hkRec.bestFinger;
   const level = {};
@@ -4689,7 +4698,7 @@ function hkDrawDots(hand, mirrored, now) {
     const glow = level[f];
     thumbNear = Math.max(thumbNear, near);
     thumbGlow = Math.max(thumbGlow, glow);
-    const hh = r * (0.85 + 0.25 * near) * (1 + 0.5 * glow);
+    const hh = grow(glow);
     hkSquare(g, x, y, hh, near, glow);
 
     // giữ ngón út (khi chưa có bit nào) → viền ngoài chạy dần tới lúc ra dấu cách
@@ -4706,7 +4715,7 @@ function hkDrawDots(hand, mirrored, now) {
   }
 
   // ô ngón cái: cùng màu, sáng theo ngón gần nhất / ngón đang chạm
-  hkSquare(g, thumb[0], thumb[1], r * (0.85 + 0.25 * thumbNear) * (1 + 0.5 * thumbGlow), thumbNear, thumbGlow);
+  hkSquare(g, thumb[0], thumb[1], grow(thumbGlow), thumbNear, thumbGlow);
 }
 
 // ---------- Nhận dữ liệu bàn tay từ Hino mỗi khung hình ----------
@@ -4715,10 +4724,15 @@ let hkLostFrames = 0;
 function hkOnHands(hands, t, mirrored) {
   if (!hkEl) return;
   const now = t / 1000;
+  const cam = document.getElementById("camera");
+  const camW = cam?.clientWidth || window.innerWidth;
+  const camH = cam?.clientHeight || window.innerHeight;
   const list = [];
   for (const h of hands || []) {
     if (!(h?.landmarks?.length >= 21)) continue;
-    list.push({ lm: h.landmarks.map((p) => [p.x, p.y, p.z || 0]) });
+    // lm: toạ độ chuẩn hoá; P: pixel trên màn hình (đúng chỗ vẽ ô vuông)
+    const lm = h.landmarks.map((p) => [p.x, p.y, p.z || 0]);
+    list.push({ lm, P: hkToPx(lm, mirrored, camW, camH) });
   }
   hkHandVisible = list.length > 0;
   let hand = null;
@@ -4727,8 +4741,14 @@ function hkOnHands(hands, t, mirrored) {
     hkLastHand = null;
   } else {
     hand = hkPickHand(list);
-    if (hand) hkWrist = [hand.lm[0][0], hand.lm[0][1]];
-    for (const a of hkRec.update(hand?.lm || null, now, hkSession.bits.length > 0)) hkApply(a);
+    let box = null;
+    if (hand) {
+      hkWrist = [hand.lm[0][0], hand.lm[0][1]];
+      hand.S = hkSmoothPts(hand.P, now); // tính chạm trên đúng ô đang thấy (đã làm mượt)
+      hand.half = hkBoxHalf(hand.S);
+      box = hkRatios(hand.S, hand.half);
+    }
+    for (const a of hkRec.update(box, now, hkSession.bits.length > 0)) hkApply(a);
     hkSync();
     if (hand) {
       hkLastHand = hand;
@@ -4756,8 +4776,24 @@ const HK_TABLE = Array.from({ length: 64 }, (_, code) => {
   return { bits: code.toString(2).padStart(6, "0"), label: kind === "char" ? v : v.toUpperCase() };
 });
 
+// dòng số đo (cập nhật ~8 lần/giây, ngoài hkRenderKey để không vẽ lại cả bảng mỗi khung)
+const HK_SHORT = { index: "TRỎ", middle: "GIỮA", ring: "ÁP ÚT", pinky: "ÚT" };
+let hkMeterT = 0;
+function hkRenderMeter(t) {
+  if (!hkUi || t - hkMeterT < 120) return;
+  hkMeterT = t;
+  const r = hkRec.ratio;
+  hkUi.meter.innerHTML = r && !hkPaused()
+    ? HK_ORDER.map((f) => {
+        const k = r[f] / HK_TH[f].on;
+        return `<span class="${hkRec.touch[f] ? "is-in" : ""}">${HK_SHORT[f]} <b>${k.toFixed(2)}</b></span>`;
+      }).join("")
+    : "";
+}
+
 function hkRender(t) {
   if (!hkUi) return;
+  hkRenderMeter(t);
   const s = hkSession;
   const paused = hkPaused();
   const hold = hkRec.holdProgress(t / 1000);
@@ -4826,6 +4862,7 @@ function hkBuild() {
       </span>
     </div>
     <div class="hk6-target"></div>
+    <div class="hk6-meter" title="Khoảng cách ngón cái ↔ từng ngón so với ngưỡng chạm (≤ 1.00 = đang chạm)"></div>
     <div class="hk6-display"><span class="hk6-display__text"><span class="hk6-t"></span><span class="hk6-display__compose"></span></span></div>
     <div class="hk6-actions">
       <button class="m3d-btn" data-interactive data-act="lang" type="button">EN / VI</button>
@@ -4843,6 +4880,7 @@ function hkBuild() {
     bits: q(".hk6-bits"),
     last: q(".hk6-last"),
     target: q(".hk6-target"),
+    meter: q(".hk6-meter"),
     display: q(".hk6-display"),
     text: q(".hk6-t"),
     compose: q(".hk6-display__compose"),
