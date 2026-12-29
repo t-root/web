@@ -4295,7 +4295,8 @@ const HK_TH = {
 };
 // frames: số khung cần để xác nhận chạm; release: số khung hở liên tiếp mới tính là nhả (chống rung landmark);
 // flash: thời gian (giây) ô ngón còn sáng sau khi nhả để báo đã nhận bit
-const HK_TC = { frames: 2, release: 2, holdOk: 0.7, flash: 0.22 };
+// switchRatio / switchFrames: đang chạm 1 ngón, ngón khác phải gần hơn (khoảng cách < 80%) trong 2 khung liền mới đổi
+const HK_TC = { frames: 2, release: 2, holdOk: 0.7, flash: 0.22, switchRatio: 0.8, switchFrames: 2 };
 
 // tỉ lệ khoảng cách đầu ngón cái ↔ đầu từng ngón (lm: 21 điểm [x, y, z] chuẩn hoá của MediaPipe)
 function hkRatios(lm) {
@@ -4323,6 +4324,8 @@ class HkTouchRecognizer {
     this.pinkyHoldT0 = 0;
     this.firedHold = false;
     this.miss = 0; // số khung hở liên tiếp khi đang chạm
+    this.switchTo = null; // ngón đang chờ đổi sang
+    this.switchFrames = 0;
     this.now = 0;
     this.flash = this.flash || null; // { f, t, a }: ngón vừa nhả ra bit (giữ qua reset để còn sáng)
   }
@@ -4347,6 +4350,8 @@ class HkTouchRecognizer {
     this.pinkyHoldT0 = 0;
     this.firedHold = false;
     this.miss = 0;
+    this.switchTo = null;
+    this.switchFrames = 0;
     return out;
   }
   // lm: 21 điểm (null = mất tay); now: giây. Trả về các thao tác "bit1" | "bit0" | "del" | "ok".
@@ -4362,8 +4367,10 @@ class HkTouchRecognizer {
     }
     const ratio = (this.ratio = hkRatios(lm));
     for (const f of HK_ORDER) this.touch[f] = ratio[f] < (this.touch[f] ? HK_TH[f].off : HK_TH[f].on);
-    // so theo tỉ lệ chuẩn hoá (ratio / on) để các ngón công bằng nhau
-    const touching = HK_ORDER.filter((f) => this.touch[f]).sort((a, b) => ratio[a] / HK_TH[a].on - ratio[b] / HK_TH[b].on);
+    // Ngưỡng riêng từng ngón chỉ dùng để biết ngón đó CÓ đang chạm không.
+    // Chọn ngón nào thì theo khoảng cách THẬT gần ngón cái nhất: khi chạm ngón giữa, đầu áp út nằm sát bên
+    // thường cũng lọt ngưỡng (0.44, rộng gần gấp đôi ngón giữa) — so theo ratio / on thì áp út hay "thắng" sai.
+    const touching = HK_ORDER.filter((f) => this.touch[f]).sort((a, b) => ratio[a] - ratio[b]);
 
     if (!touching.length) {
       // phải hở đủ HK_TC.release khung liên tiếp mới tính là nhả (tránh 1 khung rung → tắt đèn / ra bit đôi)
@@ -4372,23 +4379,28 @@ class HkTouchRecognizer {
     }
     this.miss = 0;
 
-    const f = touching[0];
-    // ngón cái lướt qua ngón giữa rồi chạm áp út / út → ghi đè sang ngón xa hơn
-    // (trỏ → giữa thì KHÔNG ghi đè: phải gần ngón giữa hơn thật mới đổi, tránh click thành bit 1)
-    const isFurther = (this.bestFinger === "middle" && (f === "ring" || f === "pinky")) || (this.bestFinger === "ring" && f === "pinky");
-    const score = ratio[f] / HK_TH[f].on;
-    const bestScore = this.bestFinger ? this.bestMin / HK_TH[this.bestFinger].on : Infinity;
-    if (!this.bestFinger || score < bestScore || isFurther) {
-      if (this.bestFinger !== f) {
-        this.bestFinger = f;
-        this.bestFrames = 1;
-        this.bestMin = ratio[f];
-        this.pinkyHoldT0 = f === "pinky" ? now : 0;
-      } else {
-        this.bestMin = Math.min(this.bestMin, ratio[f]);
-        this.bestFrames++;
-      }
-    } else if (this.bestFinger === f) {
+    let f = touching[0];
+    const cur = this.bestFinger;
+    if (cur && f !== cur && this.touch[cur]) {
+      // ngón đang chọn vẫn còn chạm → chỉ đổi khi ngón kia gần hơn RÕ RỆT trong HK_TC.switchFrames khung liền
+      // (cũng giữ cho chụm ngón trỏ không bị đổi thành ngón giữa)
+      if (ratio[f] < ratio[cur] * HK_TC.switchRatio) this.switchFrames = (this.switchTo === f ? this.switchFrames : 0) + 1;
+      else this.switchFrames = 0;
+      this.switchTo = f;
+      if (this.switchFrames < HK_TC.switchFrames) f = cur;
+    } else {
+      this.switchFrames = 0;
+      this.switchTo = null;
+    }
+    if (f !== cur) {
+      this.bestFinger = f;
+      this.bestFrames = 1;
+      this.bestMin = ratio[f];
+      this.pinkyHoldT0 = f === "pinky" ? now : 0;
+      this.switchFrames = 0;
+      this.switchTo = null;
+    } else {
+      this.bestMin = Math.min(this.bestMin, ratio[f]);
       this.bestFrames++;
     }
 
